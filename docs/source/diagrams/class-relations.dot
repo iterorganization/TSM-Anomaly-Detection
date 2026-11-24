@@ -1,0 +1,106 @@
+// UML class diagram of the main tsmadkit classes
+//
+// Notation:
+// - each box has three compartments: class name, attributes (name: type), methods (name(args): return type)
+// - class-typed attributes are drawn as associations (role name at the arrow end), not listed in the box
+// - hollow triangle: inheritance; filled diamond: ownership (composition); dashed arrow: uses
+digraph class_relations {
+    graph [rankdir=TB, fontname="Helvetica", fontsize=10, nodesep=0.7, ranksep=0.8];
+    node  [shape=plain, fontname="Helvetica", fontsize=10];
+    edge  [fontname="Helvetica", fontsize=9, color="#444444", fontcolor="#444444"];
+
+    AnomalyDetection [label=<
+<table border="1" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#eef3fb" color="#5b7bb2">
+  <tr><td bgcolor="#b9cdea"><font point-size="9">«abstract»</font><br/><b><i>AnomalyDetection</i></b></td></tr>
+  <tr><td align="left" balign="left">name: str<br/>config_hash: str<br/>parameters: dict[str, Any]<br/>model: Any | None<br/>cache_data: dict[str, ndarray] | None</td></tr>
+  <tr><td align="left" balign="left">setup(): None<br/><i>detect(signals: SignalSet): AnomalyResult</i><br/>_tsm_poz_execute(data_dict: dict): tuple</td></tr>
+</table>>];
+
+    MyAlgorithm [label=<
+<table border="1" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#fff8e6" color="#c79a2e">
+  <tr><td bgcolor="#f5d58c"><b>MyAlgorithm</b></td></tr>
+  <tr><td align="left" balign="left">__version__: str</td></tr>
+  <tr><td align="left" balign="left">setup(): None  <i>{optional}</i><br/>detect(signals: SignalSet): AnomalyResult<br/>transform(data: SignalSet): dict  <i>{if reference_state}</i></td></tr>
+</table>>];
+
+    SignalSpec [label=<
+<table border="1" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#f2f2f2" color="#888888">
+  <tr><td bgcolor="#d6d6d6"><b>SignalSpec</b></td></tr>
+  <tr><td align="left" balign="left">targets: tuple[str, ...]<br/>context: tuple[str, ...]</td></tr>
+  <tr><td align="left" balign="left"> </td></tr>
+</table>>];
+
+    SignalSet [label=<
+<table border="1" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#eef8ef" color="#5f9b66">
+  <tr><td bgcolor="#bfe3c3"><b>SignalSet</b></td></tr>
+  <tr><td align="left" balign="left">time: ndarray<br/>values: ndarray<br/>target_values: ndarray<br/>context_values: ndarray</td></tr>
+  <tr><td align="left" balign="left">value_of(name: str): ndarray</td></tr>
+</table>>];
+
+    AnomalyResult [label=<
+<table border="1" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#eef8ef" color="#5f9b66">
+  <tr><td bgcolor="#bfe3c3"><b>AnomalyResult</b></td></tr>
+  <tr><td align="left" balign="left">is_anomaly: bool<br/>scores: dict[str, float]<br/>label: str | None<br/>time_min: float | None<br/>time_max: float | None<br/>sources: list[str] | None<br/>details: dict[str, Any] | None<br/>message: str | None</td></tr>
+  <tr><td align="left" balign="left">to_dict(): dict<br/>to_json(path: Path): None</td></tr>
+</table>>];
+
+    ReferenceState [label=<
+<table border="1" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#f6eefb" color="#8e6bb0">
+  <tr><td bgcolor="#dcc5ec"><b>ReferenceState</b></td></tr>
+  <tr><td align="left" balign="left">path: Path<br/>hash: str | None</td></tr>
+  <tr><td align="left" balign="left">setup(check: str, transformer: Callable): None</td></tr>
+</table>>];
+
+    HistoryState [label=<
+<table border="1" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#f6eefb" color="#8e6bb0">
+  <tr><td bgcolor="#dcc5ec"><b>HistoryState</b></td></tr>
+  <tr><td align="left" balign="left">path: Path</td></tr>
+  <tr><td align="left" balign="left">update(): None<br/>read(name: str): SignalSet</td></tr>
+</table>>];
+
+    CacheState [label=<
+<table border="1" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="#f6eefb" color="#8e6bb0">
+  <tr><td bgcolor="#dcc5ec"><b>CacheState</b></td></tr>
+  <tr><td align="left" balign="left">path: Path<br/>data: dict[str, ndarray]</td></tr>
+  <tr><td align="left" balign="left">update(transformer: Callable): None</td></tr>
+</table>>];
+
+    // Inheritance
+    MyAlgorithm -> AnomalyDetection [arrowhead=empty, weight=4];
+
+    // Ownership: the owner is at the diamond end, the role name and multiplicity at the arrow end
+    AnomalyDetection -> SignalSpec     [dir=both, arrowtail=diamond, arrowhead=open, label="  signal_spec (1)"];
+    AnomalyDetection -> ReferenceState [dir=both, arrowtail=diamond, arrowhead=open, label="  reference_state (0..1)"];
+    ReferenceState   -> HistoryState   [dir=both, arrowtail=diamond, arrowhead=open, label="  history (1)"];
+    ReferenceState   -> CacheState     [dir=both, arrowtail=diamond, arrowhead=open, label="  cache (1)"];
+
+    // Plain associations: the object keeps a reference it does not own
+    SignalSet  -> SignalSpec   [arrowhead=open, label="  signal_spec (1)"];
+    CacheState -> HistoryState [arrowhead=open, label="  reads", constraint=false];
+
+    // Dependencies: used as argument or return value
+    AnomalyDetection -> SignalSet     [style=dashed, arrowhead=open, label="  detect() input"];
+    AnomalyDetection -> AnomalyResult [style=dashed, arrowhead=open, label="  detect() output"];
+    HistoryState     -> SignalSet     [style=dashed, arrowhead=open, label="  read() output", constraint=false];
+
+    // Layout hints
+    { rank=min; MyAlgorithm; }
+    { rank=same; AnomalyResult; SignalSet; ReferenceState; }
+    { rank=same; SignalSpec; HistoryState; CacheState; }
+    AnomalyResult -> SignalSet -> ReferenceState [style=invis];
+
+    // Legend
+    Legend [label=<
+<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#bbbbbb">
+  <tr><td colspan="2" align="left"><b>Legend</b></td></tr>
+  <tr><td align="left">──▷</td><td align="left">inherits from</td></tr>
+  <tr><td align="left">◆──&gt;</td><td align="left">owns (created and managed by the owner)</td></tr>
+  <tr><td align="left">───&gt;</td><td align="left">refers to (shared, not owned)</td></tr>
+  <tr><td align="left">- - -&gt;</td><td align="left">uses (as input or output)</td></tr>
+  <tr><td align="left">(1)</td><td align="left">exactly one object</td></tr>
+  <tr><td align="left">(0..1)</td><td align="left">optional object</td></tr>
+  <tr><td align="left"><i>italic</i></td><td align="left">abstract: must be implemented by the subclass</td></tr>
+  <tr><td align="left">{…}</td><td align="left">condition</td></tr>
+</table>>, fontsize=9];
+    { rank=min; Legend; }
+}

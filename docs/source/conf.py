@@ -32,6 +32,7 @@ extensions = [
 	'sphinx.ext.napoleon',
     'sphinx.ext.viewcode',
     'sphinx.ext.intersphinx',
+    'sphinx.ext.graphviz',
     'sphinx_copybutton',
     "sphinx_treeview",
 	'sphinx_rtd_theme',
@@ -64,6 +65,9 @@ autodoc_mock_imports = ["tsfel", "scipy", "sklearn", "torch", "mag_ps_cinn"]
 
 # The name of the Pygments (syntax highlighting) style to use.
 pygments_style = 'sphinx'
+
+# Diagrams under diagrams/ are rendered by Graphviz (vector output in HTML and PDF)
+graphviz_output_format = 'svg'
 
 
 # -- Options for HTML output -------------------------------------------------

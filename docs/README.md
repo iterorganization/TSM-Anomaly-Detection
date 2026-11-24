@@ -37,6 +37,12 @@ pip install -e ../src/tsmadkit
 pip install -e ../src/tsmadalg
 ```
 
+The diagrams are rendered by [Graphviz](https://graphviz.org/), which must be installed on the system (it provides the `dot` command):
+
+```bash
+sudo apt install graphviz
+```
+
 ## Building the documentation
 
 From the `docs/` directory:
@@ -68,6 +74,7 @@ The generated PDF will be available under `build/latex/`.
 - `source/index.rst`: main landing page for the full documentation site
 - `source/getting-started.rst`: installation and package overview
 - `source/architecture.rst`: relationship between `tsmadkit` and `tsmadalg`
+- `source/diagrams/`: Graphviz sources (`.dot`) of the diagrams, rendered at build time
 - `source/api/`: API reference pages for both packages
 - `source/algorithms/`: algorithm catalog entry point
 - `source/guides/`: contributor-oriented guides such as creating a new algorithm

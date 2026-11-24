@@ -41,6 +41,23 @@ responsibility:
 - ``tsmadkit`` defines what an algorithm is.
 - ``tsmadalg`` defines which algorithms are currently packaged.
 
+Main Classes
+------------
+
+The diagram below shows how the main ``tsmadkit`` classes relate to each other.
+An algorithm (``MyAlgorithm``) inherits from
+:class:`tsmadkit.AnomalyDetection`, which owns the
+:class:`tsmadkit.signals.SignalSpec` built from the configuration and, when one
+is configured, a :class:`tsmadkit.state.ReferenceState`.
+The reference state in turn owns the history and cache manifests
+(:class:`tsmadkit.state.HistoryState` and :class:`tsmadkit.state.CacheState`).
+``detect()`` takes a :class:`tsmadkit.signals.SignalSet` as input and returns
+an :class:`tsmadkit.AnomalyResult`.
+
+.. graphviz:: diagrams/class-relations.dot
+   :caption: UML class diagram of the main ``tsmadkit`` classes.
+   :align: center
+
 End-to-End Runtime Flow
 -----------------------
 
@@ -60,6 +77,14 @@ The typical lifecycle of a detector is:
 The constructor does not call ``setup()`` automatically. This is deliberate:
 model loading and reference-state preparation can be expensive, so the caller
 controls when that cost is paid.
+
+The diagram below shows the same lifecycle from the caller's point of view,
+including which steps are provided by ``tsmadkit`` and which ones are written
+by the algorithm developer.
+
+.. graphviz:: diagrams/call-order.dot
+   :caption: Lifecycle of a detector, from configuration to results.
+   :align: center
 
 Configuration and Instance State
 --------------------------------

@@ -71,7 +71,7 @@ See the package READMEs linked above for the full list.
 
 The documentation of `tsmadkit` and `tsmadalg` is available online at https://iterorganization.github.io/TSM-Anomaly-Detection/.
 
-To build the documentation locally, install the requirements and run Sphinx from the `docs/` directory:
+To build the documentation locally, install [Graphviz](https://graphviz.org/) (e.g. `sudo apt install graphviz`) and the requirements, then run Sphinx from the `docs/` directory:
 
 ```bash
 cd docs/
