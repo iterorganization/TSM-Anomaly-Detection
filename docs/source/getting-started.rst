@@ -65,11 +65,23 @@ Optional extras are available:
 
 .. code-block:: bash
 
+   # tsmadkit
    pip install -e src/tsmadkit[ml]
    pip install -e src/tsmadkit[analysis]
    pip install -e src/tsmadkit[dev]
+
+   # tsmadalg
    pip install -e src/tsmadalg[tools]
    pip install -e src/tsmadalg[dev]
+
+   # tsmadalg algorithms, one at a time or all at once
+   pip install -e src/tsmadalg[ech_collector]
+   pip install -e src/tsmadalg[mag_power_supply]
+   pip install -e src/tsmadalg[algorithms]
+
+Each algorithm of the catalog declares its dependencies as a ``tsmadalg``
+extra named after the algorithm, and the ``algorithms`` extra installs the
+dependencies of every algorithm.
 
 Use the ``ml`` extra when algorithms rely on machine-learning dependencies that
 are not part of the minimal installation, and the ``analysis`` extra for

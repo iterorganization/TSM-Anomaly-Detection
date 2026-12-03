@@ -17,6 +17,24 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# One extra per algorithm under tsmadalg/algorithms/, named after its folder
+ech_collector = [
+    "tsfel",
+    "scipy",
+    "scikit-learn"
+]
+mag_power_supply = [
+    "torch",
+    "pytorch_lightning",
+    "torchmetrics",
+    "FrEIA",
+    "pandas<3.0",
+    "scipy",
+    "matplotlib"
+]
+algorithms = [
+    "tsmadalg[ech_collector,mag_power_supply]"
+]
 tools = [
     "rich"
 ]

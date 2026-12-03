@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from rich.console import Console
+from rich.markup import escape
 from rich.table import Table
 
 from tsmadalg.tools.registry import list_algorithms, get_algorithm_class
@@ -172,7 +173,8 @@ def cmd_list(args):
         if alg["class"] is not None:
             details = f"{alg['module']}:{alg['class'].__name__}"
         elif alg["status"] == "unavailable":
-            details = alg["error_message"] or "-"
+            # Escape brackets so rich does not read extras like [ech_collector] as markup
+            details = escape(alg["error_message"] or "-")
         else:
             details = f"{alg['module']} (not resolved)"
 

@@ -2,7 +2,7 @@ from tsmadkit import AnomalyDetection, AnomalyResult
 from tsmadkit.signals import SignalSet
 
 import torch
-from mag_ps_cinn.model import PsCINN
+from .src.mag_ps_cinn.model import PsCINN
 
 class MAGPowerSupply(AnomalyDetection):
     """Magnet power-supply anomaly detection with a conditional invertible neural network (cINN)."""

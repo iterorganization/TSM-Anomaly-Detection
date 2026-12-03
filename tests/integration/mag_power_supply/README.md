@@ -13,7 +13,7 @@ The test runs the detector on synthetic detection windows stored in `data/data.n
 
 ## Requirements
 
-- Install the `mag_ps_cinn` package beforehand, following the instructions in `src/tsmadalg/tsmadalg/algorithms/mag_power_supply/src/README.md`.
+- Install the algorithm dependencies beforehand with `pip install -e "src/tsmadalg[mag_power_supply]"` from the repository root.
 - The cINN checkpoint's saved hyperparameters point to a relative `norms.npz` path, so `test_mag_power_supply.py` must be run from this folder, where `norms.npz` lives.
 
 ## Generate Data

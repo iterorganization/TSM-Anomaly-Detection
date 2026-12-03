@@ -65,6 +65,7 @@ pip install -e .
 To let them resolve the packages, install them with `pip install -e . --config-settings editable_mode=compat` instead.
 
 Each package also declares optional dependency extras (e.g. for development, ML model support, or the `tsmadalg` CLI).
+`tsmadalg` declares one extra per algorithm, named after the algorithm (e.g. `pip install -e .[ech_collector]`), and an `algorithms` extra installing the dependencies of every algorithm.
 See the package READMEs linked above for the full list.
 
 ## Documentation
@@ -134,7 +135,7 @@ pytest tests/unit/tsmadalg/ --cov=tsmadalg
 ### Integration tests
 
 The `tests/integration/` folder contains one folder per algorithm, with a script that runs the algorithm on synthetic data and reports its true-positive and false-positive rates.
-These scripts are not collected by `pytest`, and may need the algorithm's own dependencies.
+These scripts are not collected by `pytest`, and need the algorithm's own dependencies, installed with its extra (e.g. `pip install -e "src/tsmadalg[mag_power_supply]"`).
 See the README in each folder for requirements and instructions.
 
 ## Citation

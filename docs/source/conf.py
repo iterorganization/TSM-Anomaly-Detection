@@ -2,6 +2,9 @@ from pathlib import Path
 import shutil
 import sys
 import os
+import tomllib
+
+from packaging.requirements import Requirement
 
 # -- Path setup --------------------------------------------------------------
 
@@ -63,8 +66,36 @@ autoclass_content = 'both'
 # sort members by the order they appear in source files
 autodoc_member_order = 'bysource'
 
+# Import names of the algorithm dependencies whose distribution name differs,
+# other than by "-" replaced with "_"
+IMPORT_NAMES = {"scikit-learn": "sklearn"}
+
+
+def get_algorithm_dependencies() -> list[str]:
+    """
+    Return the import names of the algorithm dependencies.
+
+    They are read from the extra that each algorithm package declares, under
+    its own name, in ``src/tsmadalg/pyproject.toml``.
+
+    Returns
+    -------
+    list[str]
+        Sorted top-level import names of the algorithm dependencies.
+    """
+    pyproject = tomllib.loads((ROOT / "src" / "tsmadalg" / "pyproject.toml").read_text(encoding="utf-8"))
+    extras = pyproject["project"]["optional-dependencies"]
+
+    names = set()
+    for algo_dir in ALGORITHMS_DIR.iterdir():
+        for line in extras.get(algo_dir.name, []):
+            name = Requirement(line).name
+            names.add(IMPORT_NAMES.get(name, name.replace("-", "_")))
+    return sorted(names)
+
+
 # Algorithm-specific dependencies are not needed to document the algorithms
-autodoc_mock_imports = ["tsfel", "scipy", "sklearn", "torch", "mag_ps_cinn"]
+autodoc_mock_imports = get_algorithm_dependencies()
 
 # The name of the Pygments (syntax highlighting) style to use.
 pygments_style = 'sphinx'

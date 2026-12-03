@@ -40,9 +40,9 @@ def fake_algorithms(tmp_path, monkeypatch):
     monkeypatch.setattr(algorithms, "__path__", list(algorithms.__path__))
     yield root
 
-    # Forget the imported fake algorithms, so other tests import their own copies
-    for module_name in list(sys.modules):
-        if module_name.startswith(tuple(f"tsmadalg.algorithms.{name}" for name in packages)):
+    # Forget the fake algorithms imported from root, including those added by tests, so other tests import their own copies
+    for module_name, module in list(sys.modules.items()):
+        if (getattr(module, "__file__", None) or "").startswith(str(root)):
             del sys.modules[module_name]
 
 

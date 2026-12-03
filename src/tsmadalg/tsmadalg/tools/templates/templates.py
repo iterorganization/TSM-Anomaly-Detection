@@ -137,6 +137,11 @@ def generate_algorithm_template(
     console.print(f"[bold green]✓[/bold green] Created algorithm template: [cyan]{algorithm_dir}[/cyan]")
     console.print(f"  [bold]•[/bold] Class: [yellow]{class_name}[/yellow]")
     console.print(f"  [bold]•[/bold] Config: [blue]{config_file.name}[/blue]")
+    if output_dir is None:
+        console.print(
+            f"  [bold]•[/bold] Declare its dependencies as the [magenta]{dir_name}[/magenta] extra "
+            "in tsmadalg's pyproject.toml, and add that extra to the [magenta]algorithms[/magenta] extra"
+        )
 
     return algorithm_dir
 

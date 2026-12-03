@@ -175,7 +175,9 @@ dependencies or import-time errors in the package.
 That behavior is useful for development because:
 
 - the source tree can still contain work-in-progress algorithms
-- ``tsmadalg list`` can report missing runtime dependencies
+- ``tsmadalg list`` can report missing runtime dependencies, and tell which
+  ``tsmadalg`` extra installs them (each algorithm under
+  ``tsmadalg/algorithms`` declares its dependencies as an extra named after it)
 - the documentation can describe an algorithm package even if it is not fully
   importable in the current environment
 

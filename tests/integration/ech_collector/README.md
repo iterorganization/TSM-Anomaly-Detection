@@ -14,6 +14,10 @@ Then run the `ech_collector` algorithm on both the baseline and anomalous pulses
 - `test_ech_collector.py`: runs `ech_collector` on `data/anomalies/` and `data/baseline/`
 - `utils/`: thermal simulation helpers
 
+## Requirements
+
+- Install the algorithm dependencies beforehand with `pip install -e "src/tsmadalg[ech_collector]"` from the repository root.
+
 ## Generate Data
 
 Edit `simulation_config.json` for shared simulation settings.

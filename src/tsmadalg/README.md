@@ -12,6 +12,20 @@ pip install -e .
 
 ## Optional Dependencies
 
+Each algorithm under `tsmadalg/algorithms/` declares its dependencies as an extra named after the algorithm.
+For example, the following command installs the dependencies of the `ech_collector` algorithm:
+
+```bash
+pip install -e .[ech_collector]
+```
+
+**Install the dependencies of all algorithms:**
+```bash
+pip install -e .[algorithms]
+```
+
+An algorithm whose dependencies are missing is still listed by `tsmadalg list`, as unavailable, with the command to install its extra.
+
 The CLI (`tsmadalg list`/`create`/`run`) depends on `rich`, which is declared as an optional extra rather than a core dependency:
 
 ```bash
@@ -81,6 +95,18 @@ tsmadalg/
         ├── main.py
         └── example_config.json
 ```
+
+Declare the algorithm dependencies in `pyproject.toml`, as an extra named after the algorithm folder, and add that extra to the `algorithms` extra:
+
+```toml
+[project.optional-dependencies]
+my_new_algo = ["scikit-learn"]
+algorithms = ["tsmadalg[ech_collector,mag_power_supply,my_new_algo]"]
+```
+
+A unit test checks that every algorithm under `tsmadalg/algorithms/` has its own extra, included in `algorithms`.
+It reads the installed package metadata, so reinstall `tsmadalg` (`pip install -e .`) after changing the extras.
+Algorithms discovered through `TSMADALG_EXT_PATH` do not need an extra.
 
 When these conditions are met:
 - The algorithm will be discovered by the registry (`tsmadalg.tools.registry`), used by `tsmadalg list` and `tsmadalg run`.

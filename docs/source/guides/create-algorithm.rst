@@ -262,6 +262,27 @@ discovered: list its parent directory in the ``TSMADALG_EXT_PATH``
 environment variable (see :doc:`/architecture`) and it is picked up the same
 way.
 
+Declaring Dependencies
+----------------------
+
+An algorithm under ``tsmadalg/algorithms`` declares its dependencies in
+``src/tsmadalg/pyproject.toml``, as an extra named after the algorithm
+package, and that extra is added to the ``algorithms`` extra:
+
+.. code-block:: toml
+
+   [project.optional-dependencies]
+   my_algorithm = ["scikit-learn"]
+   algorithms = ["tsmadalg[ech_collector,mag_power_supply,my_algorithm]"]
+
+Users then install the algorithm dependencies with
+``pip install tsmadalg[my_algorithm]``, and ``tsmadalg list`` suggests this
+command when one of them is missing. A unit test checks that every algorithm
+package has its own extra, included in ``algorithms``. It reads the installed package
+metadata, so reinstall ``tsmadalg`` after changing the extras.
+
+Algorithms discovered through ``TSMADALG_EXT_PATH`` do not need an extra.
+
 Using the Template Generator
 ----------------------------
 
@@ -276,6 +297,8 @@ Before considering a new algorithm package complete, confirm that:
 
 - the package is located directly under ``tsmadalg/algorithms``
 - ``main.py`` defines a detector subclass, re-exported by ``__init__.py``
+- its dependencies are declared as an extra named after the package, included
+  in the ``algorithms`` extra
 - ``example_config.json`` validates against the framework schema
 - ``detect()`` returns :class:`tsmadkit.AnomalyResult`
 - ``setup()`` is called before inference
