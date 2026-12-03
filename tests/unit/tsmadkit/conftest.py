@@ -135,6 +135,6 @@ def reference_detector_class():
             }
 
         def detect(self, signals):
-            return AnomalyResult(is_anomaly=False)
+            return AnomalyResult(is_anomaly=False, scores={"anomaly": 0.0})
 
     return ReferenceDetector
