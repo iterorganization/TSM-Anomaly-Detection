@@ -26,20 +26,9 @@ pip install -e .[algorithms]
 
 An algorithm whose dependencies are missing is still listed by `tsmadalg list`, as unavailable, with the command to install its extra.
 
-The CLI (`tsmadalg list`/`create`/`run`) depends on `rich`, which is declared as an optional extra rather than a core dependency:
-
-```bash
-pip install -e .[tools]
-```
-
 **For development:**
 ```bash
 pip install -e .[dev]
-```
-
-**Install both optional dependency groups:**
-```bash
-pip install -e .[tools,dev]
 ```
 
 ## CLI tools

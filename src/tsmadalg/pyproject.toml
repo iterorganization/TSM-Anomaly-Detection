@@ -14,6 +14,7 @@ requires-python = ">=3.10"
 dynamic = ["version"]
 dependencies = [
     "tsmadkit>=0.1,<0.2",
+    "rich",
 ]
 
 [project.optional-dependencies]
@@ -34,9 +35,6 @@ mag_power_supply = [
 ]
 algorithms = [
     "tsmadalg[ech_collector,mag_power_supply]"
-]
-tools = [
-    "rich"
 ]
 dev = [
     "pytest",

@@ -64,7 +64,7 @@ pip install -e .
 **Note:** Static analyzers such as Pylance cannot follow the default editable installs.
 To let them resolve the packages, install them with `pip install -e . --config-settings editable_mode=compat` instead.
 
-Each package also declares optional dependency extras (e.g. for development, ML model support, or the `tsmadalg` CLI).
+Each package also declares optional dependency extras (e.g. for development or ML model support).
 `tsmadalg` declares one extra per algorithm, named after the algorithm (e.g. `pip install -e .[ech_collector]`), and an `algorithms` extra installing the dependencies of every algorithm.
 See the package READMEs linked above for the full list.
 

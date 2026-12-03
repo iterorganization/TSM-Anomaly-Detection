@@ -10,7 +10,7 @@ from tsmadalg import algorithms
 from tsmadalg.tools import registry
 from tsmadalg.tools.registry import get_algorithm_class, list_algorithms
 
-NON_ALGORITHM_EXTRAS = {"algorithms", "tools", "dev"}
+NON_ALGORITHM_EXTRAS = {"algorithms", "dev"}
 REINSTALL_HINT = "update src/tsmadalg/pyproject.toml, then reinstall tsmadalg to refresh its metadata"
 
 
