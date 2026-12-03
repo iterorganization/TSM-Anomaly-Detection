@@ -13,6 +13,9 @@ GENERATED_ALGO_DIR = DOCS_SOURCE / "algorithms" / "generated"
 sys.path.insert(0, str(ROOT / "src" / "tsmadkit"))
 sys.path.insert(0, str(ROOT / "src" / "tsmadalg"))
 
+import tsmadalg  # noqa: E402
+import tsmadkit  # noqa: E402
+
 
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
@@ -81,10 +84,12 @@ html_theme_options = {
 }
 
 # Version menu (_templates/versions.html), filled from the versions.json
-# published by the documentation workflow
+# published by the documentation workflow, and showing the documented package versions
 html_context = {
     "docs_version": os.environ.get("DOCS_VERSION", "dev"),
     "versions_url": "https://iterorganization.github.io/TSM-Anomaly-Detection/versions.json",
+    "tsmadalg_version": tsmadalg.__version__,
+    "tsmadkit_version": tsmadkit.__version__,
 }
 
 

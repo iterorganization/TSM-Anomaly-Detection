@@ -16,10 +16,12 @@ Each version is built separately and stored in its own folder of the `gh-pages` 
 
 - a push to `main` updates `stable/`
 - a push to `dev` updates `dev/`
-- a release tag such as `v0.1.0` creates `0.1.0/`
+- a `tsmadalg` release tag such as `tsmadalg-v0.1.0` creates `0.1.0/`
 
+`tsmadkit` release tags (`tsmadkit-vX.Y.Z`) do not publish a version of their own (see "Releasing" in the root `README.md`).
 The workflow also runs `write_versions.py`, which writes `versions.json` and redirects the site root to `stable/`.
-`versions.json` lists `stable`, `dev`, and one version per `vX.Y.Z` tag, and is read by the version menu at the bottom of the sidebar (`source/_templates/versions.html`).
+`versions.json` lists `stable`, `dev`, and one version per `tsmadalg-vX.Y.Z` tag, and is read by the version menu at the bottom of the sidebar (`source/_templates/versions.html`).
+The version menu also lists the `tsmadalg` and `tsmadkit` versions the documentation was built from.
 Locally built documentation is labeled `dev` in the version menu, unless the `DOCS_VERSION` environment variable is set.
 
 ## Requirements
