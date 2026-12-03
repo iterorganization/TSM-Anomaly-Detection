@@ -142,11 +142,20 @@ class SignalSet:
             Signal roles and canonical signal ordering.
         dtype : np.dtype, default=np.float64
             Data type used when converting time and signal values to arrays.
+
+        Raises
+        ------
+        ValueError
+            If ``time`` is not one-dimensional, or if the first axis of a
+            declared signal does not match the number of samples of ``time``.
         """
         self._signal_spec = signal_spec
 
         # Normalize the input payload and build the name lookup table
         time = np.asarray(data_dict["time"], dtype=dtype) # TODO: consider keeping time in original dtype if as integer (i.e. nanosecond timestamps)
+        if time.ndim != 1:
+            raise ValueError(f"'time' must be one-dimensional, got shape {time.shape}.")
+        n_samples = time.shape[0]
         values_map = data_dict["values"]
         names = signal_spec.all
         n_signals = len(names)
@@ -156,6 +165,12 @@ class SignalSet:
         rows: list[np.ndarray] = []
         for name in names:
             row = np.asarray(values_map[name], dtype=dtype)
+            # Only compare shapes, so the check stays cheap whatever the signal size
+            if row.ndim == 0 or row.shape[0] != n_samples:
+                raise ValueError(
+                    f"Signal '{name}' has shape {row.shape}, but its first axis must "
+                    f"match the {n_samples} samples of 'time'."
+                )
             rows.append(row)
 
         # Use a dense stack when shapes allow it, otherwise preserve heterogeneity
