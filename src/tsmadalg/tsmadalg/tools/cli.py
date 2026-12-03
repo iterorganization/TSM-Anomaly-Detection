@@ -216,7 +216,7 @@ def cmd_run(args):
     input_json = Path(args.input)
 
     if args.output is None:
-        output_json = f"{args.name}_result.json"
+        output_json = Path(f"{args.name}_result.json")
     else:
         output_json = Path(args.output)
 
