@@ -65,17 +65,27 @@ Optional extras are available:
 
 .. code-block:: bash
 
+   # tsmadkit
    pip install -e src/tsmadkit[ml]
    pip install -e src/tsmadkit[analysis]
    pip install -e src/tsmadkit[dev]
-   pip install -e src/tsmadalg[tools]
+
+   # tsmadalg
    pip install -e src/tsmadalg[dev]
+
+   # tsmadalg algorithms, one at a time or all at once
+   pip install -e src/tsmadalg[ech_collector]
+   pip install -e src/tsmadalg[mag_power_supply]
+   pip install -e src/tsmadalg[algorithms]
+
+Each algorithm of the catalog declares its dependencies as a ``tsmadalg``
+extra named after the algorithm, and the ``algorithms`` extra installs the
+dependencies of every algorithm.
 
 Use the ``ml`` extra when algorithms rely on machine-learning dependencies that
 are not part of the minimal installation, and the ``analysis`` extra for
-:meth:`tsmadkit.AnomalyResult.to_dataframe`. Use the ``tsmadalg[tools]`` extra
-to use the ``tsmadalg`` CLI (it depends on ``rich``). Use the ``dev`` extras
-when running the test suite or working on the packages themselves.
+:meth:`tsmadkit.AnomalyResult.to_dataframe`. Use the ``dev`` extras when
+running the test suite or working on the packages themselves.
 
 Your First Runtime Flow
 -----------------------

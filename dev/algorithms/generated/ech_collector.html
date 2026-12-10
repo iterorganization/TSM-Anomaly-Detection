@@ -9,8 +9,9 @@
   <title>ech_collector &mdash; TSM Anomaly Detection Algorithms  documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
-      <link rel="stylesheet" type="text/css" href="../../_static/treeview.css?v=f8e9195c" />
+      <link rel="stylesheet" type="text/css" href="../../_static/treeview.css?v=f579613a" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
@@ -66,6 +67,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../architecture.html">Architecture</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../architecture.html#package-boundaries">Package Boundaries</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../architecture.html#main-classes">Main Classes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../architecture.html#end-to-end-runtime-flow">End-to-End Runtime Flow</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../architecture.html#configuration-and-instance-state">Configuration and Instance State</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../architecture.html#built-in-setup-behavior">Built-In Setup Behavior</a></li>
@@ -125,6 +127,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../guides/create-algorithm.html#use-models-carefully">Use Models Carefully</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../guides/create-algorithm.html#reference-state-example-pattern">Reference-State Example Pattern</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../guides/create-algorithm.html#testing-discovery">Testing Discovery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guides/create-algorithm.html#declaring-dependencies">Declaring Dependencies</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../guides/create-algorithm.html#using-the-template-generator">Using the Template Generator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../guides/create-algorithm.html#checklist">Checklist</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../guides/create-algorithm.html#related-pages">Related Pages</a></li>
@@ -193,9 +196,16 @@
 <li class="toctree-l2"><a class="reference internal" href="../../api/tsmadalg.html#module-tsmadalg.tools.registry">Registry and CLI</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#tsmadalg.tools.registry.list_algorithms"><code class="docutils literal notranslate"><span class="pre">list_algorithms()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#tsmadalg.tools.registry.get_algorithm_class"><code class="docutils literal notranslate"><span class="pre">get_algorithm_class()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#tsmadalg.tools.cli.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#tsmadalg.tools.cli.cmd_list"><code class="docutils literal notranslate"><span class="pre">cmd_list()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#tsmadalg.tools.cli.cmd_create"><code class="docutils literal notranslate"><span class="pre">cmd_create()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#tsmadalg.tools.cli.cmd_run"><code class="docutils literal notranslate"><span class="pre">cmd_run()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadalg.html#templates">Templates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadalg.html#module-tsmadalg.tools.templates.templates">Templates</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#tsmadalg.tools.templates.templates.generate_algorithm_template"><code class="docutils literal notranslate"><span class="pre">generate_algorithm_template()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/tsmadalg.html#module-tsmadalg.algorithms">Algorithm discovery</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#algorithm-catalog">Algorithm catalog</a></li>
 </ul>
@@ -564,6 +574,10 @@ DBSCAN label and <code class="docutils literal notranslate"><span class="pre">sc
   <div class="rst-other-versions">
     <dl id="version-list">
       <dt>Versions</dt>
+    </dl>
+    <dl>
+      <dt>Built from</dt>
+      <dd style="padding: 6px">tsmadalg 0.1.0 · tsmadkit 0.1.0</dd>
     </dl>
   </div>
 </div>

@@ -9,8 +9,9 @@
   <title>tsmadalg &mdash; TSM Anomaly Detection Algorithms  documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
-      <link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f8e9195c" />
+      <link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f579613a" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
@@ -65,6 +66,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../architecture.html">Architecture</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../architecture.html#package-boundaries">Package Boundaries</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../architecture.html#main-classes">Main Classes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../architecture.html#end-to-end-runtime-flow">End-to-End Runtime Flow</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../architecture.html#configuration-and-instance-state">Configuration and Instance State</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../architecture.html#built-in-setup-behavior">Built-In Setup Behavior</a></li>
@@ -124,6 +126,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../guides/create-algorithm.html#use-models-carefully">Use Models Carefully</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../guides/create-algorithm.html#reference-state-example-pattern">Reference-State Example Pattern</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../guides/create-algorithm.html#testing-discovery">Testing Discovery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../guides/create-algorithm.html#declaring-dependencies">Declaring Dependencies</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../guides/create-algorithm.html#using-the-template-generator">Using the Template Generator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../guides/create-algorithm.html#checklist">Checklist</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../guides/create-algorithm.html#related-pages">Related Pages</a></li>
@@ -192,9 +195,16 @@
 <li class="toctree-l2"><a class="reference internal" href="#module-tsmadalg.tools.registry">Registry and CLI</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#tsmadalg.tools.registry.list_algorithms"><code class="docutils literal notranslate"><span class="pre">list_algorithms()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#tsmadalg.tools.registry.get_algorithm_class"><code class="docutils literal notranslate"><span class="pre">get_algorithm_class()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#tsmadalg.tools.cli.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#tsmadalg.tools.cli.cmd_list"><code class="docutils literal notranslate"><span class="pre">cmd_list()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#tsmadalg.tools.cli.cmd_create"><code class="docutils literal notranslate"><span class="pre">cmd_create()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#tsmadalg.tools.cli.cmd_run"><code class="docutils literal notranslate"><span class="pre">cmd_run()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#templates">Templates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-tsmadalg.tools.templates.templates">Templates</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#tsmadalg.tools.templates.templates.generate_algorithm_template"><code class="docutils literal notranslate"><span class="pre">generate_algorithm_template()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="#module-tsmadalg.algorithms">Algorithm discovery</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#algorithm-catalog">Algorithm catalog</a></li>
 </ul>
@@ -242,6 +252,10 @@ directory. Additional local/developer algorithm folders can be discovered by
 setting <code class="docutils literal notranslate"><span class="pre">TSMADALG_EXT_PATH</span></code> to a list of directories, separated by the
 platform path separator (<code class="docutils literal notranslate"><span class="pre">:</span></code> on Linux/macOS, <code class="docutils literal notranslate"><span class="pre">;</span></code> on Windows). Each
 directory listed there is treated like an additional algorithms root.</p>
+<p>The dependencies of each algorithm under <a class="reference internal" href="#module-tsmadalg.algorithms" title="tsmadalg.algorithms"><code class="xref py py-mod docutils literal notranslate"><span class="pre">tsmadalg.algorithms</span></code></a> are declared
+as an optional dependency extra of <code class="docutils literal notranslate"><span class="pre">tsmadalg</span></code>, named after the algorithm. When
+such an algorithm fails to import because of a missing module, its error
+message tells how to install that extra.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="tsmadalg.tools.registry.list_algorithms">
 <span class="sig-prename descclassname"><span class="pre">tsmadalg.tools.registry.</span></span><span class="sig-name descname"><span class="pre">list_algorithms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">include_unavailable</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tsmadalg/tools/registry.html#list_algorithms"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tsmadalg.tools.registry.list_algorithms" title="Link to this definition"></a></dt>
@@ -265,7 +279,8 @@ or <code class="docutils literal notranslate"><span class="pre">None</span></cod
 <li><p>”error_type”: the exception type name raised during discovery, or
 <code class="docutils literal notranslate"><span class="pre">None</span></code> if discovery succeeded</p></li>
 <li><p>”error_message”: the exception message raised during discovery, or
-<code class="docutils literal notranslate"><span class="pre">None</span></code> if discovery succeeded</p></li>
+<code class="docutils literal notranslate"><span class="pre">None</span></code> if discovery succeeded. For a missing module, it also tells
+how to install the algorithm’s extra, when <code class="docutils literal notranslate"><span class="pre">tsmadalg</span></code> declares one</p></li>
 </ul>
 </p>
 </dd>
@@ -301,9 +316,79 @@ Only this algorithm is imported.</p>
 </dl>
 </dd></dl>
 
+<dl class="py function" id="module-tsmadalg.tools.cli">
+<dt class="sig sig-object py" id="tsmadalg.tools.cli.main">
+<span class="sig-prename descclassname"><span class="pre">tsmadalg.tools.cli.</span></span><span class="sig-name descname"><span class="pre">main</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/tsmadalg/tools/cli.html#main"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tsmadalg.tools.cli.main" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tsmadalg.tools.cli.cmd_list">
+<span class="sig-prename descclassname"><span class="pre">tsmadalg.tools.cli.</span></span><span class="sig-name descname"><span class="pre">cmd_list</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">args</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/tsmadalg/tools/cli.html#cmd_list"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tsmadalg.tools.cli.cmd_list" title="Link to this definition"></a></dt>
+<dd><p>Handle the list command.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tsmadalg.tools.cli.cmd_create">
+<span class="sig-prename descclassname"><span class="pre">tsmadalg.tools.cli.</span></span><span class="sig-name descname"><span class="pre">cmd_create</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">args</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/tsmadalg/tools/cli.html#cmd_create"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tsmadalg.tools.cli.cmd_create" title="Link to this definition"></a></dt>
+<dd><p>Handle the create command.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="tsmadalg.tools.cli.cmd_run">
+<span class="sig-prename descclassname"><span class="pre">tsmadalg.tools.cli.</span></span><span class="sig-name descname"><span class="pre">cmd_run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">args</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/tsmadalg/tools/cli.html#cmd_run"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tsmadalg.tools.cli.cmd_run" title="Link to this definition"></a></dt>
+<dd><p>Handle the run command.</p>
+</dd></dl>
+
 </section>
-<section id="templates">
-<h2>Templates<a class="headerlink" href="#templates" title="Link to this heading"></a></h2>
+<section id="module-tsmadalg.tools.templates.templates">
+<span id="templates"></span><h2>Templates<a class="headerlink" href="#module-tsmadalg.tools.templates.templates" title="Link to this heading"></a></h2>
+<p>Template generator for creating new anomaly detection algorithm templates.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="tsmadalg.tools.templates.templates.generate_algorithm_template">
+<span class="sig-prename descclassname"><span class="pre">tsmadalg.tools.templates.templates.</span></span><span class="sig-name descname"><span class="pre">generate_algorithm_template</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">algorithm_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">version</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'0.0.1'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model_source</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><span class="pre">Literal</span></a><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'scikit-learn'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'keras'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'tensorflow'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'custom'</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">anomaly_classes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">artifacts</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_signals</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context_signals</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overwrite</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span></span><a class="reference internal" href="../_modules/tsmadalg/tools/templates/templates.html#generate_algorithm_template"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tsmadalg.tools.templates.templates.generate_algorithm_template" title="Link to this definition"></a></dt>
+<dd><p>Create a template for a new anomaly detection algorithm.</p>
+<p>This function generates a new algorithm directory with:
+- A Python class template inheriting from AnomalyDetection
+- An example_config.json file following the required schema
+- An __init__.py file re-exporting the class</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>algorithm_name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Name of the algorithm (e.g., “my_anomaly_detector” or “MyAnomalyDetector”).
+Will be converted to appropriate directory and class names.</p></li>
+<li><p><strong>version</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>default=&quot;0.0.1&quot;</em>) – Initial version string for the algorithm.</p></li>
+<li><p><strong>parameters</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>, </em><em>optional</em>) – Initial parameters dictionary for the example config. If None, an empty dict
+will be used.</p></li>
+<li><p><strong>model_source</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Model source type (“scikit-learn”, “keras”, “tensorflow”, “custom”, or None).
+If provided, model_path must also be provided.</p></li>
+<li><p><strong>model_path</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Path to the model file. Required if model_source is provided.</p></li>
+<li><p><strong>anomaly_classes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em><em>, </em><em>optional</em>) – List of anomaly class names. If None, defaults to [“anomaly”].</p></li>
+<li><p><strong>artifacts</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em><em>, </em><em>optional</em>) – List of artifact file paths (additional files needed by the algorithm).</p></li>
+<li><p><strong>target_signals</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em><em>, </em><em>optional</em>) – List of signal names to include in the example config. If None, a placeholder
+will be included.</p></li>
+<li><p><strong>context_signals</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em><em>, </em><em>optional</em>) – List of context signal names to include in the example config. If None, no context signals will be included.</p></li>
+<li><p><strong>output_dir</strong> (<em>Path</em><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Directory where the algorithm folder will be created. If None, defaults to
+the tsmadalg.algorithms package directory.</p></li>
+<li><p><strong>overwrite</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – If True, overwrite existing files. If False, raise an error if the directory
+already exists.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Path to the created algorithm directory.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Path</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If algorithm_name is invalid, if model_source is provided without model_path,
+    or if the directory already exists and overwrite=False.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#FileExistsError" title="(in Python v3.15)"><strong>FileExistsError</strong></a> – If the algorithm directory already exists and overwrite=False.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
 </section>
 <section id="module-tsmadalg.algorithms">
 <span id="algorithm-discovery"></span><h2>Algorithm discovery<a class="headerlink" href="#module-tsmadalg.algorithms" title="Link to this heading"></a></h2>
@@ -369,6 +454,10 @@ is used by the <code class="docutils literal notranslate"><span class="pre">tsma
   <div class="rst-other-versions">
     <dl id="version-list">
       <dt>Versions</dt>
+    </dl>
+    <dl>
+      <dt>Built from</dt>
+      <dd style="padding: 6px">tsmadalg 0.1.0 · tsmadkit 0.1.0</dd>
     </dl>
   </div>
 </div>

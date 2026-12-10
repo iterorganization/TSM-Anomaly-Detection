@@ -9,8 +9,9 @@
   <title>Architecture &mdash; TSM Anomaly Detection Algorithms  documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
-      <link rel="stylesheet" type="text/css" href="_static/treeview.css?v=f8e9195c" />
+      <link rel="stylesheet" type="text/css" href="_static/treeview.css?v=f579613a" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
@@ -66,6 +67,7 @@
 </li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Architecture</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#package-boundaries">Package Boundaries</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#main-classes">Main Classes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#end-to-end-runtime-flow">End-to-End Runtime Flow</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#configuration-and-instance-state">Configuration and Instance State</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#built-in-setup-behavior">Built-In Setup Behavior</a></li>
@@ -125,6 +127,7 @@
 <li class="toctree-l2"><a class="reference internal" href="guides/create-algorithm.html#use-models-carefully">Use Models Carefully</a></li>
 <li class="toctree-l2"><a class="reference internal" href="guides/create-algorithm.html#reference-state-example-pattern">Reference-State Example Pattern</a></li>
 <li class="toctree-l2"><a class="reference internal" href="guides/create-algorithm.html#testing-discovery">Testing Discovery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="guides/create-algorithm.html#declaring-dependencies">Declaring Dependencies</a></li>
 <li class="toctree-l2"><a class="reference internal" href="guides/create-algorithm.html#using-the-template-generator">Using the Template Generator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="guides/create-algorithm.html#checklist">Checklist</a></li>
 <li class="toctree-l2"><a class="reference internal" href="guides/create-algorithm.html#related-pages">Related Pages</a></li>
@@ -193,9 +196,16 @@
 <li class="toctree-l2"><a class="reference internal" href="api/tsmadalg.html#module-tsmadalg.tools.registry">Registry and CLI</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/tsmadalg.html#tsmadalg.tools.registry.list_algorithms"><code class="docutils literal notranslate"><span class="pre">list_algorithms()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/tsmadalg.html#tsmadalg.tools.registry.get_algorithm_class"><code class="docutils literal notranslate"><span class="pre">get_algorithm_class()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/tsmadalg.html#tsmadalg.tools.cli.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/tsmadalg.html#tsmadalg.tools.cli.cmd_list"><code class="docutils literal notranslate"><span class="pre">cmd_list()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/tsmadalg.html#tsmadalg.tools.cli.cmd_create"><code class="docutils literal notranslate"><span class="pre">cmd_create()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/tsmadalg.html#tsmadalg.tools.cli.cmd_run"><code class="docutils literal notranslate"><span class="pre">cmd_run()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="api/tsmadalg.html#templates">Templates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/tsmadalg.html#module-tsmadalg.tools.templates.templates">Templates</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/tsmadalg.html#tsmadalg.tools.templates.templates.generate_algorithm_template"><code class="docutils literal notranslate"><span class="pre">generate_algorithm_template()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="api/tsmadalg.html#module-tsmadalg.algorithms">Algorithm discovery</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/tsmadalg.html#algorithm-catalog">Algorithm catalog</a></li>
 </ul>
@@ -267,6 +277,130 @@ responsibility:</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">tsmadalg</span></code> defines which algorithms are currently packaged.</p></li>
 </ul>
 </section>
+<section id="main-classes">
+<h2>Main Classes<a class="headerlink" href="#main-classes" title="Link to this heading"></a></h2>
+<p>The diagram below shows how the main <code class="docutils literal notranslate"><span class="pre">tsmadkit</span></code> classes relate to each other.
+An algorithm (<code class="docutils literal notranslate"><span class="pre">MyAlgorithm</span></code>) inherits from
+<code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyDetection</span></code>, which owns the
+<a class="reference internal" href="api/tsmadkit.html#tsmadkit.signals.SignalSpec" title="tsmadkit.signals.SignalSpec"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.signals.SignalSpec</span></code></a> built from the configuration and, when one
+is configured, a <a class="reference internal" href="api/tsmadkit.html#tsmadkit.state.ReferenceState" title="tsmadkit.state.ReferenceState"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.state.ReferenceState</span></code></a>.
+The reference state in turn owns the history and cache manifests
+(<a class="reference internal" href="api/tsmadkit.html#tsmadkit.state.HistoryState" title="tsmadkit.state.HistoryState"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.state.HistoryState</span></code></a> and <a class="reference internal" href="api/tsmadkit.html#tsmadkit.state.CacheState" title="tsmadkit.state.CacheState"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.state.CacheState</span></code></a>).
+<code class="docutils literal notranslate"><span class="pre">detect()</span></code> takes a <a class="reference internal" href="api/tsmadkit.html#tsmadkit.signals.SignalSet" title="tsmadkit.signals.SignalSet"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.signals.SignalSet</span></code></a> as input and returns
+an <code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyResult</span></code>.</p>
+<figure class="align-center" id="id1">
+<div class="graphviz"><object data="_images/graphviz-7f29cfaf38e9217ae63d4fada49b401e9c265af4.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">// UML class diagram of the main tsmadkit classes
+//
+// Notation:
+// - each box has three compartments: class name, attributes (name: type), methods (name(args): return type)
+// - class-typed attributes are drawn as associations (role name at the arrow end), not listed in the box
+// - hollow triangle: inheritance; filled diamond: ownership (composition); dashed arrow: uses
+digraph class_relations {
+    graph [rankdir=TB, fontname=&quot;Helvetica&quot;, fontsize=10, nodesep=0.7, ranksep=0.8];
+    node  [shape=plain, fontname=&quot;Helvetica&quot;, fontsize=10];
+    edge  [fontname=&quot;Helvetica&quot;, fontsize=9, color=&quot;#444444&quot;, fontcolor=&quot;#444444&quot;];
+
+    AnomalyDetection [label=&lt;
+&lt;table border=&quot;1&quot; cellborder=&quot;1&quot; cellspacing=&quot;0&quot; cellpadding=&quot;5&quot; bgcolor=&quot;#eef3fb&quot; color=&quot;#5b7bb2&quot;&gt;
+  &lt;tr&gt;&lt;td bgcolor=&quot;#b9cdea&quot;&gt;&lt;font point-size=&quot;9&quot;&gt;«abstract»&lt;/font&gt;&lt;br/&gt;&lt;b&gt;&lt;i&gt;AnomalyDetection&lt;/i&gt;&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot; balign=&quot;left&quot;&gt;name: str&lt;br/&gt;config_hash: str&lt;br/&gt;parameters: dict[str, Any]&lt;br/&gt;model: Any | None&lt;br/&gt;cache_data: dict[str, ndarray] | None&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot; balign=&quot;left&quot;&gt;setup(): None&lt;br/&gt;&lt;i&gt;detect(signals: SignalSet): AnomalyResult&lt;/i&gt;&lt;br/&gt;_tsm_poz_execute(data_dict: dict): tuple&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;&gt;];
+
+    MyAlgorithm [label=&lt;
+&lt;table border=&quot;1&quot; cellborder=&quot;1&quot; cellspacing=&quot;0&quot; cellpadding=&quot;5&quot; bgcolor=&quot;#fff8e6&quot; color=&quot;#c79a2e&quot;&gt;
+  &lt;tr&gt;&lt;td bgcolor=&quot;#f5d58c&quot;&gt;&lt;b&gt;MyAlgorithm&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot; balign=&quot;left&quot;&gt;__version__: str&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot; balign=&quot;left&quot;&gt;setup(): None  &lt;i&gt;{optional}&lt;/i&gt;&lt;br/&gt;detect(signals: SignalSet): AnomalyResult&lt;br/&gt;transform(data: SignalSet): dict  &lt;i&gt;{if reference_state}&lt;/i&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;&gt;];
+
+    SignalSpec [label=&lt;
+&lt;table border=&quot;1&quot; cellborder=&quot;1&quot; cellspacing=&quot;0&quot; cellpadding=&quot;5&quot; bgcolor=&quot;#f2f2f2&quot; color=&quot;#888888&quot;&gt;
+  &lt;tr&gt;&lt;td bgcolor=&quot;#d6d6d6&quot;&gt;&lt;b&gt;SignalSpec&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot; balign=&quot;left&quot;&gt;targets: tuple[str, ...]&lt;br/&gt;context: tuple[str, ...]&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot; balign=&quot;left&quot;&gt; &lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;&gt;];
+
+    SignalSet [label=&lt;
+&lt;table border=&quot;1&quot; cellborder=&quot;1&quot; cellspacing=&quot;0&quot; cellpadding=&quot;5&quot; bgcolor=&quot;#eef8ef&quot; color=&quot;#5f9b66&quot;&gt;
+  &lt;tr&gt;&lt;td bgcolor=&quot;#bfe3c3&quot;&gt;&lt;b&gt;SignalSet&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot; balign=&quot;left&quot;&gt;time: ndarray&lt;br/&gt;values: ndarray&lt;br/&gt;target_values: ndarray&lt;br/&gt;context_values: ndarray&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot; balign=&quot;left&quot;&gt;value_of(name: str): ndarray&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;&gt;];
+
+    AnomalyResult [label=&lt;
+&lt;table border=&quot;1&quot; cellborder=&quot;1&quot; cellspacing=&quot;0&quot; cellpadding=&quot;5&quot; bgcolor=&quot;#eef8ef&quot; color=&quot;#5f9b66&quot;&gt;
+  &lt;tr&gt;&lt;td bgcolor=&quot;#bfe3c3&quot;&gt;&lt;b&gt;AnomalyResult&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot; balign=&quot;left&quot;&gt;is_anomaly: bool&lt;br/&gt;scores: dict[str, float]&lt;br/&gt;label: str | None&lt;br/&gt;time_min: float | None&lt;br/&gt;time_max: float | None&lt;br/&gt;sources: list[str] | None&lt;br/&gt;details: dict[str, Any] | None&lt;br/&gt;message: str | None&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot; balign=&quot;left&quot;&gt;to_dict(): dict&lt;br/&gt;to_json(path: Path): None&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;&gt;];
+
+    ReferenceState [label=&lt;
+&lt;table border=&quot;1&quot; cellborder=&quot;1&quot; cellspacing=&quot;0&quot; cellpadding=&quot;5&quot; bgcolor=&quot;#f6eefb&quot; color=&quot;#8e6bb0&quot;&gt;
+  &lt;tr&gt;&lt;td bgcolor=&quot;#dcc5ec&quot;&gt;&lt;b&gt;ReferenceState&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot; balign=&quot;left&quot;&gt;path: Path&lt;br/&gt;hash: str | None&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot; balign=&quot;left&quot;&gt;setup(check: str, transformer: Callable): None&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;&gt;];
+
+    HistoryState [label=&lt;
+&lt;table border=&quot;1&quot; cellborder=&quot;1&quot; cellspacing=&quot;0&quot; cellpadding=&quot;5&quot; bgcolor=&quot;#f6eefb&quot; color=&quot;#8e6bb0&quot;&gt;
+  &lt;tr&gt;&lt;td bgcolor=&quot;#dcc5ec&quot;&gt;&lt;b&gt;HistoryState&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot; balign=&quot;left&quot;&gt;path: Path&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot; balign=&quot;left&quot;&gt;update(): None&lt;br/&gt;read(name: str): SignalSet&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;&gt;];
+
+    CacheState [label=&lt;
+&lt;table border=&quot;1&quot; cellborder=&quot;1&quot; cellspacing=&quot;0&quot; cellpadding=&quot;5&quot; bgcolor=&quot;#f6eefb&quot; color=&quot;#8e6bb0&quot;&gt;
+  &lt;tr&gt;&lt;td bgcolor=&quot;#dcc5ec&quot;&gt;&lt;b&gt;CacheState&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot; balign=&quot;left&quot;&gt;path: Path&lt;br/&gt;data: dict[str, ndarray]&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot; balign=&quot;left&quot;&gt;update(transformer: Callable): None&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;&gt;];
+
+    // Inheritance
+    MyAlgorithm -&gt; AnomalyDetection [arrowhead=empty, weight=4];
+
+    // Ownership: the owner is at the diamond end, the role name and multiplicity at the arrow end
+    AnomalyDetection -&gt; SignalSpec     [dir=both, arrowtail=diamond, arrowhead=open, label=&quot;  signal_spec (1)&quot;];
+    AnomalyDetection -&gt; ReferenceState [dir=both, arrowtail=diamond, arrowhead=open, label=&quot;  reference_state (0..1)&quot;];
+    ReferenceState   -&gt; HistoryState   [dir=both, arrowtail=diamond, arrowhead=open, label=&quot;  history (1)&quot;];
+    ReferenceState   -&gt; CacheState     [dir=both, arrowtail=diamond, arrowhead=open, label=&quot;  cache (1)&quot;];
+
+    // Plain associations: the object keeps a reference it does not own
+    SignalSet  -&gt; SignalSpec   [arrowhead=open, label=&quot;  signal_spec (1)&quot;];
+    CacheState -&gt; HistoryState [arrowhead=open, label=&quot;  reads&quot;, constraint=false];
+
+    // Dependencies: used as argument or return value
+    AnomalyDetection -&gt; SignalSet     [style=dashed, arrowhead=open, label=&quot;  detect() input&quot;];
+    AnomalyDetection -&gt; AnomalyResult [style=dashed, arrowhead=open, label=&quot;  detect() output&quot;];
+    HistoryState     -&gt; SignalSet     [style=dashed, arrowhead=open, label=&quot;  read() output&quot;, constraint=false];
+
+    // Layout hints
+    { rank=min; MyAlgorithm; }
+    { rank=same; AnomalyResult; SignalSet; ReferenceState; }
+    { rank=same; SignalSpec; HistoryState; CacheState; }
+    AnomalyResult -&gt; SignalSet -&gt; ReferenceState [style=invis];
+
+    // Legend
+    Legend [label=&lt;
+&lt;table border=&quot;1&quot; cellborder=&quot;0&quot; cellspacing=&quot;0&quot; cellpadding=&quot;3&quot; color=&quot;#bbbbbb&quot;&gt;
+  &lt;tr&gt;&lt;td colspan=&quot;2&quot; align=&quot;left&quot;&gt;&lt;b&gt;Legend&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot;&gt;──▷&lt;/td&gt;&lt;td align=&quot;left&quot;&gt;inherits from&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot;&gt;◆──&amp;gt;&lt;/td&gt;&lt;td align=&quot;left&quot;&gt;owns (created and managed by the owner)&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot;&gt;───&amp;gt;&lt;/td&gt;&lt;td align=&quot;left&quot;&gt;refers to (shared, not owned)&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot;&gt;- - -&amp;gt;&lt;/td&gt;&lt;td align=&quot;left&quot;&gt;uses (as input or output)&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot;&gt;(1)&lt;/td&gt;&lt;td align=&quot;left&quot;&gt;exactly one object&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot;&gt;(0..1)&lt;/td&gt;&lt;td align=&quot;left&quot;&gt;optional object&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot;&gt;&lt;i&gt;italic&lt;/i&gt;&lt;/td&gt;&lt;td align=&quot;left&quot;&gt;abstract: must be implemented by the subclass&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot;&gt;{…}&lt;/td&gt;&lt;td align=&quot;left&quot;&gt;condition&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;&gt;, fontsize=9];
+    { rank=min; Legend; }
+}</p></object></div>
+<figcaption>
+<p><span class="caption-text">UML class diagram of the main <code class="docutils literal notranslate"><span class="pre">tsmadkit</span></code> classes.</span><a class="headerlink" href="#id1" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+</section>
 <section id="end-to-end-runtime-flow">
 <h2>End-to-End Runtime Flow<a class="headerlink" href="#end-to-end-runtime-flow" title="Link to this heading"></a></h2>
 <p>The typical lifecycle of a detector is:</p>
@@ -285,6 +419,108 @@ returns an <code class="xref py py-class docutils literal notranslate"><span cla
 <p>The constructor does not call <code class="docutils literal notranslate"><span class="pre">setup()</span></code> automatically. This is deliberate:
 model loading and reference-state preparation can be expensive, so the caller
 controls when that cost is paid.</p>
+<p>The diagram below shows the same lifecycle from the caller’s point of view,
+including which steps are provided by <code class="docutils literal notranslate"><span class="pre">tsmadkit</span></code> and which ones are written
+by the algorithm developer.</p>
+<figure class="align-center" id="id2">
+<div class="graphviz"><object data="_images/graphviz-4bc77b370048778eb9fe0e6fa2d56cab894ef294.svg" type="image/svg+xml" class="graphviz">
+<p class="warning">// Lifecycle of a detector: what the caller does, in order, and what happens at each step
+//
+// Each step shows the call made by the caller (bold, code) and what it does (plain text).
+// Colors show who writes the code: tsmadkit (blue) or the algorithm developer (yellow).
+digraph call_order {
+    graph [rankdir=TB, fontname=&quot;Helvetica&quot;, fontsize=10, nodesep=0.5, ranksep=0.45, compound=true];
+    node  [shape=plain, fontname=&quot;Helvetica&quot;, fontsize=10];
+    edge  [fontname=&quot;Helvetica&quot;, fontsize=9, color=&quot;#444444&quot;, fontcolor=&quot;#444444&quot;];
+
+    subgraph cluster_once {
+        label=&lt;&lt;b&gt;Done once&lt;/b&gt;&gt;; labeljust=l; style=&quot;rounded,dashed&quot;; color=&quot;#999999&quot;; fontcolor=&quot;#555555&quot;;
+
+        step1 [label=&lt;
+&lt;table border=&quot;1&quot; cellborder=&quot;0&quot; cellspacing=&quot;0&quot; cellpadding=&quot;6&quot; bgcolor=&quot;#f2f2f2&quot; color=&quot;#888888&quot;&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot;&gt;&lt;b&gt;1. Write the configuration file&lt;/b&gt;  (config.json)&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot; balign=&quot;left&quot;&gt;Declares the algorithm name, the target and context signals,&lt;br/&gt;the algorithm parameters, and optionally a model and a reference state.&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;&gt;];
+
+        step2 [label=&lt;
+&lt;table border=&quot;1&quot; cellborder=&quot;0&quot; cellspacing=&quot;0&quot; cellpadding=&quot;6&quot; bgcolor=&quot;#eef3fb&quot; color=&quot;#5b7bb2&quot;&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot;&gt;&lt;b&gt;2. Create the detector&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot;&gt;&lt;font face=&quot;Courier&quot;&gt;detector = MyAlgorithm(&quot;config.json&quot;)&lt;/font&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot; balign=&quot;left&quot;&gt;Reads and validates the configuration.&lt;br/&gt;Nothing is loaded from disk yet.&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;&gt;];
+
+        step3 [label=&lt;
+&lt;table border=&quot;1&quot; cellborder=&quot;0&quot; cellspacing=&quot;0&quot; cellpadding=&quot;6&quot; bgcolor=&quot;#eef3fb&quot; color=&quot;#5b7bb2&quot;&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot;&gt;&lt;b&gt;3. Prepare the detector&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot;&gt;&lt;font face=&quot;Courier&quot;&gt;detector.setup()&lt;/font&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot; balign=&quot;left&quot;&gt;Loads the model, if one is configured.&lt;br/&gt;If a reference state is configured, checks the history files&lt;br/&gt;and updates the cache of the new or changed ones.&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;&gt;];
+
+        transform [label=&lt;
+&lt;table border=&quot;1&quot; cellborder=&quot;0&quot; cellspacing=&quot;0&quot; cellpadding=&quot;6&quot; bgcolor=&quot;#fff8e6&quot; color=&quot;#c79a2e&quot;&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot;&gt;&lt;font face=&quot;Courier&quot;&gt;detector.transform(history_sample)&lt;/font&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot; balign=&quot;left&quot;&gt;Called by setup() for each new or changed&lt;br/&gt;history file. Returns the values to cache.&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;&gt;];
+
+        { rank=same; step3; transform; }
+    }
+
+    subgraph cluster_loop {
+        label=&lt;&lt;b&gt;Repeated for each new data sample&lt;/b&gt;&gt;; labeljust=l; style=&quot;rounded,dashed&quot;; color=&quot;#999999&quot;; fontcolor=&quot;#555555&quot;;
+
+        step4 [label=&lt;
+&lt;table border=&quot;1&quot; cellborder=&quot;0&quot; cellspacing=&quot;0&quot; cellpadding=&quot;6&quot; bgcolor=&quot;#eef3fb&quot; color=&quot;#5b7bb2&quot;&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot;&gt;&lt;b&gt;4. Wrap the new data&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot;&gt;&lt;font face=&quot;Courier&quot;&gt;signals = SignalSet(data, detector.signal_spec)&lt;/font&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot; balign=&quot;left&quot;&gt;Converts the raw time and values into arrays&lt;br/&gt;and sorts the signals into targets and context.&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;&gt;];
+
+        step5 [label=&lt;
+&lt;table border=&quot;1&quot; cellborder=&quot;0&quot; cellspacing=&quot;0&quot; cellpadding=&quot;6&quot; bgcolor=&quot;#fff8e6&quot; color=&quot;#c79a2e&quot;&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot;&gt;&lt;b&gt;5. Detect anomalies&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot;&gt;&lt;font face=&quot;Courier&quot;&gt;result = detector.detect(signals)&lt;/font&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot; balign=&quot;left&quot;&gt;Runs the algorithm logic, which can use detector.model&lt;br/&gt;and detector.cache_data prepared in step 3.&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;&gt;];
+
+        step6 [label=&lt;
+&lt;table border=&quot;1&quot; cellborder=&quot;0&quot; cellspacing=&quot;0&quot; cellpadding=&quot;6&quot; bgcolor=&quot;#eef8ef&quot; color=&quot;#5f9b66&quot;&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot;&gt;&lt;b&gt;6. Use the result&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot;&gt;&lt;font face=&quot;Courier&quot;&gt;result.is_anomaly, result.scores, ...&lt;/font&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot; balign=&quot;left&quot;&gt;The AnomalyResult tells whether the sample is anomalous,&lt;br/&gt;with scores and optional details.&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;&gt;];
+    }
+
+    poz [label=&lt;
+&lt;table border=&quot;1&quot; cellborder=&quot;0&quot; cellspacing=&quot;0&quot; cellpadding=&quot;6&quot; bgcolor=&quot;#ffffff&quot; color=&quot;#888888&quot; style=&quot;dashed&quot;&gt;
+  &lt;tr&gt;&lt;td align=&quot;left&quot; balign=&quot;left&quot;&gt;&lt;b&gt;In the TSM POZ application&lt;/b&gt;&lt;br/&gt;the C++ orchestrator calls&lt;br/&gt;&lt;font face=&quot;Courier&quot;&gt;detector._tsm_poz_execute(data)&lt;/font&gt;&lt;br/&gt;which performs steps 4 and 5 and&lt;br/&gt;returns the result in EPICS format.&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;&gt;];
+
+    legend [label=&lt;
+&lt;table border=&quot;1&quot; cellborder=&quot;0&quot; cellspacing=&quot;0&quot; cellpadding=&quot;4&quot; color=&quot;#bbbbbb&quot;&gt;
+  &lt;tr&gt;&lt;td colspan=&quot;2&quot; align=&quot;left&quot;&gt;&lt;b&gt;Legend&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td bgcolor=&quot;#f2f2f2&quot; border=&quot;1&quot; color=&quot;#888888&quot; width=&quot;20&quot;&gt; &lt;/td&gt;&lt;td align=&quot;left&quot;&gt;written by the user of the detector&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td bgcolor=&quot;#eef3fb&quot; border=&quot;1&quot; color=&quot;#5b7bb2&quot; width=&quot;20&quot;&gt; &lt;/td&gt;&lt;td align=&quot;left&quot;&gt;provided by tsmadkit&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td bgcolor=&quot;#fff8e6&quot; border=&quot;1&quot; color=&quot;#c79a2e&quot; width=&quot;20&quot;&gt; &lt;/td&gt;&lt;td align=&quot;left&quot;&gt;written by the algorithm developer&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td bgcolor=&quot;#eef8ef&quot; border=&quot;1&quot; color=&quot;#5f9b66&quot; width=&quot;20&quot;&gt; &lt;/td&gt;&lt;td align=&quot;left&quot;&gt;output of the detector&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;&gt;, fontsize=9];
+
+    step1 -&gt; step2 [weight=20];
+    step2 -&gt; step3;
+    step3 -&gt; transform [style=dashed, arrowhead=open, label=&quot; calls&quot;, constraint=false];
+    step3 -&gt; step4 [lhead=cluster_loop, ltail=cluster_once, weight=20];
+    step4 -&gt; step5;
+    step5 -&gt; step6;
+    step6 -&gt; step4 [style=dashed, label=&quot; next sample&quot;, constraint=false];
+
+    // Place the POZ note beside the loop and the legend at the top
+    step3 -&gt; poz [style=invis];
+    poz -&gt; step5 [style=dotted, arrowhead=none, lhead=cluster_loop];
+    legend -&gt; step2 [style=invis];
+}</p></object></div>
+<figcaption>
+<p><span class="caption-text">Lifecycle of a detector, from configuration to results.</span><a class="headerlink" href="#id2" title="Link to this image"></a></p>
+</figcaption>
+</figure>
 </section>
 <section id="configuration-and-instance-state">
 <h2>Configuration and Instance State<a class="headerlink" href="#configuration-and-instance-state" title="Link to this heading"></a></h2>
@@ -368,7 +604,9 @@ dependencies or import-time errors in the package.</p>
 <p>That behavior is useful for development because:</p>
 <ul class="simple">
 <li><p>the source tree can still contain work-in-progress algorithms</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">tsmadalg</span> <span class="pre">list</span></code> can report missing runtime dependencies</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tsmadalg</span> <span class="pre">list</span></code> can report missing runtime dependencies, and tell which
+<code class="docutils literal notranslate"><span class="pre">tsmadalg</span></code> extra installs them (each algorithm under
+<code class="docutils literal notranslate"><span class="pre">tsmadalg/algorithms</span></code> declares its dependencies as an extra named after it)</p></li>
 <li><p>the documentation can describe an algorithm package even if it is not fully
 importable in the current environment</p></li>
 </ul>
@@ -428,6 +666,10 @@ page for what each one contains.</p>
   <div class="rst-other-versions">
     <dl id="version-list">
       <dt>Versions</dt>
+    </dl>
+    <dl>
+      <dt>Built from</dt>
+      <dd style="padding: 6px">tsmadalg 0.1.0 · tsmadkit 0.1.0</dd>
     </dl>
   </div>
 </div>

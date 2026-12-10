@@ -9,8 +9,9 @@
   <title>tsmadalg Command-Line Interface &mdash; TSM Anomaly Detection Algorithms  documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
-      <link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f8e9195c" />
+      <link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f579613a" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
@@ -66,6 +67,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../architecture.html">Architecture</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../architecture.html#package-boundaries">Package Boundaries</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../architecture.html#main-classes">Main Classes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../architecture.html#end-to-end-runtime-flow">End-to-End Runtime Flow</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../architecture.html#configuration-and-instance-state">Configuration and Instance State</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../architecture.html#built-in-setup-behavior">Built-In Setup Behavior</a></li>
@@ -125,6 +127,7 @@
 <li class="toctree-l2"><a class="reference internal" href="create-algorithm.html#use-models-carefully">Use Models Carefully</a></li>
 <li class="toctree-l2"><a class="reference internal" href="create-algorithm.html#reference-state-example-pattern">Reference-State Example Pattern</a></li>
 <li class="toctree-l2"><a class="reference internal" href="create-algorithm.html#testing-discovery">Testing Discovery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="create-algorithm.html#declaring-dependencies">Declaring Dependencies</a></li>
 <li class="toctree-l2"><a class="reference internal" href="create-algorithm.html#using-the-template-generator">Using the Template Generator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="create-algorithm.html#checklist">Checklist</a></li>
 <li class="toctree-l2"><a class="reference internal" href="create-algorithm.html#related-pages">Related Pages</a></li>
@@ -193,9 +196,16 @@
 <li class="toctree-l2"><a class="reference internal" href="../api/tsmadalg.html#module-tsmadalg.tools.registry">Registry and CLI</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../api/tsmadalg.html#tsmadalg.tools.registry.list_algorithms"><code class="docutils literal notranslate"><span class="pre">list_algorithms()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/tsmadalg.html#tsmadalg.tools.registry.get_algorithm_class"><code class="docutils literal notranslate"><span class="pre">get_algorithm_class()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/tsmadalg.html#tsmadalg.tools.cli.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/tsmadalg.html#tsmadalg.tools.cli.cmd_list"><code class="docutils literal notranslate"><span class="pre">cmd_list()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/tsmadalg.html#tsmadalg.tools.cli.cmd_create"><code class="docutils literal notranslate"><span class="pre">cmd_create()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/tsmadalg.html#tsmadalg.tools.cli.cmd_run"><code class="docutils literal notranslate"><span class="pre">cmd_run()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../api/tsmadalg.html#templates">Templates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/tsmadalg.html#module-tsmadalg.tools.templates.templates">Templates</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../api/tsmadalg.html#tsmadalg.tools.templates.templates.generate_algorithm_template"><code class="docutils literal notranslate"><span class="pre">generate_algorithm_template()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../api/tsmadalg.html#module-tsmadalg.algorithms">Algorithm discovery</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../api/tsmadalg.html#algorithm-catalog">Algorithm catalog</a></li>
 </ul>
@@ -262,7 +272,9 @@ layout.</p>
 </ul>
 <p>This command is especially useful after adding a new algorithm package because it
 shows not only successful discoveries but also failures caused by missing
-dependencies or import-time exceptions.</p>
+dependencies or import-time exceptions. When a dependency of an algorithm
+under <code class="docutils literal notranslate"><span class="pre">tsmadalg/algorithms</span></code> is missing, the message also gives the command
+installing the algorithm’s extra (e.g. <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;tsmadalg[ech_collector]&quot;</span></code>).</p>
 <p>The command is backed by <a class="reference internal" href="../api/tsmadalg.html#tsmadalg.tools.registry.list_algorithms" title="tsmadalg.tools.registry.list_algorithms"><code class="xref py py-func docutils literal notranslate"><span class="pre">tsmadalg.tools.registry.list_algorithms()</span></code></a>, so the
 CLI view and the Python API view use the same registry data.</p>
 </section>
@@ -305,7 +317,7 @@ CLI view and the Python API view use the same registry data.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">--overwrite</span></code>: replace files if the target directory already exists</p></li>
 </ul>
 <p>The CLI delegates to
-<code class="xref py py-func docutils literal notranslate"><span class="pre">tsmadalg.tools.templates.templates.generate_algorithm_template()</span></code>. That
+<a class="reference internal" href="../api/tsmadalg.html#tsmadalg.tools.templates.templates.generate_algorithm_template" title="tsmadalg.tools.templates.templates.generate_algorithm_template"><code class="xref py py-func docutils literal notranslate"><span class="pre">tsmadalg.tools.templates.templates.generate_algorithm_template()</span></code></a>. That
 function is also available from Python if you prefer to automate template
 generation programmatically.</p>
 </section>
@@ -394,6 +406,10 @@ reported version, imports, and status.</p></li>
   <div class="rst-other-versions">
     <dl id="version-list">
       <dt>Versions</dt>
+    </dl>
+    <dl>
+      <dt>Built from</dt>
+      <dd style="padding: 6px">tsmadalg 0.1.0 · tsmadkit 0.1.0</dd>
     </dl>
   </div>
 </div>

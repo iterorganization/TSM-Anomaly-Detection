@@ -9,8 +9,9 @@
   <title>Create a New Algorithm &mdash; TSM Anomaly Detection Algorithms  documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
-      <link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f8e9195c" />
+      <link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f579613a" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
@@ -66,6 +67,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../architecture.html">Architecture</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../architecture.html#package-boundaries">Package Boundaries</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../architecture.html#main-classes">Main Classes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../architecture.html#end-to-end-runtime-flow">End-to-End Runtime Flow</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../architecture.html#configuration-and-instance-state">Configuration and Instance State</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../architecture.html#built-in-setup-behavior">Built-In Setup Behavior</a></li>
@@ -125,6 +127,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#use-models-carefully">Use Models Carefully</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#reference-state-example-pattern">Reference-State Example Pattern</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#testing-discovery">Testing Discovery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#declaring-dependencies">Declaring Dependencies</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#using-the-template-generator">Using the Template Generator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#checklist">Checklist</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#related-pages">Related Pages</a></li>
@@ -193,9 +196,16 @@
 <li class="toctree-l2"><a class="reference internal" href="../api/tsmadalg.html#module-tsmadalg.tools.registry">Registry and CLI</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../api/tsmadalg.html#tsmadalg.tools.registry.list_algorithms"><code class="docutils literal notranslate"><span class="pre">list_algorithms()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/tsmadalg.html#tsmadalg.tools.registry.get_algorithm_class"><code class="docutils literal notranslate"><span class="pre">get_algorithm_class()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/tsmadalg.html#tsmadalg.tools.cli.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/tsmadalg.html#tsmadalg.tools.cli.cmd_list"><code class="docutils literal notranslate"><span class="pre">cmd_list()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/tsmadalg.html#tsmadalg.tools.cli.cmd_create"><code class="docutils literal notranslate"><span class="pre">cmd_create()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/tsmadalg.html#tsmadalg.tools.cli.cmd_run"><code class="docutils literal notranslate"><span class="pre">cmd_run()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../api/tsmadalg.html#templates">Templates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/tsmadalg.html#module-tsmadalg.tools.templates.templates">Templates</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../api/tsmadalg.html#tsmadalg.tools.templates.templates.generate_algorithm_template"><code class="docutils literal notranslate"><span class="pre">generate_algorithm_template()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../api/tsmadalg.html#module-tsmadalg.algorithms">Algorithm discovery</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../api/tsmadalg.html#algorithm-catalog">Algorithm catalog</a></li>
 </ul>
@@ -463,6 +473,23 @@ discovered: list its parent directory in the <code class="docutils literal notra
 environment variable (see <a class="reference internal" href="../architecture.html"><span class="doc">Architecture</span></a>) and it is picked up the same
 way.</p>
 </section>
+<section id="declaring-dependencies">
+<h2>Declaring Dependencies<a class="headerlink" href="#declaring-dependencies" title="Link to this heading"></a></h2>
+<p>An algorithm under <code class="docutils literal notranslate"><span class="pre">tsmadalg/algorithms</span></code> declares its dependencies in
+<code class="docutils literal notranslate"><span class="pre">src/tsmadalg/pyproject.toml</span></code>, as an extra named after the algorithm
+package, and that extra is added to the <code class="docutils literal notranslate"><span class="pre">algorithms</span></code> extra:</p>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[project.optional-dependencies]</span>
+<span class="n">my_algorithm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"scikit-learn"</span><span class="p">]</span>
+<span class="n">algorithms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"tsmadalg[ech_collector,mag_power_supply,my_algorithm]"</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>Users then install the algorithm dependencies with
+<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">tsmadalg[my_algorithm]</span></code>, and <code class="docutils literal notranslate"><span class="pre">tsmadalg</span> <span class="pre">list</span></code> suggests this
+command when one of them is missing. A unit test checks that every algorithm
+package has its own extra, included in <code class="docutils literal notranslate"><span class="pre">algorithms</span></code>. It reads the installed package
+metadata, so reinstall <code class="docutils literal notranslate"><span class="pre">tsmadalg</span></code> after changing the extras.</p>
+<p>Algorithms discovered through <code class="docutils literal notranslate"><span class="pre">TSMADALG_EXT_PATH</span></code> do not need an extra.</p>
+</section>
 <section id="using-the-template-generator">
 <h2>Using the Template Generator<a class="headerlink" href="#using-the-template-generator" title="Link to this heading"></a></h2>
 <p>The fastest way to start is <code class="docutils literal notranslate"><span class="pre">tsmadalg</span> <span class="pre">create</span> <span class="pre">my_detector</span></code>, which generates
@@ -475,6 +502,8 @@ list of <code class="docutils literal notranslate"><span class="pre">create</spa
 <ul class="simple">
 <li><p>the package is located directly under <code class="docutils literal notranslate"><span class="pre">tsmadalg/algorithms</span></code></p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">main.py</span></code> defines a detector subclass, re-exported by <code class="docutils literal notranslate"><span class="pre">__init__.py</span></code></p></li>
+<li><p>its dependencies are declared as an extra named after the package, included
+in the <code class="docutils literal notranslate"><span class="pre">algorithms</span></code> extra</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">example_config.json</span></code> validates against the framework schema</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">detect()</span></code> returns <code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyResult</span></code></p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">setup()</span></code> is called before inference</p></li>
@@ -525,6 +554,10 @@ list of <code class="docutils literal notranslate"><span class="pre">create</spa
   <div class="rst-other-versions">
     <dl id="version-list">
       <dt>Versions</dt>
+    </dl>
+    <dl>
+      <dt>Built from</dt>
+      <dd style="padding: 6px">tsmadalg 0.1.0 · tsmadkit 0.1.0</dd>
     </dl>
   </div>
 </div>

@@ -41,7 +41,9 @@ It prints a table with:
 
 This command is especially useful after adding a new algorithm package because it
 shows not only successful discoveries but also failures caused by missing
-dependencies or import-time exceptions.
+dependencies or import-time exceptions. When a dependency of an algorithm
+under ``tsmadalg/algorithms`` is missing, the message also gives the command
+installing the algorithm's extra (e.g. ``pip install "tsmadalg[ech_collector]"``).
 
 The command is backed by :func:`tsmadalg.tools.registry.list_algorithms`, so the
 CLI view and the Python API view use the same registry data.
