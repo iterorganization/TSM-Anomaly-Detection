@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from tsmadkit.io import read_json, write_json
 from tsmadkit.signals import SignalSpec
@@ -39,6 +40,33 @@ def test_setup_bootstraps_reference_state_and_cache(
     assert set(cache_data) == {"sensor_0_mean", "sensor_1_last"}
     np.testing.assert_allclose(cache_data["sensor_0_mean"], [0.4, 1.4])
     np.testing.assert_allclose(cache_data["sensor_1_last"], [0.6, 1.6])
+
+
+def test_setup_names_the_history_file_that_fails_to_transform(
+    reference_detector_class,
+    reference_state_config_path,
+    reference_history,
+):
+    """
+    Check that an error raised by transform() during setup() names the history
+    file that failed, and chains the original error.
+
+    transform() is made to fail on the second history file, ``5678.h5``, and
+    not the first, so the test shows that the error names the file that
+    actually failed, not simply the first one processed.
+    """
+    class FailingDetector(reference_detector_class):
+        def transform(self, signals):
+            # Arbitrary condition, only met by the second history file (5678.h5), so that transform() fails on it
+            if signals.value_of("sensor_0").mean() > 1.0:
+                raise ValueError("invalid sample")
+            return super().transform(signals)
+
+    detector = FailingDetector(reference_state_config_path)
+
+    with pytest.raises(RuntimeError, match="'5678.h5': invalid sample") as exc_info:
+        detector.setup()
+    assert isinstance(exc_info.value.__cause__, ValueError)
 
 
 def test_setup_accepts_configuration_dict(

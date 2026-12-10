@@ -275,6 +275,9 @@ class AnomalyDetection(ABC):
             'scikit-learn', 'keras', 'tensorflow', 'custom', or None.
         TypeError
             If the subclass's :meth:`transform` does not return a ``dict``.
+        RuntimeError
+            If a reference history file cannot be read or transformed. The
+            message names the file.
         """
         # Model loading
         if self.__model_config is not None:

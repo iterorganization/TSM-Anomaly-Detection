@@ -327,6 +327,12 @@ class CacheState(ManifestState):
             of array-like cached data.
         rebuild_all : bool, default=False
             Whether to rebuild every cache file regardless of dependency hashes.
+
+        Raises
+        ------
+        RuntimeError
+            If a history file cannot be read or transformed. The message names
+            the history file, and the original exception is chained.
         """
         if self.history is None:
             raise ValueError("CacheState requires a history to update.")
@@ -352,7 +358,13 @@ class CacheState(ManifestState):
 
             if needs_rebuild:
                 # Rebuild only missing or stale cache files unless a full rebuild is required
-                data = transformer(self.history.read(history_name))
+                try:
+                    data = transformer(self.history.read(history_name))
+                except Exception as exc:
+                    # Name the failing file, since the history may hold many samples
+                    raise RuntimeError(
+                        f"Could not build the cache for history file '{history_name}': {exc}"
+                    ) from exc
                 if not isinstance(data, dict):
                     raise TypeError("transform() must return a dict.")
                 np.savez(cache_path, **data)

@@ -103,7 +103,13 @@ def reference_state_config_path(tmp_path, reference_state_config):
 
 @pytest.fixture
 def reference_history(tmp_path, data_dict):
-    """Creates a small HDF5 history directory for reference-state tests."""
+    """
+    Creates a ``history`` directory with two HDF5 samples for reference-state tests.
+
+    - ``1234.h5`` contains the ``data_dict`` fixture unchanged.
+    - ``5678.h5`` contains a clearly different version of the same signals
+      (every value is offset).
+    """
     history_dir = tmp_path / "history"
     history_dir.mkdir()
 
