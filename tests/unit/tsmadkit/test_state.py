@@ -137,3 +137,47 @@ def test_full_check_does_not_rewrite_up_to_date_cache_files(
 
     after = {file.name: file_sha256(file) for file in cache_files}
     assert after == before
+
+
+def test_full_check_rejects_empty_history_without_writing(
+    reference_detector_class,
+    reference_state_config_path,
+    reference_history,
+):
+    config = read_json(reference_state_config_path)
+    config["reference_state"]["check"] = "full"
+    write_json(config, reference_state_config_path)
+
+    detector = reference_detector_class(reference_state_config_path)
+    detector.setup()
+
+    # Snapshot the reference state files, then remove every history sample
+    state_files = [
+        detector.reference_state.path,
+        detector.reference_state.history.path,
+        detector.reference_state.cache.path,
+    ]
+    before = {file: file.read_bytes() for file in state_files}
+    for file in reference_history.glob("*.h5"):
+        file.unlink()
+
+    detector = reference_detector_class(reference_state_config_path)
+    with pytest.raises(FileNotFoundError, match="contains no \\*.h5 files"):
+        detector.setup()
+
+    assert {file: file.read_bytes() for file in state_files} == before
+
+
+def test_fast_check_rejects_empty_history_manifest(
+    reference_detector_class,
+    reference_state_config_path,
+    reference_history,
+):
+    write_json({}, reference_history / "manifest.json")
+
+    detector = reference_detector_class(reference_state_config_path)
+    with pytest.raises(FileNotFoundError, match='lists no \\*.h5 files.*check="full"'):
+        detector.setup()
+
+    assert not detector.reference_state.path.exists()
+    assert not detector.reference_state.cache.path.exists()

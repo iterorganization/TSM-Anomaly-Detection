@@ -223,12 +223,21 @@ class HistoryState(ManifestState):
         Refresh the history manifest from HDF5 files in the history directory.
 
         The manifest maps each ``*.h5`` file name to its current SHA-256 hash.
+
+        Raises
+        ------
+        FileNotFoundError
+            If the history directory contains no ``*.h5`` files. The existing
+            manifest is left unchanged.
         """
         entries = {
             file.name: file_sha256(file)
             for file in sorted(self.root.glob("*.h5"))
             if file.is_file()
         }
+        # An empty history cannot serve as a reference, so keep the existing manifest
+        if not entries:
+            raise FileNotFoundError(f"Reference history '{self.root}' contains no *.h5 files.")
         self.write(entries)
 
     def read(self, name: str, signal_spec: SignalSpec | None = None) -> SignalSet:
@@ -496,6 +505,14 @@ class ReferenceState:
         ``history/``, the cache manifest and its ``.npz`` files are built by
         calling `transformer` once per history sample, and the reference
         state file is written last to record what was just built.
+
+        Raises
+        ------
+        ValueError
+            If `check` is not ``"fast"`` or ``"full"``.
+        FileNotFoundError
+            If the reference history has no samples. No reference state file
+            or manifest is written in that case.
         """
         if check not in ("fast", "full"):
             raise ValueError("Reference state check must be either 'fast' or 'full'.")
@@ -507,6 +524,13 @@ class ReferenceState:
         # Full checks refresh raw history hashes; fast checks trust an existing manifest
         if check == "full" or not self.history.exists:
             self.history.update()
+
+        # A trusted manifest may still be empty, which would leave detect() without reference data
+        if not self.history.entries:
+            raise FileNotFoundError(
+                f"Reference history manifest '{self.history.path}' lists no *.h5 files. "
+                'Use check="full" to rebuild it from the history directory.'
+            )
 
         # Cache updates still skip valid files unless the algorithm state changed
         self.cache.update(transformer, rebuild_all=rebuild_all)

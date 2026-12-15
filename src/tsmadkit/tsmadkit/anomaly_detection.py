@@ -292,6 +292,9 @@ class AnomalyDetection(ABC):
         RuntimeError
             If a reference history file cannot be read or transformed. The
             message names the file.
+        FileNotFoundError
+            If a reference state is configured but its history has no ``*.h5``
+            files. No reference state file or manifest is written in that case.
         """
         # Model loading
         if self.__model_config is not None:
