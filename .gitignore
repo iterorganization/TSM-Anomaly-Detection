@@ -8,6 +8,8 @@
 .venv/
 *.egg-info/
 __pycache__
+build/
+dist/
 
 # Sphinx build
 docs/build/
