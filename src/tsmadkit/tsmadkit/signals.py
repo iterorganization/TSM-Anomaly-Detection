@@ -10,6 +10,9 @@ from dataclasses import dataclass
 from typing import Iterable, Any
 
 import numpy as np
+from pydantic import ValidationError
+
+from tsmadkit.data import DataDict
 
 
 @dataclass(frozen=True, slots=True)
@@ -146,32 +149,25 @@ class SignalSet:
         Raises
         ------
         ValueError
-            If ``time`` is not one-dimensional, or if the first axis of a
-            declared signal does not match the number of samples of ``time``.
+            If the converted data does not pass :class:`DataDict` validation,
+            e.g. ``time`` is not one-dimensional or the first axis of a declared
+            signal does not match the number of samples of ``time``.
         """
         self._signal_spec = signal_spec
 
-        # Normalize the input payload and build the name lookup table
+        # Convert time and each declared signal in canonical target-then-context order
         time = np.asarray(data_dict["time"], dtype=dtype) # TODO: consider keeping time in original dtype if as integer (i.e. nanosecond timestamps)
-        if time.ndim != 1:
-            raise ValueError(f"'time' must be one-dimensional, got shape {time.shape}.")
-        n_samples = time.shape[0]
         values_map = data_dict["values"]
         names = signal_spec.all
         n_signals = len(names)
-
-        # Convert each declared signal in canonical target-then-context order
         name_to_idx = {name: i for i, name in enumerate(names)}
-        rows: list[np.ndarray] = []
-        for name in names:
-            row = np.asarray(values_map[name], dtype=dtype)
-            # Only compare shapes, so the check stays cheap whatever the signal size
-            if row.ndim == 0 or row.shape[0] != n_samples:
-                raise ValueError(
-                    f"Signal '{name}' has shape {row.shape}, but its first axis must "
-                    f"match the {n_samples} samples of 'time'."
-                )
-            rows.append(row)
+        rows = [np.asarray(values_map[name], dtype=dtype) for name in names]
+
+        # Validate on arrays, so DataDict only compares shapes
+        try:
+            DataDict.model_validate({"time": time, "values": dict(zip(names, rows))})
+        except ValidationError as exc:
+            raise ValueError(f"Invalid input data: {exc}") from None
 
         # Use a dense stack when shapes allow it, otherwise preserve heterogeneity
         can_stack = all(row.shape[1:] == rows[0].shape[1:] for row in rows)

@@ -175,10 +175,10 @@ def test_signal_set_accepts_mixed_signal_dimensions(signal_spec):
 @pytest.mark.parametrize(
     ("time", "values", "message"),
     [
-        ([0.0, 1.0, 2.0], {"sensor_0": [1.0, 2.0], "sensor_1": [1.0, 2.0], "sensor_2": [1.0, 2.0]}, "Signal 'sensor_0'"),
-        ([0.0, 1.0, 2.0], {"sensor_0": [1.0, 2.0, 3.0], "sensor_1": [[1.0, 2.0], [3.0, 4.0]], "sensor_2": [1.0, 2.0, 3.0]}, "Signal 'sensor_1'"),
-        ([0.0, 1.0, 2.0], {"sensor_0": [1.0, 2.0, 3.0], "sensor_1": [1.0, 2.0, 3.0], "sensor_2": 5.0}, "Signal 'sensor_2'"),
-        ([[0.0, 1.0], [2.0, 3.0]], {"sensor_0": [1.0, 2.0], "sensor_1": [1.0, 2.0], "sensor_2": [1.0, 2.0]}, "'time' must be one-dimensional"),
+        ([0.0, 1.0, 2.0], {"sensor_0": [1.0, 2.0], "sensor_1": [1.0, 2.0], "sensor_2": [1.0, 2.0]}, "values.sensor_0"),
+        ([0.0, 1.0, 2.0], {"sensor_0": [1.0, 2.0, 3.0], "sensor_1": [[1.0, 2.0], [3.0, 4.0]], "sensor_2": [1.0, 2.0, 3.0]}, "values.sensor_1"),
+        ([0.0, 1.0, 2.0], {"sensor_0": [1.0, 2.0, 3.0], "sensor_1": [1.0, 2.0, 3.0], "sensor_2": 5.0}, "values.sensor_2"),
+        ([[0.0, 1.0], [2.0, 3.0]], {"sensor_0": [1.0, 2.0], "sensor_1": [1.0, 2.0], "sensor_2": [1.0, 2.0]}, "time: must be one-dimensional"),
     ],
     ids=["all-signals-too-short", "multidimensional-signal-too-short", "scalar-signal", "multidimensional-time"],
 )

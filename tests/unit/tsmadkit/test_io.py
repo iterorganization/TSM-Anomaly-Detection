@@ -9,6 +9,7 @@ from tsmadkit.io import (
     read_hdf5_input_data,
     write_hdf5_input_data
 )
+from tsmadkit.signals import SignalSet
 
 
 def test_read_json_reads_valid_json(tmp_path):
@@ -69,7 +70,7 @@ def test_write_json_input_data_writes_signal_set(tmp_path, signal_set):
     assert input_data == signal_set.to_dict()
 
 
-def test_write_hdf5_input_data_writes_data_dict(tmp_path, data_dict):
+def test_write_hdf5_input_data_writes_data_dict(tmp_path, data_dict, signal_set):
     """
     Test that write_hdf5_input_data correctly writes input DataDict data
     to an HDF5 file, and that read_hdf5_input_data can read it back correctly.
@@ -78,7 +79,7 @@ def test_write_hdf5_input_data_writes_data_dict(tmp_path, data_dict):
     write_hdf5_input_data(output_path, data_dict)
 
     input_data = read_hdf5_input_data(output_path)
-    assert input_data == data_dict
+    assert SignalSet(input_data, signal_set.signal_spec) == signal_set
 
 
 def test_write_hdf5_input_data_writes_signal_set(tmp_path, signal_set):
@@ -90,4 +91,4 @@ def test_write_hdf5_input_data_writes_signal_set(tmp_path, signal_set):
     write_hdf5_input_data(output_path, signal_set)
 
     input_data = read_hdf5_input_data(output_path)
-    assert input_data == signal_set.to_dict()
+    assert SignalSet(input_data, signal_set.signal_spec) == signal_set

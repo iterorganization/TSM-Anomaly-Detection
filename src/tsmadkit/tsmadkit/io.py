@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import h5py
+import numpy as np
 from pydantic import ValidationError
 
 from tsmadkit.data import DataDict
@@ -118,7 +119,15 @@ def write_json_input_data(
     except ValidationError as exc:
         raise ValueError(f"Invalid input data: {exc}") from None
 
-    write_json(validated.model_dump(), path)
+    # Convert NumPy arrays to lists, since JSON cannot store arrays
+    input_data = validated.model_dump()
+    if isinstance(input_data["time"], np.ndarray):
+        input_data["time"] = input_data["time"].tolist()
+    for name, signal_values in input_data["values"].items():
+        if isinstance(signal_values, np.ndarray):
+            input_data["values"][name] = signal_values.tolist()
+
+    write_json(input_data, path)
 
 
 def read_hdf5_input_data(path: str | Path) -> dict:
@@ -149,9 +158,9 @@ def read_hdf5_input_data(path: str | Path) -> dict:
             values_group = f["values"]
             signal_names = json.loads(values_group.attrs["signal_names"])
             input_data = {
-                "time": f["time"][()].tolist(),
+                "time": f["time"][()],
                 "values": {
-                    name: values_group[name][()].tolist()
+                    name: values_group[name][()]
                     for name in signal_names
                 },
             }
