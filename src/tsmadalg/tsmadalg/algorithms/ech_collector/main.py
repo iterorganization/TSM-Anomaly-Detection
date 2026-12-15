@@ -52,6 +52,12 @@ class ECHCollector(AnomalyDetection):
             signals. These values are used for both historical reference pulses
             from the configured reference state and the new pulse under
             investigation.
+
+        Raises
+        ------
+        ValueError
+            If the cathode voltage never exceeds ``Vk_threshold``, so no pulse
+            window can be found.
         """
         # Configure TSFEL for feature extraction
         tsfel_cfg = tsfel.get_features_by_domain(self.domain)
@@ -66,13 +72,18 @@ class ECHCollector(AnomalyDetection):
 
         # Determine the active window via threshold crossings of the cathode voltage (Vk)
         cathode_voltage = data[self.Vk_signal]
-        (t_start, t_end), _ = get_above_threshold_window(
+        window = get_above_threshold_window(
             time=data.time,
             signal=cathode_voltage,
             time_before=0.0,
             time_after=0.0,
             threshold=self.Vk_threshold,
         )
+        if window is None:
+            raise ValueError(
+                f"No pulse found: '{self.Vk_signal}' never exceeds Vk_threshold={self.Vk_threshold}."
+            )
+        (t_start, t_end), _ = window
         pulse_duration = t_end - t_start
 
         # Extract and concatenate features across all target signals
