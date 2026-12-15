@@ -7,8 +7,9 @@ files used to initialize anomaly detection algorithms.
 
 import hashlib
 import json
+import keyword
 from typing import Any, Literal
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from tsmadkit.types import NonEmptyStr
 
@@ -79,6 +80,18 @@ class AlgorithmConfig(BaseModel):
     artifacts: list[NonEmptyStr] | None = None
     anomaly_classes: list[NonEmptyStr] | None = None
     reference_state: ReferenceStateConfig | None = None
+
+    @field_validator("parameters")
+    @classmethod
+    def verify_parameter_names(cls, parameters):
+        # Parameters become instance attributes, so their names must be public identifiers
+        for name in parameters or {}:
+            if not name.isidentifier() or keyword.iskeyword(name) or name.startswith("_"):
+                raise ValueError(
+                    f"parameter name '{name}' must be a valid Python identifier "
+                    "that does not start with an underscore"
+                )
+        return parameters
 
     @model_validator(mode="after")
     def verify_unique_values(self):

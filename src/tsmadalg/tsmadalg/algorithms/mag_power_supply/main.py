@@ -25,7 +25,7 @@ class MAGPowerSupply(AnomalyDetection):
         self.simulated_voltages_idx = slice(12, 24)
         self.target_signals_idx = torch.tensor(range(12))
         # NLL thresholds (from the JSON config)
-        self.nll_thresholds = torch.as_tensor(self.nll_thresholds)
+        self._nll_thresholds = torch.as_tensor(self.nll_thresholds)
 
     def detect(self, data: SignalSet) -> AnomalyResult:
         """
@@ -55,7 +55,7 @@ class MAGPowerSupply(AnomalyDetection):
         with torch.no_grad():
             nll = self.model.forward(commands, simulated_voltages, measured_voltages, self.target_signals_idx)
         # Evaluate NLL thresholds for each signal
-        anomalous = nll > self.nll_thresholds
+        anomalous = nll > self._nll_thresholds
         sources = None
         if is_anomalous := any(anomalous):
             sources = list(data.target_names[anomalous])

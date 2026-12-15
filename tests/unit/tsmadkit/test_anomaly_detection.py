@@ -46,6 +46,10 @@ def test_validate_config_accepts_missing_anomaly_classes(base_config):
         (lambda c: {**c, "model": {"source": "pytorch", "path": "m.ckpt"}}),
         # 'parameters' wrong type (must be object or null)
         (lambda c: {**c, "parameters": 42}),
+        # parameter names: must be public identifiers
+        (lambda c: {**c, "parameters": {"my-param": 1}}),          # not an identifier
+        (lambda c: {**c, "parameters": {"class": 1}}),             # keyword
+        (lambda c: {**c, "parameters": {"_private": 1}}),          # leading underscore
         # anomaly_classes: all invalid if present
         (lambda c: {**c, "anomaly_classes": "not-a-list"}),        # wrong type
         (lambda c: {**c, "anomaly_classes": [1, 2]}),              # non-strings
@@ -75,6 +79,30 @@ def test_initialization_and_parameters(dummy_algorithm, tmp_path):
         str(tmp_path / "norm_constants.npz"),
         str(tmp_path / "scaler.pkl")
         ]
+
+@pytest.mark.parametrize("param", ["name", "reference_state", "anomaly_classes", "cache_data", "detect"])
+def test_initialization_rejects_parameter_colliding_with_attribute(
+    dummy_algorithm,
+    base_config,
+    artifact_files,
+    tmp_path,
+    monkeypatch,
+    param,
+):
+    """Test that a parameter cannot shadow an attribute, property or method."""
+    monkeypatch.chdir(tmp_path)
+    config = copy.deepcopy(base_config)
+    config["parameters"][param] = 1
+
+    with pytest.raises(ValueError, match=f"'{param}'"):
+        type(dummy_algorithm)(config)
+
+def test_parameters_cannot_be_reassigned(dummy_algorithm):
+    """Test that a parameter keeps its configured value after construction."""
+    with pytest.raises(AttributeError, match="'threshold'"):
+        dummy_algorithm.threshold = 0.9
+
+    assert dummy_algorithm.parameters == {"threshold": 0.5, "sensitivity": 2}
 
 def test_initialization_accepts_configuration_dict(
     base_config,

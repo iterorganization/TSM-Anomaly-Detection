@@ -84,6 +84,9 @@ class AnomalyDetection(ABC):
 
         The 'name' key in the configuration is a string that identifies the algorithm.
         The 'parameters' key in the configuration is a dictionary where each item becomes an attribute of the instance.
+        Parameter names must be public Python identifiers that do not collide with
+        an existing attribute or method. Parameters are read-only: reassigning one
+        after construction raises ``AttributeError``.
         The configuration content is hashed into ``config_hash``, which is the same
         whether the configuration comes from a file or a dictionary.
 
@@ -91,6 +94,8 @@ class AnomalyDetection(ABC):
         ------
         TypeError
             If the subclass does not define ``__version__`` as a non-empty string.
+        ValueError
+            If a parameter name collides with an existing attribute or method.
         """
         # The algorithm version identifies results and invalidates reference state caches
         version = getattr(type(self), "__version__", None)
@@ -134,18 +139,6 @@ class AnomalyDetection(ABC):
                 field_name="model.path",
             )
 
-        # Convert dict items to instance attributes        
-        self.__pnames = []
-        if self.__config.parameters is not None:
-            for param, value in self.__config.parameters.items():
-                if hasattr(self, param):
-                    raise ValueError(
-                        f"Parameter '{param}' specified in the configuration "
-                        "already exists in the instance. Please choose a different name."
-                    )
-                self.__setattr__(param, value)
-                self.__pnames.append(param)
-
         # Anomaly classes
         self.__anomaly_classes = self.__config.anomaly_classes or [self.DEFAULT_ANOMALY_CLASS]
 
@@ -175,6 +168,27 @@ class AnomalyDetection(ABC):
                 config_hash=self.config_hash,
                 signal_spec=self.signal_spec,
             )
+
+        # Convert parameters to instance attributes, last so every base attribute exists
+        self.__pnames = []
+        for param, value in (self.__config.parameters or {}).items():
+            # dir() does not run property getters, unlike hasattr()
+            if param in dir(self):
+                raise ValueError(
+                    f"Parameter '{param}' specified in the configuration "
+                    "already exists in the instance. Please choose a different name."
+                )
+            setattr(self, param, value)
+            self.__pnames.append(param)
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        # Parameters are identified by config_hash, so they cannot change after construction
+        if name in vars(self).get("_AnomalyDetection__pnames", ()):
+            raise AttributeError(
+                f"Parameter '{name}' comes from the configuration and cannot be "
+                "reassigned. Store derived values under a different name."
+            )
+        super().__setattr__(name, value)
 
     @property
     def parameters(self) -> dict[str, Any]:
