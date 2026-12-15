@@ -63,8 +63,8 @@ def anomaly_result():
         )
 
 @pytest.fixture
-def dummy_algorithm(base_config_path, anomaly_result):
-    """Fixture that creates a dummy AnomalyDetection instance with a valid configuration."""
+def dummy_detector_class(anomaly_result):
+    """Provides a minimal detector class whose detect() returns ``anomaly_result``."""
 
     # Dummy anomaly detection algorithm
     class DummyDetector(AnomalyDetection):
@@ -72,8 +72,15 @@ def dummy_algorithm(base_config_path, anomaly_result):
 
         def detect(self, data):
             return anomaly_result
-        
-    return DummyDetector(base_config_path)
+
+    return DummyDetector
+
+@pytest.fixture
+def dummy_algorithm(dummy_detector_class, base_config_path):
+    """Provides a dummy detector built from a valid configuration and already set up."""
+    detector = dummy_detector_class(base_config_path)
+    detector.setup()
+    return detector
 
 @pytest.fixture
 def signal_set(dummy_algorithm, data_dict):

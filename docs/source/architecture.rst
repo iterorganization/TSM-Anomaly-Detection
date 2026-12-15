@@ -76,7 +76,10 @@ The typical lifecycle of a detector is:
 
 The constructor does not call ``setup()`` automatically. This is deliberate:
 model loading and reference-state preparation can be expensive, so the caller
-controls when that cost is paid.
+controls when that cost is paid. Calling ``detect()`` (or
+``_tsm_poz_execute()``) before ``setup()`` has completed successfully raises
+``RuntimeError``. The base class adds this check to every subclass, so
+algorithm code does not need to implement it.
 
 The diagram below shows the same lifecycle from the caller's point of view,
 including which steps are provided by ``tsmadkit`` and which ones are written

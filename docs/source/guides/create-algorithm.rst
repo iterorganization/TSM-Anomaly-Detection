@@ -164,7 +164,8 @@ loads and validates the configuration, and stores the attributes described in
 ``setup()``
 ~~~~~~~~~~~
 
-Call ``setup()`` once after construction and before inference. Its default
+Call ``setup()`` once after construction and before inference; ``detect()``
+raises ``RuntimeError`` if it has not completed successfully. Its default
 behavior (built-in model loading, reference-state preparation) is described in
 :doc:`/architecture`. Override it only when your model needs a custom loading
 procedure (``model.source: "custom"``) or you need extra one-time

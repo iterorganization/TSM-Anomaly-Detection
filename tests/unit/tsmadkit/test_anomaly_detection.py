@@ -181,3 +181,41 @@ def test_tsm_poz_execute(dummy_algorithm, data_dict):
     assert scores == {"anomaly": 0.95}
     assert details == '{"x": 0.234, "y": 0.567}'
     assert json.loads(anomaly_result_str) == reference
+
+
+def test_detect_requires_setup(dummy_detector_class, base_config_path, signal_set, data_dict):
+    """Test that detect() and _tsm_poz_execute() refuse to run before setup()."""
+    detector = dummy_detector_class(base_config_path)
+    with pytest.raises(RuntimeError, match=r"setup\(\) must be called"):
+        detector.detect(signal_set)
+    with pytest.raises(RuntimeError, match=r"setup\(\) must be called"):
+        detector._tsm_poz_execute(data_dict)
+
+
+def test_failed_setup_keeps_detect_blocked(dummy_detector_class, base_config_path, signal_set):
+    """Test that detect() stays blocked when an overriding setup() fails after super().setup()."""
+
+    class FailingSetupDetector(dummy_detector_class):
+        def setup(self):
+            super().setup()
+            raise OSError("model file unreadable")
+
+    detector = FailingSetupDetector(base_config_path)
+    with pytest.raises(OSError):
+        detector.setup()
+    with pytest.raises(RuntimeError, match=r"setup\(\) must be called"):
+        detector.detect(signal_set)
+
+
+def test_overriding_setup_without_super_enables_detect(
+    dummy_detector_class, base_config_path, signal_set, anomaly_result
+):
+    """Test that an overriding setup() that skips super().setup() still enables detect()."""
+
+    class CustomSetupDetector(dummy_detector_class):
+        def setup(self):
+            self.ready = True
+
+    detector = CustomSetupDetector(base_config_path)
+    detector.setup()
+    assert detector.detect(signal_set) is anomaly_result

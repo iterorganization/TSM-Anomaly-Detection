@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+import functools
 import importlib
 import json
 from pathlib import Path
@@ -30,6 +31,10 @@ class AnomalyDetection(ABC):
         2. Call :meth:`setup` once to load the model (if any).
         3. Call :meth:`detect` with input data in :class:`SignalSet` format or call
            :meth:`_tsm_poz_execute` with a plain input dictionary.
+
+    Calling :meth:`detect` before :meth:`setup` has completed successfully
+    raises ``RuntimeError``. This check is added to every subclass
+    automatically, whether or not it overrides :meth:`setup`.
     """
 
     # Dynamic import of heavy packages at runtime
@@ -43,6 +48,44 @@ class AnomalyDetection(ABC):
     # Default classes for normal and anomalous behaviors
     DEFAULT_NORMAL_CLASS = "OK"
     DEFAULT_ANOMALY_CLASS = "anomaly"
+
+    def __init_subclass__(cls, **kwargs) -> None:
+        """
+        Wrap the subclass's ``setup`` and ``detect`` so that ``detect`` refuses
+        to run until ``setup`` has completed successfully.
+        """
+        super().__init_subclass__(**kwargs)
+
+        # Subclasses inheriting the base setup() get their own tracked copy
+        if "setup" in cls.__dict__ or cls.setup is AnomalyDetection.setup:
+            setup = cls.setup
+
+            @functools.wraps(setup)
+            def tracked_setup(self, *args, **kwargs):
+                self.__is_set_up = False
+                try:
+                    setup(self, *args, **kwargs)
+                except BaseException:
+                    # A nested setup() may already have marked the detector as ready
+                    self.__is_set_up = False
+                    raise
+                self.__is_set_up = True
+
+            cls.setup = tracked_setup
+
+        if "detect" in cls.__dict__:
+            detect = cls.detect
+
+            @functools.wraps(detect)
+            def guarded_detect(self, *args, **kwargs):
+                if not self.__is_set_up:
+                    raise RuntimeError(
+                        f"{type(self).__name__}.setup() must be called and "
+                        "complete successfully before detect()."
+                    )
+                return detect(self, *args, **kwargs)
+
+            cls.detect = guarded_detect
 
     def __init__(self, configuration: str | Path | dict) -> None:
         """
@@ -97,6 +140,9 @@ class AnomalyDetection(ABC):
         ValueError
             If a parameter name collides with an existing attribute or method.
         """
+        # Set to True by setup() and checked by detect()
+        self.__is_set_up = False
+
         # The algorithm version identifies results and invalidates reference state caches
         version = getattr(type(self), "__version__", None)
         if not isinstance(version, str) or not version.strip():
@@ -269,7 +315,10 @@ class AnomalyDetection(ABC):
         Notes
         -----
         - This method is not called automatically. It is the caller's responsibility
-          to call :meth:`setup()` once after construction and before using :meth:`_tsm_poz_execute()`.
+          to call :meth:`setup()` once after construction and before using
+          :meth:`detect()` or :meth:`_tsm_poz_execute()`, which raise
+          ``RuntimeError`` otherwise. If :meth:`setup()` raises, the detector
+          stays unusable until a later call succeeds.
         - Subclasses should override :meth:`setup()` only when non-standard loading
           or additional setup is required.
         - Overriding subclasses should call ``super().setup()`` if they need the
@@ -341,6 +390,12 @@ class AnomalyDetection(ABC):
         -------
         AnomalyResult
             The result of the anomaly detection algorithm.
+
+        Raises
+        ------
+        RuntimeError
+            If :meth:`setup` has not completed successfully. This check is added
+            automatically; implementations do not need to perform it.
         """
         pass
 
