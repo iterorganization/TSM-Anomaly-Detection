@@ -36,13 +36,12 @@ The most important settings and resources are:
 | Setting or resource | Purpose |
 | --- | --- |
 | `model.path` | Points to the trained cINN checkpoint (e.g. `cinn.ckpt`) loaded during `setup()`. |
-| `artifacts` | Lists the normalization constants file (e.g. `norms.npz`) the checkpoint was trained with. |
+| `artifacts` | Lists the normalization constants file (e.g. `norms.npz`) the checkpoint was trained with, as the first artifact. |
 | `device` | Selects the PyTorch inference device; the example configuration uses `cpu`. |
 | `nll_thresholds` | Contains one decision threshold per target, in exactly the same order as `signals.targets`. |
 
 A trained cINN checkpoint and its normalization constants are currently required to run the algorithm, and must be available before calling `setup()`.
 They are not shipped with this package.
-The checkpoint stores the normalization constants file as a relative path, so the process must be launched with that file available at the checkpoint's stored path.
 
 > **Warning:** `tsmadalg` cannot train the cINN yet.
 > A planned refactoring of the `mag_ps_cinn` package will allow (re)training the cINN directly from `tsmadalg`.

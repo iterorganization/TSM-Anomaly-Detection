@@ -14,10 +14,13 @@ class MAGPowerSupply(AnomalyDetection):
         Load the model from a checkpoint (.ckpt), set it in eval mode
         on the configured device, and define some useful loop-independent
         constants to be used in the `detect` method.
+
+        The first configured artifact must be the normalization constants file
+        (e.g. ``norms.npz``) the checkpoint was trained with.
         """
-        # Model loading
+        # Model loading, overriding the relative norms file path stored in the checkpoint
         model_path = self.model_config["path"]
-        self.model = PsCINN.load_from_checkpoint(model_path)
+        self.model = PsCINN.load_from_checkpoint(model_path, norm_file=self.artifacts[0])
         self.model.eval()
         self.model.to(self.device)
         # Loop independent constants

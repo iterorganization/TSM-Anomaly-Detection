@@ -4,6 +4,9 @@
         "source": "custom",
         "path": "cinn.ckpt"
     },
+    "artifacts": [
+        "norms.npz"
+    ],
     "parameters": {
         "device": "cpu",
         "nll_thresholds": [
