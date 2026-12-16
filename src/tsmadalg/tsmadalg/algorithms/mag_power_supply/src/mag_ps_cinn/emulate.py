@@ -77,8 +77,8 @@ class Emulator:
             dv_high = 65 
             perturbation = rng.choice([-1, 1], size=indices.shape) * rng.uniform(dv_low, dv_high, size=indices.shape)
 
-            df[name].iloc[indices] += perturbation
-            label_df[name].iloc[indices] = 1
+            df.iloc[indices, df.columns.get_loc(name)] += perturbation
+            label_df.iloc[indices, label_df.columns.get_loc(name)] = 1
 
             #label_df[name].iloc[indices] = rng.
             #residual = df[name] - self.sim_df[name]

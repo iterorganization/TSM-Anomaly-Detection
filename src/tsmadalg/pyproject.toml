@@ -30,7 +30,7 @@ mag_power_supply = [
     "pytorch_lightning",
     "torchmetrics",
     "FrEIA",
-    "pandas<3.0",
+    "pandas",
     "scipy",
     "matplotlib"
 ]
