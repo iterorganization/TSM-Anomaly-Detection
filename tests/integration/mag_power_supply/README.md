@@ -8,12 +8,13 @@ The test runs the detector on synthetic detection windows stored in `data/data.n
 - `config.json`: `mag_power_supply` detector configuration
 - `data/data.npz`: 100 baseline and 100 anomalous 10-sample windows (commands, simulated and measured voltages, per-signal anomaly labels)
 - `make_dataset.py`: writes the windows of `data/data.npz` as HDF5 files into `data/baseline/` and `data/anomalies/`
-- `test_mag_power_supply.py`: runs `mag_power_supply` on `data/anomalies/` and `data/baseline/`
+- `run_mag_power_supply.py`: runs `mag_power_supply` on `data/anomalies/` and `data/baseline/`
 - `cinn.ckpt`, `norms.npz`: trained model checkpoint and input/output normalization constants
 
 ## Requirements
 
 - Install the algorithm dependencies beforehand with `pip install -e "src/tsmadalg[mag_power_supply]"` from the repository root.
+
 ## Generate Data
 
 ```bash
@@ -26,7 +27,7 @@ It only needs `numpy` and `tsmadkit`.
 ## Run mag_power_supply
 
 ```bash
-python test_mag_power_supply.py
+python run_mag_power_supply.py
 ```
 
 The script loads `config.json`, calls `setup()` to load the cINN checkpoint, then calls `detect()` on every `*.h5` file in `data/baseline/` and `data/anomalies/`, reporting the number of true positives and false positives.

@@ -11,7 +11,7 @@ Then run the `ech_collector` algorithm on both the baseline and anomalous pulses
 - `baseline_config.json`: held-out normal pulse generation for false-positive testing
 - `anomalies_config.json`: anomalous pulse generation
 - `make_dataset.py`: writes HDF5 pulses into `data/`
-- `test_ech_collector.py`: runs `ech_collector` on `data/anomalies/` and `data/baseline/`
+- `run_ech_collector.py`: runs `ech_collector` on `data/anomalies/` and `data/baseline/`
 - `utils/`: thermal simulation helpers
 
 ## Requirements
@@ -40,7 +40,7 @@ A fault bound can be a single `[low, high]` range or a list of ranges, the latte
 ## Run ech_collector
 
 ```bash
-python test_ech_collector.py --config config.json
+python run_ech_collector.py --config config.json
 ```
 
 The script prepares the reference state from `data/history/`, then calls `detect()` on every `*-a.h5` file in `data/anomalies/` and every `*.h5` file in `data/baseline/`.

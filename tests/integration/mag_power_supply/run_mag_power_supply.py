@@ -6,10 +6,6 @@ import argparse
 from pathlib import Path
 
 
-# Pytest will not collect this as a test
-__test__ = False
-
-
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
