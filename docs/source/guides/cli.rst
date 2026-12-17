@@ -59,8 +59,8 @@ Use this command to generate a new algorithm skeleton:
 
 By default, the template:
 
-- creates a new package under ``tsmadalg/algorithms`` (or under
-  ``--output-dir`` if provided)
+- creates a new package in the current directory (or under ``--output-dir``
+  if provided)
 - generates ``main.py`` with a class inheriting from ``AnomalyDetection``
   (``my_detector`` -> ``MyDetector``)
 - generates ``example_config.json``
@@ -90,6 +90,11 @@ Supported options are:
 - ``--artifacts``: pre-populate ``artifacts``
 - ``--output-dir``: directory where the algorithm folder is created
 - ``--overwrite``: replace files if the target directory already exists
+
+Unless the package is created inside ``tsmadalg/algorithms``, e.g. by running
+the command from ``src/tsmadalg/tsmadalg/algorithms`` in a clone of the
+repository, add its parent directory to the ``TSMADALG_EXT_PATH`` environment
+variable so that ``tsmadalg list`` and ``tsmadalg run`` discover it.
 
 The CLI delegates to
 :func:`tsmadalg.tools.templates.templates.generate_algorithm_template`. That

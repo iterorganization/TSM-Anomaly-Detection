@@ -63,7 +63,7 @@ def generate_algorithm_template(
         List of context signal names to include in the example config. If None, no context signals will be included.
     output_dir : Path or str, optional
         Directory where the algorithm folder will be created. If None, defaults to
-        the tsmadalg.algorithms package directory.
+        the current working directory.
     overwrite : bool, default=False
         If True, overwrite existing files. If False, raise an error if the directory
         already exists.
@@ -91,10 +91,7 @@ def generate_algorithm_template(
     class_name = _to_pascal_case(algorithm_name)
 
     # Determine output directory
-    if output_dir is None:
-        algorithms_dir = Path(algorithms.__file__).parent
-    else:
-        algorithms_dir = Path(output_dir)
+    algorithms_dir = Path.cwd() if output_dir is None else Path(output_dir)
 
     algorithm_dir = algorithms_dir / dir_name
 
@@ -137,10 +134,16 @@ def generate_algorithm_template(
     console.print(f"[bold green]✓[/bold green] Created algorithm template: [cyan]{algorithm_dir}[/cyan]")
     console.print(f"  [bold]•[/bold] Class: [yellow]{class_name}[/yellow]")
     console.print(f"  [bold]•[/bold] Config: [blue]{config_file.name}[/blue]")
-    if output_dir is None:
+    # Algorithms of the catalog declare an extra, other algorithms must be discoverable
+    if algorithms_dir.resolve() == Path(algorithms.__file__).parent.resolve():
         console.print(
             f"  [bold]•[/bold] Declare its dependencies as the [magenta]{dir_name}[/magenta] extra "
             "in tsmadalg's pyproject.toml, and add that extra to the [magenta]algorithms[/magenta] extra"
+        )
+    else:
+        console.print(
+            f"  [bold]•[/bold] Add [magenta]{algorithms_dir.resolve()}[/magenta] to the "
+            "[magenta]TSMADALG_EXT_PATH[/magenta] environment variable for tsmadalg to discover it"
         )
 
     return algorithm_dir

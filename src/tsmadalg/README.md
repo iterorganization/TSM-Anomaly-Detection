@@ -53,6 +53,9 @@ This generates a new algorithm directory with boilerplate code, including:
 - An `example_config.json` file following the required schema
 - An `__init__.py` file re-exporting the class
 
+The directory is created in the current directory, or in the one given with `--output-dir`.
+Run the command from `tsmadalg/algorithms/` to add the algorithm to the catalog, or add the parent directory of the new algorithm to the `TSMADALG_EXT_PATH` environment variable for the registry to discover it.
+
 Additional options:
 ```bash
 tsmadalg create my_detector --version 1.0.0 --signals SIGNAL_1 SIGNAL_2

@@ -45,8 +45,9 @@ def main():
             "- A Python class template inheriting from AnomalyDetection\n"
             "- An example_config.json file following the required schema\n"
             "- An __init__.py file re-exporting the class\n\n"
-            "If the algorithm is placed within the tsmadalg.algorithms package, it will be automatically discovered by the package.\n"
-            "If not, add the path to the new algorithm directory in the TSMADALG_EXT_PATH environment variable to have it included in the registry."
+            "The algorithm directory is created in the current directory, or in --output-dir if given.\n"
+            "Unless it is created inside the tsmadalg.algorithms package, add its parent directory to the "
+            "TSMADALG_EXT_PATH environment variable to have it included in the registry."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter
     )
@@ -98,7 +99,7 @@ def main():
     create_parser.add_argument(
         "--output-dir",
         type=Path,
-        help="Directory where the algorithm folder will be created"
+        help="Directory where the algorithm folder will be created (default: current directory)"
     )
     create_parser.add_argument(
         "--overwrite",

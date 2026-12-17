@@ -290,8 +290,10 @@ Using the Template Generator
 ----------------------------
 
 The fastest way to start is ``tsmadalg create my_detector``, which generates
-the package skeleton described above. See :doc:`/guides/cli` for the full
-list of ``create`` options.
+the package skeleton described above in the current directory. Run it from
+``src/tsmadalg/tsmadalg/algorithms`` to add the algorithm to the catalog, or
+add the parent directory of the new package to ``TSMADALG_EXT_PATH``. See
+:doc:`/guides/cli` for the full list of ``create`` options.
 
 Checklist
 ---------
