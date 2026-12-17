@@ -14,7 +14,7 @@ license-files = ["COPYING", "COPYING.LESSER"]
 requires-python = ">=3.10"
 dynamic = ["version"]
 dependencies = [
-    "pydantic",
+    "pydantic>=2",
     "numpy",
     "h5py",
 ]
