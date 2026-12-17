@@ -50,10 +50,10 @@ class MAGPowerSupply(AnomalyDetection):
             signals, and ``sources`` listing the target signals whose
             threshold was exceeded (``None`` when none were).
         """
-        # Format the input data to use with the CINN
-        commands = torch.as_tensor(data.context_values[self.commands_idx])
-        simulated_voltages = torch.as_tensor(data.context_values[self.simulated_voltages_idx])
-        measured_voltages = torch.as_tensor(data.target_values)
+        # Format the input data to use with the CINN, whose weights are float32
+        commands = torch.as_tensor(data.context_values[self.commands_idx], dtype=torch.float32)
+        simulated_voltages = torch.as_tensor(data.context_values[self.simulated_voltages_idx], dtype=torch.float32)
+        measured_voltages = torch.as_tensor(data.target_values, dtype=torch.float32)
         # CINN inference
         with torch.no_grad():
             nll = self.model.forward(commands, simulated_voltages, measured_voltages, self.target_signals_idx)

@@ -86,8 +86,7 @@ def detector(config):
 def test_detect_after_setup(detector):
     """detect() returns a well-formed result once setup() has loaded the cINN."""
     detector.setup()
-    # The cINN weights are float32, so the input signals must be too
-    data = SignalSet(make_data(np.random.default_rng(0)), signal_spec=detector.signal_spec, dtype=np.float32)
+    data = SignalSet(make_data(np.random.default_rng(0)), signal_spec=detector.signal_spec)
 
     result = detector.detect(data)
 
@@ -102,7 +101,7 @@ def test_detect_flags_no_source_below_every_threshold(config):
     config["parameters"]["nll_thresholds"] = [float("inf")] * len(TARGETS)
     detector = MAGPowerSupply(config)
     detector.setup()
-    data = SignalSet(make_data(np.random.default_rng(0)), signal_spec=detector.signal_spec, dtype=np.float32)
+    data = SignalSet(make_data(np.random.default_rng(0)), signal_spec=detector.signal_spec)
 
     result = detector.detect(data)
 
@@ -116,7 +115,7 @@ def test_detect_flags_every_source_above_every_threshold(config):
     config["parameters"]["nll_thresholds"] = [-float("inf")] * len(TARGETS)
     detector = MAGPowerSupply(config)
     detector.setup()
-    data = SignalSet(make_data(np.random.default_rng(0)), signal_spec=detector.signal_spec, dtype=np.float32)
+    data = SignalSet(make_data(np.random.default_rng(0)), signal_spec=detector.signal_spec)
 
     result = detector.detect(data)
 

@@ -52,8 +52,6 @@ Thresholds are model- and signal-specific and should be calibrated on representa
 Instantiate the class with a configuration file, call `setup()` once to load the CINN, then call `detect()` for each input window:
 
 ```python
-import numpy as np
-
 from tsmadalg.algorithms.mag_power_supply import MAGPowerSupply
 from tsmadkit.io import read_json_input_data
 from tsmadkit.signals import SignalSet
@@ -62,13 +60,12 @@ detector = MAGPowerSupply("config.json")
 detector.setup()
 
 payload = read_json_input_data("window.json")
-signals = SignalSet(payload, detector.signal_spec, dtype=np.float32)
+signals = SignalSet(payload, detector.signal_spec)
 result = detector.detect(signals)
 
 print(result.to_dict())
 ```
 
-Using `float32` input matches the packaged PyTorch checkpoint.
 Relative paths in the configuration are resolved from the directory containing the configuration file.
 
 ## Result and interpretation

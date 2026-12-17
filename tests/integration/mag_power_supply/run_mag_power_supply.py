@@ -103,16 +103,13 @@ def run_detector(detector, files, *, expected_anomaly):
     list of str
         Names of files whose label did not match expected_anomaly.
     """
-    import numpy as np
-
     from tsmadkit.io import read_hdf5_input_data
     from tsmadkit.signals import SignalSet
 
     mismatches = []
     for path in files:
         data_dict = read_hdf5_input_data(path)
-        # The cINN checkpoint's weights are float32, so signals must match
-        data = SignalSet(data_dict, signal_spec=detector.signal_spec, dtype=np.float32)
+        data = SignalSet(data_dict, signal_spec=detector.signal_spec)
         result = detector.detect(data)
         score = result.scores.get("max_nll")
         status = "ANOMALY" if result.is_anomaly else "NORMAL"
