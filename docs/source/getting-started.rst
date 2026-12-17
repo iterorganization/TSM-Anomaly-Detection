@@ -82,10 +82,19 @@ Each algorithm of the catalog declares its dependencies as a ``tsmadalg``
 extra named after the algorithm, and the ``algorithms`` extra installs the
 dependencies of every algorithm.
 
+.. note::
+
+   The ``torch`` package (required by ``mag_power_supply``) comes with
+   several GB of CUDA libraries from PyPI. If GPU support is not needed, add
+   ``--extra-index-url https://download.pytorch.org/whl/cpu`` to install the much
+   smaller CPU-only build instead.
+
 Use the ``ml`` extra when algorithms rely on machine-learning dependencies that
 are not part of the minimal installation, and the ``analysis`` extra for
 :meth:`tsmadkit.AnomalyResult.to_dataframe`. Use the ``dev`` extras when
-running the test suite or working on the packages themselves.
+running the test suite or working on the packages themselves. The unit tests
+of an algorithm are skipped unless its dependencies are installed, e.g. with
+the ``algorithms`` extra.
 
 Your First Runtime Flow
 -----------------------

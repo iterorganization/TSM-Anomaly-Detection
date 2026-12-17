@@ -109,6 +109,8 @@ pip install -e src/tsmadalg[dev]
 
 or that `pytest` (and optionally `pytest-cov`) is installed separately.
 
+The algorithm unit tests in `tests/unit/tsmadalg/algorithms/` are skipped unless the algorithm dependencies are installed, e.g. with `pip install -e "src/tsmadalg[dev,algorithms]"`.
+
 ### Unit tests
 
 Unit tests for both `tsmadkit` and `tsmadalg` are provided in the `tests/unit/` folder.

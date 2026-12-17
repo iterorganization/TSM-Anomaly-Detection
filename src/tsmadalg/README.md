@@ -24,6 +24,9 @@ pip install -e .[ech_collector]
 pip install -e .[algorithms]
 ```
 
+The `torch` package (required by `mag_power_supply`) comes with several GB of CUDA libraries from PyPI.
+If GPU support is not needed, add `--extra-index-url https://download.pytorch.org/whl/cpu` to install the much smaller CPU-only build instead.
+
 An algorithm whose dependencies are missing is still listed by `tsmadalg list`, as unavailable, with the command to install its extra.
 
 **For development:**
