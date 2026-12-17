@@ -29,9 +29,6 @@ ml = [
     "tensorflow",
     "scikit-learn"
 ]
-analysis = [
-    "pandas"
-]
 
 [tool.setuptools]
 packages = ["tsmadkit"]

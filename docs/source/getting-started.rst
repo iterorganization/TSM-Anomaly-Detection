@@ -67,7 +67,6 @@ Optional extras are available:
 
    # tsmadkit
    pip install -e src/tsmadkit[ml]
-   pip install -e src/tsmadkit[analysis]
    pip install -e src/tsmadkit[dev]
 
    # tsmadalg
@@ -90,8 +89,7 @@ dependencies of every algorithm.
    smaller CPU-only build instead.
 
 Use the ``ml`` extra when algorithms rely on machine-learning dependencies that
-are not part of the minimal installation, and the ``analysis`` extra for
-:meth:`tsmadkit.AnomalyResult.to_dataframe`. Use the ``dev`` extras when
+are not part of the minimal installation. Use the ``dev`` extras when
 running the test suite or working on the packages themselves. The unit tests
 of an algorithm are skipped unless its dependencies are installed, e.g. with
 the ``algorithms`` extra.
@@ -161,9 +159,7 @@ Understanding the Result Object
 :class:`tsmadkit.AnomalyResult` always contains ``is_anomaly`` and ``scores``,
 plus optional ``label``, ``time_min``, ``time_max``, ``sources``, ``details``,
 and ``message`` fields. See
-:doc:`guides/create-algorithm` for guidance on populating them, and
-:meth:`tsmadkit.AnomalyResult.to_dataframe` for collecting many results into a
-table.
+:doc:`guides/create-algorithm` for guidance on populating them.
 
 Configuration Comes First
 --------------------------

@@ -33,14 +33,9 @@ pip install -e .[dev]
 pip install -e .[ml]
 ```
 
-**For `AnomalyResult.to_dataframe()` support** (pandas):
-```bash
-pip install -e .[analysis]
-```
-
 **Install multiple optional dependency groups:**
 ```bash
-pip install -e .[ml,dev,analysis]
+pip install -e .[ml,dev]
 ```
 
 ## Core components

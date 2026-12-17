@@ -1,14 +1,10 @@
-import json
 from pathlib import Path
-from typing import Any, TYPE_CHECKING
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict
 
 from tsmadkit.io import read_json, write_json
 from tsmadkit.types import NonEmptyStr
-
-if TYPE_CHECKING:
-    import pandas as pd
 
 
 class AnomalyResult(BaseModel):
@@ -127,29 +123,3 @@ class AnomalyResult(BaseModel):
         """
         data = read_json(path=path)
         return cls.from_dict(data)
-
-    @staticmethod
-    def to_dataframe(results: list["AnomalyResult"]) -> "pd.DataFrame":
-        """
-        Convert a list of `AnomalyResult` objects into a pandas DataFrame.
-
-        Parameters
-        ----------
-        results : list of AnomalyResult
-            List of `AnomalyResult` objects.
-
-        Returns
-        -------
-        pandas.DataFrame
-            A DataFrame where each row corresponds to an `AnomalyResult`,
-            with columns named after the dataclass fields.
-        """
-        try:
-            import pandas as pd
-        except ImportError as exc:
-            raise ImportError(
-                "pandas is required for AnomalyResult.to_dataframe(). "
-                "Install it separately with `pip install pandas`."
-            ) from exc
-
-        return pd.DataFrame([result.to_dict() for result in results])
