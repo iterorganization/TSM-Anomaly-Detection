@@ -183,10 +183,12 @@ need the default behavior.
 Populate ``AnomalyResult`` Deliberately
 ---------------------------------------
 
-``AnomalyResult`` can carry more than a binary decision: ``label``, ``scores``,
-``sources``, and ``message`` are all optional context on top of the required
-``is_anomaly`` flag. Downstream systems should rely on ``is_anomaly`` as the
-primary warning flag, with the other fields treated as contextual metadata.
+``AnomalyResult`` can carry more than a binary decision. Every result must set
+``is_anomaly`` and ``scores``, while ``label``, ``time_min``, ``time_max``,
+``sources``, ``details``, and ``message`` are optional context. Downstream
+systems should rely on ``is_anomaly`` as the primary warning flag and on
+``scores`` for an initial severity estimate, with the other fields treated as
+contextual metadata.
 
 Use Models Carefully
 ---------------------

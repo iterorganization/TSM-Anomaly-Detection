@@ -130,8 +130,9 @@ see :doc:`architecture` for that path.
 Understanding the Result Object
 -------------------------------
 
-:class:`tsmadkit.AnomalyResult` always contains ``is_anomaly``, plus optional
-``label``, ``scores``, ``sources``, and ``message`` fields. See
+:class:`tsmadkit.AnomalyResult` always contains ``is_anomaly`` and ``scores``,
+plus optional ``label``, ``time_min``, ``time_max``, ``sources``, ``details``,
+and ``message`` fields. See
 :doc:`guides/create-algorithm` for guidance on populating them, and
 :meth:`tsmadkit.AnomalyResult.to_dataframe` for collecting many results into a
 table.
