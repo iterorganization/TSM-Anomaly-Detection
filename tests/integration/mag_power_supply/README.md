@@ -5,11 +5,10 @@ The test runs the detector on synthetic detection windows stored in `data/data.n
 
 ## Structure
 
-- `config.json`: `mag_power_supply` detector configuration
+- `config.json`: `mag_power_supply` detector configuration, using the trained cINN checkpoint (`cinn.ckpt`) and input/output normalization constants (`norms.npz`) shipped with `tsmadalg` in `src/tsmadalg/tsmadalg/algorithms/mag_power_supply/`
 - `data/data.npz`: 100 baseline and 100 anomalous 10-sample windows (commands, simulated and measured voltages, per-signal anomaly labels)
 - `make_dataset.py`: writes the windows of `data/data.npz` as HDF5 files into `data/baseline/` and `data/anomalies/`
 - `run_mag_power_supply.py`: runs `mag_power_supply` on `data/anomalies/` and `data/baseline/`
-- `cinn.ckpt`, `norms.npz`: trained model checkpoint and input/output normalization constants
 
 ## Requirements
 

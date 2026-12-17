@@ -35,28 +35,29 @@ The most important settings and resources are:
 
 | Setting or resource | Purpose |
 | --- | --- |
-| `model.path` | Points to the trained cINN checkpoint (e.g. `cinn.ckpt`) loaded during `setup()`. |
-| `artifacts` | Lists the normalization constants file (e.g. `norms.npz`) the checkpoint was trained with, as the first artifact. |
+| `model.path` | Points to the trained cINN checkpoint loaded during `setup()`; the example configuration uses the packaged `cinn.ckpt`. |
+| `artifacts` | Lists the normalization constants file the checkpoint was trained with, as the first artifact; the example configuration uses the packaged `norms.npz`. |
 | `device` | Selects the PyTorch inference device; the example configuration uses `cpu`. |
 | `nll_thresholds` | Contains one decision threshold per target, in exactly the same order as `signals.targets`. |
 
-A trained cINN checkpoint and its normalization constants are currently required to run the algorithm, and must be available before calling `setup()`.
-They are not shipped with this package.
+A trained cINN checkpoint (`cinn.ckpt`) and its normalization constants (`norms.npz`) are shipped with this package, next to `example_config.json`.
 
 > **Warning:** `tsmadalg` cannot train the cINN yet.
 > A planned refactoring of the `mag_ps_cinn` package will allow (re)training the cINN directly from `tsmadalg`.
-Thresholds are model- and signal-specific and should be calibrated on representative nominal and anomalous windows rather than interpreted as probabilities.
 
 ## Running the detector
 
-Instantiate the class with a configuration file, call `setup()` once to load the CINN, then call `detect()` for each input window:
+Instantiate the class with a configuration file, call `setup()` once to load the CINN, then call `detect()` for each input window.
+The example below uses the packaged example configuration, and so the packaged checkpoint:
 
 ```python
+from importlib.resources import files
+
 from tsmadalg.algorithms.mag_power_supply import MAGPowerSupply
 from tsmadkit.io import read_json_input_data
 from tsmadkit.signals import SignalSet
 
-detector = MAGPowerSupply("config.json")
+detector = MAGPowerSupply(files("tsmadalg.algorithms.mag_power_supply") / "example_config.json")
 detector.setup()
 
 payload = read_json_input_data("window.json")

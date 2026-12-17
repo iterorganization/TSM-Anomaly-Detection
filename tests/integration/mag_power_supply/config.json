@@ -2,10 +2,10 @@
     "name": "mag_power_supply_synthetic",
     "model": {
         "source": "custom",
-        "path": "cinn.ckpt"
+        "path": "../../../src/tsmadalg/tsmadalg/algorithms/mag_power_supply/cinn.ckpt"
     },
     "artifacts": [
-        "norms.npz"
+        "../../../src/tsmadalg/tsmadalg/algorithms/mag_power_supply/norms.npz"
     ],
     "parameters": {
         "device": "cpu",
