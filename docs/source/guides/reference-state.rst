@@ -110,6 +110,9 @@ history sample, only when:
   the JSON file, passing the same content as a dictionary, or editing the
   ``reference_state`` section itself (e.g. switching ``check`` mode) does not
   count as a change.
+- ``reference_state.json`` is missing while the cache already exists. Nothing
+  then records which algorithm, version, and configuration built the cache, so
+  the whole cache is rebuilt.
 
 Every other cache file is left untouched. Note that step 2 runs regardless of
 ``check`` mode: even a fast check still rebuilds cache files that are missing

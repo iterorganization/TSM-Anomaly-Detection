@@ -599,10 +599,11 @@ class ReferenceState:
         -------
         bool
             ``True`` when the algorithm name, version, or configuration hash has
-            changed since the previous reference state was written.
+            changed since the previous reference state was written, or when a
+            cache exists without a reference state recording what built it.
         """
         if config is None:
-            return False
+            return self.cache.exists
         return (
             config.name != self.name
             or config.version != self.version

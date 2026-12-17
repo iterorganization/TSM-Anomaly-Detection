@@ -95,6 +95,32 @@ def test_setup_accepts_configuration_dict(
     assert after == before
 
 
+def test_setup_rebuilds_cache_without_reference_state_file(
+    reference_detector_class,
+    reference_state_config_path,
+    reference_history,
+):
+    """
+    Check that setup() rebuilds every cache file when the cache exists but
+    reference_state.json does not, since nothing then records which algorithm
+    version built the cache.
+    """
+    detector = reference_detector_class(reference_state_config_path)
+    detector.setup()
+    detector.reference_state.path.unlink()
+
+    class UpdatedDetector(reference_detector_class):
+        __version__ = "0.0.2"
+
+        def transform(self, signals):
+            return {key: value + 10.0 for key, value in super().transform(signals).items()}
+
+    detector = UpdatedDetector(reference_state_config_path)
+    detector.setup()
+
+    np.testing.assert_allclose(detector.cache_data["sensor_0_mean"], [10.4, 11.4])
+
+
 def test_changing_check_mode_does_not_rewrite_cache_files(
     reference_detector_class,
     reference_state_config_path,

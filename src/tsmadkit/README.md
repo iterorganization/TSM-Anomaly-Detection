@@ -161,4 +161,5 @@ The `reference_state.check` mode controls how much work `setup()` does:
 - `"full"`: refresh the history manifest by hashing the actual `*.h5` files, then rebuild only stale or missing cache files (existing valid `.npz` files are left untouched).
 
 Changing the algorithm's name, version, or configuration invalidates the entire cache and triggers a full rebuild on the next `setup()` call.
+So does deleting `reference_state.json` while the cache exists, since nothing then records what built the cache.
 The configuration is compared through its content hash (`detector.config_hash`), so reformatting the JSON file, passing the same content as a dictionary, or editing the `reference_state` section itself does not count as a change.
