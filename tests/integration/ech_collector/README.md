@@ -44,6 +44,8 @@ python run_ech_collector.py --config config.json
 ```
 
 The script prepares the reference state from `data/history/`, then calls `detect()` on every `*-a.h5` file in `data/anomalies/` and every `*.h5` file in `data/baseline/`.
+The first run writes the history manifest, the reference cache, and `data/reference_state.json`, and later runs only rebuild what changed.
+Everything under `data/` is generated locally and ignored by git.
 It displays the number of true positives and false positives.
 With the current synthetic dataset, parameter configuration, and algorithm version, it achieves an 86% true-positive rate and a 32% false-positive rate.
 Because the dataset is generated randomly, these results should be taken with a grain of salt, although there is likely room to improve both the algorithm and its parameter optimization.
