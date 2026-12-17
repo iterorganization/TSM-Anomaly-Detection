@@ -158,7 +158,8 @@ def _to_snake_case(name: str) -> str:
     # Insert underscores before uppercase letters (except first)
     s1 = re.sub('(.)([A-Z][a-z]+)', r'\1_\2', name)
     s2 = re.sub('([a-z0-9])([A-Z])', r'\1_\2', s1)
-    return s2.lower()
+    # Hyphens are not allowed in Python package names
+    return re.sub('[-_]+', '_', s2).lower()
 
 
 def _validate_algorithm_name(name: str) -> None:

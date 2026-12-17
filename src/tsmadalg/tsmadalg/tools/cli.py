@@ -44,7 +44,7 @@ def main():
             "This command creates a new algorithm directory containing:\n"
             "- A Python class template inheriting from AnomalyDetection\n"
             "- An example_config.json file following the required schema\n"
-            "- An empty __init__.py file\n\n"
+            "- An __init__.py file re-exporting the class\n\n"
             "If the algorithm is placed within the tsmadalg.algorithms package, it will be automatically discovered by the package.\n"
             "If not, add the path to the new algorithm directory in the TSMADALG_EXT_PATH environment variable to have it included in the registry."
         ),
