@@ -99,18 +99,38 @@ the ``algorithms`` extra.
 Your First Runtime Flow
 -----------------------
 
-The simplest way to run a packaged algorithm is to import its class from its
-package in ``tsmadalg.algorithms``, instantiate it with a configuration file,
-and call ``detect()`` on a :class:`SignalSet`.
+Every detector runs the same way: instantiate its class with a configuration,
+call ``setup()``, then call ``detect()`` on a :class:`SignalSet`. The example
+below defines a small detector, which flags an anomaly when any target signal
+exceeds a threshold, so that it runs as is:
 
 .. code-block:: python
 
-   from tsmadalg.algorithms.mag_power_supply import MAGPowerSupply
+   from tsmadkit import AnomalyDetection, AnomalyResult
    from tsmadkit.signals import SignalSet
 
-   detector = MAGPowerSupply("path/to/config.json")
+
+   # Define the detector: an anomaly is any target value above the threshold
+   class MaxValueDetector(AnomalyDetection):
+       __version__ = "0.1.0"
+
+       def detect(self, signals: SignalSet) -> AnomalyResult:
+           max_value = float(signals.target_values.max())
+           return AnomalyResult(
+               is_anomaly=max_value > self.threshold,
+               scores={"max_value": max_value},
+           )
+
+
+   # Create the detector from its configuration, then prepare it for detection
+   detector = MaxValueDetector({
+       "name": "max-value-detector",
+       "signals": {"targets": ["sensor_0", "sensor_1"]},
+       "parameters": {"threshold": 4.0},
+   })
    detector.setup()
 
+   # Input data: every signal shares the same time grid
    data_dict = {
        "time": [0.0, 0.1, 0.2],
        "values": {
@@ -119,8 +139,16 @@ and call ``detect()`` on a :class:`SignalSet`.
        },
    }
 
+   # Wrap the input data in a SignalSet and run the detection
    signals = SignalSet(data_dict, detector.signal_spec)
    result = detector.detect(signals)
+   print(result.is_anomaly, result.scores)  # True {'max_value': 4.1}
+
+The configuration is usually a path to a JSON file; a dictionary with the same
+content keeps this example self-contained. A packaged algorithm is used the
+same way, after importing its class from its package in
+``tsmadalg.algorithms``, e.g.
+``from tsmadalg.algorithms.ech_collector import ECHCollector``.
 
 ``detect()`` always returns a structured :class:`AnomalyResult`.
 The TSM POZ application (C++) instead calls ``_tsm_poz_execute()``, which
