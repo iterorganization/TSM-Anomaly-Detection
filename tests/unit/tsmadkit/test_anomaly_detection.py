@@ -38,6 +38,10 @@ def test_validate_config_accepts_missing_anomaly_classes(base_config):
         (lambda c: {**c, "signals": "not-a-list"}),
         # 'signals' empty
         (lambda c: {**c, "signals": []}),
+        # 'signals.targets' empty
+        (lambda c: {**c, "signals": {"targets": []}}),
+        # a signal both target and context
+        (lambda c: {**c, "signals": {"targets": ["sensor_0"], "context": ["sensor_0"]}}),
         # 'model' wrong type (must be object or null)
         (lambda c: {**c, "model": "not-a-dict"}),
         # 'model' object missing required 'path'
