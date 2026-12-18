@@ -98,9 +98,10 @@ Your First Runtime Flow
 -----------------------
 
 Every detector runs the same way: instantiate its class with a configuration,
-call ``setup()``, then call ``detect()`` on a :class:`SignalSet`. The example
-below defines a small detector, which flags an anomaly when any target signal
-exceeds a threshold, so that it runs as is:
+call ``setup()``, then call ``detect()`` on a
+:class:`~tsmadkit.signals.SignalSet`. The example below defines a small
+detector, which flags an anomaly when any target signal exceeds a threshold, so
+that it runs as is:
 
 .. code-block:: python
 
@@ -148,7 +149,7 @@ same way, after importing its class from its package in
 ``tsmadalg.algorithms``, e.g.
 ``from tsmadalg.algorithms.ech_collector import ECHCollector``.
 
-``detect()`` always returns a structured :class:`AnomalyResult`.
+``detect()`` always returns a structured :class:`~tsmadkit.AnomalyResult`.
 The TSM POZ application (C++) instead calls ``_tsm_poz_execute()``, which
 takes the raw ``data_dict`` directly and returns a plain, serializable tuple;
 see :doc:`architecture` for that path.

@@ -195,7 +195,8 @@ class HistoryState(ManifestState):
 
     The history manifest maps each ``*.h5`` file in the history directory to its
     current SHA-256 hash. It also knows how to load those files as
-    :class:`SignalSet` instances using the configured signal specification.
+    :class:`~tsmadkit.signals.SignalSet` instances using the configured signal
+    specification.
     """
 
     def __init__(
@@ -213,7 +214,7 @@ class HistoryState(ManifestState):
             Expected hash of the history manifest.
         signal_spec : SignalSpec, optional
             Signal specification used when loading HDF5 samples as
-            :class:`SignalSet` instances.
+            :class:`~tsmadkit.signals.SignalSet` instances.
         """
         super().__init__(path, declared_hash)
         self.signal_spec = signal_spec
@@ -242,7 +243,7 @@ class HistoryState(ManifestState):
 
     def read(self, name: str, signal_spec: SignalSpec | None = None) -> SignalSet:
         """
-        Read a history sample as a :class:`SignalSet`.
+        Read a history sample as a :class:`~tsmadkit.signals.SignalSet`.
 
         Parameters
         ----------
@@ -332,8 +333,9 @@ class CacheState(ManifestState):
         Parameters
         ----------
         transformer : callable
-            Function that converts a history :class:`SignalSet` into a dictionary
-            of array-like cached data.
+            Function that converts a history
+            :class:`~tsmadkit.signals.SignalSet` into a dictionary of array-like
+            cached data.
         rebuild_all : bool, default=False
             Whether to rebuild every cache file regardless of dependency hashes.
 
@@ -398,7 +400,7 @@ class CacheState(ManifestState):
 
         Returns
         -------
-        dict[str, ndarray]
+        dict[str, numpy.ndarray]
             Mapping from cached field name to arrays stacked across all cache
             files.
         """
@@ -491,9 +493,10 @@ class ReferenceState:
 
         Parameters
         ----------
-        check : {"fast", "full"}
-            Check mode. ``"full"`` refreshes the history manifest from HDF5 files;
-            ``"fast"`` trusts an existing history manifest.
+        check : str
+            Check mode, ``"fast"`` or ``"full"``. ``"full"`` refreshes the
+            history manifest from HDF5 files; ``"fast"`` trusts an existing
+            history manifest.
         transformer : callable
             Function used to derive cache entries from history samples.
 
@@ -542,7 +545,7 @@ class ReferenceState:
 
         The written state records the current algorithm name, version,
         configuration hash, history manifest hash, and cache manifest hash.
-        The hash of the written file is then stored in :attr:`hash`, which
+        The hash of the written file is then stored in ``hash``, which
         identifies the whole reference state.
         """
         self.root.mkdir(parents=True, exist_ok=True)
@@ -629,12 +632,12 @@ def stack_cache_rows(rows: list[dict[str, np.ndarray]]) -> dict[str, np.ndarray]
 
     Parameters
     ----------
-    rows : list of dict[str, ndarray]
+    rows : list of dict[str, numpy.ndarray]
         Per-cache-file dictionaries loaded from ``.npz`` files.
 
     Returns
     -------
-    dict[str, ndarray]
+    dict[str, numpy.ndarray]
         Mapping from cached field name to arrays stacked along axis 0.
 
     Raises

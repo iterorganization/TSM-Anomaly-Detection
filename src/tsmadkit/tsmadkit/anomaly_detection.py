@@ -29,7 +29,8 @@ class AnomalyDetection(ABC):
     Typical usage:
         1. Instantiate with a configuration file or dictionary.
         2. Call :meth:`setup` once to load the model (if any).
-        3. Call :meth:`detect` with input data in :class:`SignalSet` format or call
+        3. Call :meth:`detect` with input data in
+           :class:`~tsmadkit.signals.SignalSet` format or call
            :meth:`_tsm_poz_execute` with a plain input dictionary.
 
     Calling :meth:`detect` before :meth:`setup` has completed successfully
@@ -300,7 +301,7 @@ class AnomalyDetection(ABC):
         Hook for loading the model (if any) and performing any pre-execution setup.
         The main role of this method is to ensure `self.model` is correctly set and
         the reference state (if any) is ready before :meth:`detect()` or 
-        :meth:`_tsm_poz_execute()` are called.
+        :meth:`~tsmadkit.AnomalyDetection._tsm_poz_execute` are called.
         
         Default behavior:
         
@@ -316,7 +317,8 @@ class AnomalyDetection(ABC):
         -----
         - This method is not called automatically. It is the caller's responsibility
           to call :meth:`setup()` once after construction and before using
-          :meth:`detect()` or :meth:`_tsm_poz_execute()`, which raise
+          :meth:`detect()` or
+          :meth:`~tsmadkit.AnomalyDetection._tsm_poz_execute`, which raise
           ``RuntimeError`` otherwise. If :meth:`setup()` raises, the detector
           stays unusable until a later call succeeds.
         - Subclasses should override :meth:`setup()` only when non-standard loading

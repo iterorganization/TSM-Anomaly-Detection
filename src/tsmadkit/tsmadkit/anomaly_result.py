@@ -74,7 +74,7 @@ class AnomalyResult(BaseModel):
 
         Parameters
         ----------
-        path : str or pathlib.Path
+        path : str or Path
             Output path of the JSON file.
         """
         write_json(self.to_dict(), path=path)
@@ -108,7 +108,7 @@ class AnomalyResult(BaseModel):
 
         Parameters
         ----------
-        path : str or pathlib.Path
+        path : str or Path
             Path to the JSON file.
 
         Returns

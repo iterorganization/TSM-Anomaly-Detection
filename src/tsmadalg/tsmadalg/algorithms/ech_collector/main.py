@@ -46,7 +46,7 @@ class ECHCollector(AnomalyDetection):
 
         Returns
         -------
-        dict[str, ndarray or float]
+        dict[str, numpy.ndarray or float]
             Dictionary containing ``"duration"``, the active pulse duration, and
             ``"features"``, the concatenated TSFEL feature vector for all target
             signals. These values are used for both historical reference pulses

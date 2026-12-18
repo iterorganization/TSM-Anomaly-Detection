@@ -17,9 +17,9 @@ def get_above_threshold_window(
 
     Parameters
     ----------
-    time : np.ndarray
+    time : numpy.ndarray
         1D array of uniformly sampled, sorted time values.
-    signal : np.ndarray
+    signal : numpy.ndarray
         1D array of signal values corresponding to `time`.
     time_before : float, optional
         Amount of time to include before the first above-threshold sample, in

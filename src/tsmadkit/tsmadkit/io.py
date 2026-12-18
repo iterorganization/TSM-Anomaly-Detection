@@ -23,7 +23,7 @@ def read_json(path: str | Path) -> Any:
 
     Parameters
     ----------
-    path : str or pathlib.Path
+    path : str or Path
         Path to the JSON file.
 
     Returns
@@ -52,7 +52,7 @@ def write_json(obj: Any, path: str | Path) -> None:
     ----------
     obj : Any
         JSON-serializable object to write.
-    path : str or pathlib.Path
+    path : str or Path
         Output path of the JSON file.
     """
     output_path = Path(path)
@@ -134,8 +134,9 @@ def read_hdf5_input_data(path: str | Path) -> dict:
     """
     Load an HDF5 input-data payload from disk.
 
-    The HDF5 file mirrors the :class:`DataDict` structure with a top-level
-    ``time`` dataset and a ``values`` group containing one dataset per signal.
+    The HDF5 file mirrors the :class:`~tsmadkit.data.DataDict` structure with a
+    top-level ``time`` dataset and a ``values`` group containing one dataset per
+    signal.
 
     Parameters
     ----------

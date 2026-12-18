@@ -4,14 +4,6 @@ tsmadalg
 ``tsmadalg`` provides the algorithm registry, CLI, and concrete algorithm implementations
 built on top of ``tsmadkit``.
 
-Package
--------
-
-.. automodule:: tsmadalg
-   :members:
-   :undoc-members:
-   :show-inheritance:
-
 Registry and CLI
 ----------------
 

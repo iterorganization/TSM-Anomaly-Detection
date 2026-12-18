@@ -126,9 +126,10 @@ html_context = {
 
 # -- Options for intersphinx extension ---------------------------------------
 
-# Example configuration for intersphinx: refer to the Python standard library.
+# Link Python and NumPy types to their own documentation
 intersphinx_mapping = {
 	'python': ('https://docs.python.org/3', None),
+	'numpy': ('https://numpy.org/doc/stable/', None),
 }
 
 

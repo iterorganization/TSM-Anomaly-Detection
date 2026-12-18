@@ -143,15 +143,16 @@ class SignalSet:
             Input payload with ``time`` and ``values`` keys.
         signal_spec : SignalSpec
             Signal roles and canonical signal ordering.
-        dtype : np.dtype, default=np.float64
+        dtype : numpy.dtype, default=np.float64
             Data type used when converting time and signal values to arrays.
 
         Raises
         ------
         ValueError
-            If the converted data does not pass :class:`DataDict` validation,
-            e.g. ``time`` is not one-dimensional or the first axis of a declared
-            signal does not match the number of samples of ``time``.
+            If the converted data does not pass
+            :class:`~tsmadkit.data.DataDict` validation, e.g. ``time`` is not
+            one-dimensional or the first axis of a declared signal does not match
+            the number of samples of ``time``.
         """
         self._signal_spec = signal_spec
 
@@ -391,7 +392,7 @@ class SignalSet:
             Names of the context signals.
         signal_spec : SignalSpec | None, optional
             Signal specification. If provided, 'targets' and 'context' must be empty.
-        dtype : np.dtype, optional
+        dtype : numpy.dtype, optional
             Data type for the signal values.
 
         Returns
