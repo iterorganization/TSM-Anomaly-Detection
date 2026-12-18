@@ -47,20 +47,17 @@ A trained cINN checkpoint (`cinn.ckpt`) and its normalization constants (`norms.
 
 ## Running the detector
 
-Instantiate the class with a configuration file, call `setup()` once to load the CINN, then call `detect()` for each input window.
-The example below uses the packaged example configuration, and so the packaged checkpoint:
+Instantiate the class with a configuration file, call `setup()` once to load the CINN, then call `detect()` for each input window:
 
 ```python
-from importlib.resources import files
-
 from tsmadalg.algorithms.mag_power_supply import MAGPowerSupply
-from tsmadkit.io import read_json_input_data
+from tsmadkit.io import read_hdf5_input_data
 from tsmadkit.signals import SignalSet
 
-detector = MAGPowerSupply(files("tsmadalg.algorithms.mag_power_supply") / "example_config.json")
+detector = MAGPowerSupply("config.json")
 detector.setup()
 
-payload = read_json_input_data("window.json")
+payload = read_hdf5_input_data("window.h5")
 signals = SignalSet(payload, detector.signal_spec)
 result = detector.detect(signals)
 
