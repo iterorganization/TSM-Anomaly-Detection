@@ -76,8 +76,8 @@ def generate_algorithm_template(
     Raises
     ------
     ValueError
-        If algorithm_name is invalid, if model_source is provided without model_path,
-        or if the directory already exists and overwrite=False.
+        If algorithm_name is invalid, or if only one of model_source and
+        model_path is provided.
     FileExistsError
         If the algorithm directory already exists and overwrite=False.
     """

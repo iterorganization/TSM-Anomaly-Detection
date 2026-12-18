@@ -77,7 +77,7 @@ The returned `AnomalyResult` provides:
 | Field                                | Meaning                                                                                                |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------ |
 | `is_anomaly`                       | `True` when the current pulse receives DBSCAN label `-1`; otherwise `False`.                     |
-| `scores["dbscan_isolation_score"]` | The current pulse's distance to its`min_samples`-th nearest sample in PCA space, divided by `eps`. |
+| `scores["dbscan_isolation_score"]` | The current pulse's distance to its `min_samples`-th nearest sample in PCA space, divided by `eps`. |
 
 A score at or below `1` means that the current pulse has enough samples within the DBSCAN radius to be core-like.
 A larger score indicates greater local isolation, but the Boolean result remains authoritative because a DBSCAN border point can be non-anomalous even when its own score exceeds `1`.

@@ -139,8 +139,14 @@ class AnomalyDetection(ABC):
         ------
         TypeError
             If the subclass does not define ``__version__`` as a non-empty string.
+        ValidationError
+            If the configuration does not conform to the schema.
+        FileNotFoundError
+            If the configuration file, ``model.path``, or an ``artifacts`` entry
+            does not exist.
         ValueError
-            If a parameter name collides with an existing attribute or method.
+            If a configuration file does not contain valid JSON, or if a
+            parameter name collides with an existing attribute or method.
         """
         # Set to True by setup() and checked by detect()
         self.__is_set_up = False
