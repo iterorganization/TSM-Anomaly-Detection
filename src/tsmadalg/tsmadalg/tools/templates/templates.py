@@ -90,6 +90,22 @@ def generate_algorithm_template(
     # Convert to class name (PascalCase)
     class_name = _to_pascal_case(algorithm_name)
 
+    # Build and validate the file contents first, so an invalid argument creates nothing
+    main_template = _generate_main_template(
+        class_name=class_name,
+        version=version,
+    )
+    config_dict = _generate_config_dict(
+        algorithm_name=algorithm_name,
+        target_signals=target_signals or ["SIGNAL_1", "SIGNAL_2"],
+        context_signals=context_signals,
+        parameters=parameters or {},
+        model_source=model_source,
+        model_path=model_path,
+        anomaly_classes=anomaly_classes,
+        artifacts=artifacts,
+    )
+
     # Determine output directory
     algorithms_dir = Path.cwd() if output_dir is None else Path(output_dir)
 
@@ -110,24 +126,10 @@ def generate_algorithm_template(
     init_file.write_text(f"from .main import {class_name}\n")
 
     # Create main.py with template class
-    main_template = _generate_main_template(
-        class_name=class_name,
-        version=version,
-    )
     main_file = algorithm_dir / "main.py"
     main_file.write_text(main_template)
 
     # Create example_config.json with template config
-    config_dict = _generate_config_dict(
-        algorithm_name=algorithm_name,
-        target_signals=target_signals or ["SIGNAL_1", "SIGNAL_2"],
-        context_signals=context_signals,
-        parameters=parameters or {},
-        model_source=model_source,
-        model_path=model_path,
-        anomaly_classes=anomaly_classes,
-        artifacts=artifacts,
-    )
     config_file = algorithm_dir / "example_config.json"
     config_file.write_text(json.dumps(config_dict, indent=4) + "\n")
 
