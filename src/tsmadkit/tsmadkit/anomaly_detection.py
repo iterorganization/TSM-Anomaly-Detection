@@ -24,7 +24,8 @@ class AnomalyDetection(ABC):
     and implement :meth:`detect` to define the anomaly detection logic and
     return an :class:`AnomalyResult`. The TSM POZ application (C++) calls
     :meth:`_tsm_poz_execute` instead, which wraps :meth:`detect` and returns
-    EPICS-compatible, serializable values.
+    EPICS-compatible, serializable values. Subclasses with a configured
+    reference state also implement :meth:`transform`.
 
     Typical usage:
         1. Instantiate with a configuration file or dictionary.
@@ -365,14 +366,14 @@ class AnomalyDetection(ABC):
 
         # Reference state
         if self.reference_state is not None:
-            transformer = getattr(self, "transform", None)
-            if transformer is None:
+            # The base transform() only raises, so the subclass must override it
+            if type(self).transform is AnomalyDetection.transform:
                 raise NotImplementedError(
                     "Algorithms with reference_state must implement transform()."
                 )
             self.reference_state.setup(
                 check=self.__reference_state_check_mode,
-                transformer=transformer,
+                transformer=self.transform,
             )
 
 
@@ -400,6 +401,35 @@ class AnomalyDetection(ABC):
             automatically; implementations do not need to perform it.
         """
         pass
+
+    def transform(self, data: SignalSet) -> dict[str, Any]:
+        """
+        Convert one sample into the data cached for the reference state.
+
+        Algorithms with a ``reference_state`` must implement this method; other
+        algorithms can ignore it. :meth:`setup` calls it once per history
+        sample and stores each result in the reference cache, whose rows are
+        stacked by key in :attr:`cache_data`. :meth:`detect` usually calls it
+        on the current sample too, to compare it with the cached history.
+
+        Parameters
+        ----------
+        data : SignalSet
+            One sample, with the configured target and context signals.
+
+        Returns
+        -------
+        dict[str, Any]
+            Values to cache for the sample, serializable with
+            :func:`numpy.savez`. Every sample must return the same keys, with
+            values of compatible shapes, so that they can be stacked.
+
+        Raises
+        ------
+        NotImplementedError
+            If the subclass does not implement this method.
+        """
+        raise NotImplementedError(f"{type(self).__name__} does not implement transform().")
 
     def _tsm_poz_execute(self, data_dict: dict[str, Any]) -> tuple[bool, dict, str, str]:
         """

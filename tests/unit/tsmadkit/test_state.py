@@ -69,6 +69,18 @@ def test_setup_names_the_history_file_that_fails_to_transform(
     assert isinstance(exc_info.value.__cause__, ValueError)
 
 
+def test_setup_requires_transform_with_reference_state(
+    dummy_detector_class,
+    reference_state_config_path,
+    reference_history,
+):
+    detector = dummy_detector_class(reference_state_config_path)
+
+    with pytest.raises(NotImplementedError, match=r"must implement transform\(\)"):
+        detector.setup()
+    assert not detector.reference_state.path.exists()
+
+
 def test_setup_accepts_configuration_dict(
     reference_detector_class,
     reference_state_config,
