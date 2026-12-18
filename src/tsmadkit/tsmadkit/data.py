@@ -30,7 +30,7 @@ class DataDict(BaseModel):
     """
     model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
 
-    time: np.ndarray | list[float]
+    time: np.ndarray | list[int] | list[float]
     values: dict[NonEmptyStr, np.ndarray | list[Any]]
 
     @model_validator(mode="after")
@@ -38,6 +38,10 @@ class DataDict(BaseModel):
         if isinstance(self.time, np.ndarray) and self.time.ndim != 1:
             raise ValueError(
                 f"time: must be one-dimensional, got shape {self.time.shape}"
+            )
+        if isinstance(self.time, np.ndarray) and not np.issubdtype(self.time.dtype, np.number):
+            raise ValueError(
+                f"time: must be numeric, got dtype {self.time.dtype}"
             )
 
         num_samples = len(self.time)

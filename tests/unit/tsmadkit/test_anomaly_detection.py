@@ -187,6 +187,19 @@ def test_tsm_poz_execute(dummy_algorithm, data_dict):
     assert json.loads(anomaly_result_str) == reference
 
 
+def test_tsm_poz_execute_keeps_integer_time(dummy_algorithm, anomaly_result, data_dict):
+    """Check that integer nanosecond timestamps reach the result without rounding."""
+    anomaly_result.time_min = None
+    anomaly_result.time_max = None
+    time = [1_700_000_000_000_000_001, 1_700_000_000_000_000_002, 1_700_000_000_000_000_003]
+
+    *_, anomaly_result_str = dummy_algorithm._tsm_poz_execute({**data_dict, "time": time})
+
+    result = json.loads(anomaly_result_str)
+    assert result["time_min"] == time[0]
+    assert result["time_max"] == time[-1]
+
+
 def test_detect_requires_setup(dummy_detector_class, base_config_path, signal_set, data_dict):
     """Test that detect() and _tsm_poz_execute() refuse to run before setup()."""
     detector = dummy_detector_class(base_config_path)

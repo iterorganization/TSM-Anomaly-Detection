@@ -489,9 +489,9 @@ class AnomalyDetection(ABC):
 
         # Fill defaults for fields left empty by detect()
         if anomaly_result_dict["time_min"] is None:
-            anomaly_result_dict["time_min"] = min(data.time)
+            anomaly_result_dict["time_min"] = data.time.min().item()
         if anomaly_result_dict["time_max"] is None:
-            anomaly_result_dict["time_max"] = max(data.time)
+            anomaly_result_dict["time_max"] = data.time.max().item()
         if not anomaly_result_dict["details"]:
             anomaly_result_dict["details"] = {} # TODO: check if OK for C++ as a default value
         

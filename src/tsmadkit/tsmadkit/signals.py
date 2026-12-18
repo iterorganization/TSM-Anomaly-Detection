@@ -144,7 +144,8 @@ class SignalSet:
         signal_spec : SignalSpec
             Signal roles and canonical signal ordering.
         dtype : numpy.dtype, default=np.float64
-            Data type used when converting time and signal values to arrays.
+            Data type used when converting signal values to arrays. ``time``
+            keeps the type it is given, e.g. integer nanosecond timestamps.
 
         Raises
         ------
@@ -157,7 +158,7 @@ class SignalSet:
         self._signal_spec = signal_spec
 
         # Convert time and each declared signal in canonical target-then-context order
-        time = np.asarray(data_dict["time"], dtype=dtype) # TODO: consider keeping time in original dtype if as integer (i.e. nanosecond timestamps)
+        time = np.asarray(data_dict["time"])
         values_map = data_dict["values"]
         names = signal_spec.all
         n_signals = len(names)

@@ -1,7 +1,8 @@
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict
+import numpy as np
+from pydantic import BaseModel, ConfigDict, field_validator
 
 from tsmadkit.io import read_json, write_json
 from tsmadkit.types import NonEmptyStr
@@ -56,6 +57,14 @@ class AnomalyResult(BaseModel):
     sources: list[NonEmptyStr] | None = None
     details: dict[NonEmptyStr, Any] | None = None
     message: NonEmptyStr | None = None
+
+    @field_validator("time_min", "time_max", mode="before")
+    @classmethod
+    def _convert_numpy_scalars(cls, value: Any) -> Any:
+        # Keep integer NumPy timestamps as int, instead of rounding them to float
+        if isinstance(value, np.generic):
+            return value.item()
+        return value
 
     def to_dict(self) -> dict[str, Any]:
         """
