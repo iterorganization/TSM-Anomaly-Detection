@@ -53,7 +53,7 @@ def test_write_json_input_data_writes_data_dict(tmp_path, data_dict):
     to a JSON file, and that read_json_input_data can read it back correctly.
     """
     output_path = tmp_path / "input.json"
-    write_json_input_data(output_path, data_dict)
+    write_json_input_data(data_dict, output_path)
 
     input_data = read_json_input_data(output_path)
     assert input_data == data_dict
@@ -64,7 +64,7 @@ def test_write_json_input_data_writes_signal_set(tmp_path, signal_set):
     to a JSON file, and that read_json_input_data can read it back correctly.
     """
     output_path = tmp_path / "input.json"
-    write_json_input_data(output_path, signal_set)
+    write_json_input_data(signal_set, output_path)
 
     input_data = read_json_input_data(output_path)
     assert input_data == signal_set.to_dict()
@@ -76,7 +76,7 @@ def test_write_hdf5_input_data_writes_data_dict(tmp_path, data_dict, signal_set)
     to an HDF5 file, and that read_hdf5_input_data can read it back correctly.
     """
     output_path = tmp_path / "input.h5"
-    write_hdf5_input_data(output_path, data_dict)
+    write_hdf5_input_data(data_dict, output_path)
 
     input_data = read_hdf5_input_data(output_path)
     assert SignalSet(input_data, signal_set.signal_spec) == signal_set
@@ -88,7 +88,7 @@ def test_write_hdf5_input_data_writes_signal_set(tmp_path, signal_set):
     to an HDF5 file, and that read_hdf5_input_data can read it back correctly.
     """
     output_path = tmp_path / "input.h5"
-    write_hdf5_input_data(output_path, signal_set)
+    write_hdf5_input_data(signal_set, output_path)
 
     input_data = read_hdf5_input_data(output_path)
     assert SignalSet(input_data, signal_set.signal_spec) == signal_set

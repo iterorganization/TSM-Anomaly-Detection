@@ -91,8 +91,8 @@ def read_json_input_data(path: str | Path) -> dict:
 
 
 def write_json_input_data(
+    data: SignalSet | DataDict | dict,
     path: str | Path,
-    data: SignalSet | DataDict | dict
 ) -> None:
     """
     Write an input-data payload to a JSON file.
@@ -104,10 +104,10 @@ def write_json_input_data(
 
     Parameters
     ----------
-    path : str or Path
-        Output path of the JSON file.
     data : SignalSet, DataDict or dict
         Input data in the framework format.
+    path : str or Path
+        Output path of the JSON file.
     """
     # Convert to dict
     if isinstance(data, SignalSet):
@@ -177,8 +177,8 @@ def read_hdf5_input_data(path: str | Path) -> dict:
 
 
 def write_hdf5_input_data(
+    data: SignalSet | DataDict | dict,
     path: str | Path,
-    data: SignalSet | DataDict | dict
 ) -> None:
     """
     Write an input-data payload to an HDF5 file.
@@ -190,10 +190,10 @@ def write_hdf5_input_data(
 
     Parameters
     ----------
-    path : str or Path
-        Output path of the HDF5 file.
     data : SignalSet, DataDict or dict
         Input data in the framework format.
+    path : str or Path
+        Output path of the HDF5 file.
     """
     if isinstance(data, SignalSet):
         data = data.to_dict()

@@ -67,7 +67,7 @@ def history(tmp_path):
     history_dir.mkdir()
     for i in range(NUM_HISTORY_PULSES):
         # Durations must vary, otherwise detect() cannot correlate features with duration and drops them all
-        write_hdf5_input_data(history_dir / f"{i}.h5", make_data(rng, duration=rng.uniform(2.0, 6.0)))
+        write_hdf5_input_data(make_data(rng, duration=rng.uniform(2.0, 6.0)), history_dir / f"{i}.h5")
     return history_dir
 
 

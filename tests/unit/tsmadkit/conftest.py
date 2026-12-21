@@ -120,7 +120,7 @@ def reference_history(tmp_path, data_dict):
     history_dir = tmp_path / "history"
     history_dir.mkdir()
 
-    write_hdf5_input_data(history_dir / "1234.h5", data_dict)
+    write_hdf5_input_data(data_dict, history_dir / "1234.h5")
 
     second = {
         "time": data_dict["time"],
@@ -129,7 +129,7 @@ def reference_history(tmp_path, data_dict):
             for name, values in data_dict["values"].items()
         },
     }
-    write_hdf5_input_data(history_dir / "5678.h5", second)
+    write_hdf5_input_data(second, history_dir / "5678.h5")
 
     return history_dir
 

@@ -58,7 +58,7 @@ def main():
         y_meas = windows[f"{prefix}_y_meas"]
         for i in range(len(x)):
             data = make_window_data(x[i], y_sim[i], y_meas[i], signal_names)
-            write_hdf5_input_data(target_dir / f"{i + 1:04}{suffix}.h5", data)
+            write_hdf5_input_data(data, target_dir / f"{i + 1:04}{suffix}.h5")
 
         print(f"Wrote {len(x)} windows to {target_dir}")
 
