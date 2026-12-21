@@ -365,6 +365,21 @@ their values. ``_tsm_poz_execute()`` and :mod:`tsmadkit.io` expect:
 All signals must share the same sample-axis length as ``time``. Signal values
 may be multidimensional (for example image/video tensors per sample).
 
+An HDF5 file, such as a reference state history sample, holds the same
+payload: a ``time`` dataset and a ``values`` group with one dataset per signal.
+
+.. code-block:: text
+
+   sample.h5
+   ├── time          dataset, shape (n_samples,)
+   └── values        group
+       ├── sensor_0  dataset, shape (n_samples,)
+       └── sensor_1  dataset, shape (n_samples,)
+
+Any tool that writes this layout works, for example ``h5py`` directly.
+:func:`~tsmadkit.io.write_hdf5_input_data` writes it from a dictionary or a
+:class:`~tsmadkit.signals.SignalSet`.
+
 Related Pages
 -------------
 

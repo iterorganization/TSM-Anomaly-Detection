@@ -156,13 +156,11 @@ def read_hdf5_input_data(path: str | Path) -> dict:
     input_path = Path(path)
     with h5py.File(input_path, "r") as f:
         try:
-            values_group = f["values"]
-            signal_names = json.loads(values_group.attrs["signal_names"])
             input_data = {
                 "time": f["time"][()],
                 "values": {
-                    name: values_group[name][()]
-                    for name in signal_names
+                    name: dataset[()]
+                    for name, dataset in f["values"].items()
                 },
             }
         except KeyError as exc:
@@ -204,15 +202,10 @@ def write_hdf5_input_data(
         raise ValueError(f"Invalid input data: {exc}") from None
 
     input_data = validated.model_dump()
-    signal_names = list(input_data["values"])
 
     output_path = Path(path)
     with h5py.File(output_path, "w") as f:
         f.create_dataset("time", data=input_data["time"])
         values_group = f.create_group("values")
-        values_group.attrs["signal_names"] = json.dumps(signal_names)
-        for name in signal_names:
-            values_group.create_dataset(
-                name,
-                data=input_data["values"][name],
-            )
+        for name, signal_values in input_data["values"].items():
+            values_group.create_dataset(name, data=signal_values)
