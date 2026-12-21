@@ -37,7 +37,7 @@ The most important settings and resources are:
 | --- | --- |
 | `model.path` | Points to the trained cINN checkpoint loaded during `setup()`; the example configuration uses the packaged `cinn.ckpt`. |
 | `artifacts` | Lists the normalization constants file the checkpoint was trained with, as the first artifact; the example configuration uses the packaged `norms.npz`. |
-| `device` | Selects the PyTorch inference device; the example configuration uses `cpu`. |
+| `device` | Selects the PyTorch inference device, e.g. `cpu` or `cuda`; the example configuration uses `cpu`. |
 | `nll_thresholds` | Contains one decision threshold per target, in exactly the same order as `signals.targets`. |
 
 A trained cINN checkpoint (`cinn.ckpt`) and its normalization constants (`norms.npz`) are shipped with this package, next to `example_config.json`.
