@@ -170,7 +170,9 @@ behavior (built-in model loading, reference-state preparation) is described in
 :doc:`/architecture`. Override it only when your model needs a custom loading
 procedure (``model.source: "custom"``) or you need extra one-time
 preprocessing, and call ``super().setup()`` from your override if you still
-need the default behavior.
+need the default behavior. With a custom model, for example, load it in your
+override and call ``super().setup()`` so that a configured reference state is
+still prepared.
 
 ``detect()``
 ~~~~~~~~~~~~

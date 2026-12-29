@@ -315,8 +315,9 @@ class AnomalyDetection(ABC):
         - If "model" is null, do nothing.
         - If "source" is one of the supported loaders ('scikit-learn', 'keras', 'tensorflow'),
           load the model from "path".
-        - If "source" is "custom" or None, raise NotImplementedError. In this case,
-          subclasses must override :meth:`setup()` to implement their own loading logic.
+        - If "source" is "custom" or None, skip model loading. Subclasses then load
+          the model in their own :meth:`setup()`, and call ``super().setup()``
+          to prepare the reference state, if any.
         - If "reference_state" is configured, prepare its history/cache using
           the configured "check" mode.
 
@@ -339,12 +340,8 @@ class AnomalyDetection(ABC):
         Raises
         ------
         NotImplementedError
-            If no custom initialization is provided for a model with a 'source' of
-            'custom' or unspecified, or if a reference state is configured but the
-            subclass does not implement :meth:`transform`.
-        ValueError
-            If an unknown model 'source' is specified. Valid sources are:
-            'scikit-learn', 'keras', 'tensorflow', 'custom', or None.
+            If a reference state is configured but the subclass does not
+            implement :meth:`transform`.
         TypeError
             If the subclass's :meth:`transform` does not return a ``dict``.
         RuntimeError
@@ -357,18 +354,10 @@ class AnomalyDetection(ABC):
         # Model loading
         if self.__model_config is not None:
             model_source = self.__model_config["source"]
-            model_path = self.__model_config["path"]
+            # A custom or unspecified source is loaded by the subclass's own setup()
             if model_source in self.__model_loaders:
                 model_reader = self.__model_loaders[model_source]()
-                self.model = model_reader(model_path)
-            elif model_source in ["custom", None]:
-                raise NotImplementedError(
-                "Custom or unspecified model 'source'. Override 'setup()' in your "
-                "subclass to load the model (and perform any other required setup)."
-            )
-            else:
-                sources = list(self.__model_loaders.keys()) + ["custom", None]
-                raise ValueError(f"Unknown model 'source'. Must be one of {sources}.")
+                self.model = model_reader(self.__model_config["path"])
 
         # Reference state
         if self.reference_state is not None:

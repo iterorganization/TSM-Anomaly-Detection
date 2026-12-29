@@ -151,8 +151,8 @@ Important nuance:
 
 - If ``model`` is ``null``, the base ``setup()`` simply skips model loading.
 - If ``model.source`` is ``"custom"`` or ``null`` inside a non-null model
-  object, the base ``setup()`` raises ``NotImplementedError`` and the subclass
-  must implement the loading logic itself.
+  object, the base ``setup()`` skips model loading too, and the subclass loads
+  the model in its own ``setup()``.
 
 Relative ``model.path`` values are normalized against the directory containing
 the JSON configuration file. Absolute paths are kept as-is.

@@ -122,10 +122,11 @@ responsibilities:
 - Prepare the reference state, when one is configured (see
   :doc:`guides/reference-state` for what that involves).
 
-A ``model.source`` of ``"custom"``, or a configured ``reference_state``
-without a ``transform()`` implementation, raises
-:class:`NotImplementedError` instead, signaling that the subclass must
-perform that setup itself.
+A ``model.source`` of ``"custom"`` is left to the subclass: the base
+``setup()`` skips model loading, so the subclass loads the model in its own
+``setup()`` and calls ``super().setup()`` to prepare the reference state. A
+configured ``reference_state`` without a ``transform()`` implementation raises
+:class:`NotImplementedError`.
 
 Detector Contracts
 ------------------
