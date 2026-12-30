@@ -58,13 +58,11 @@ class AnomalyResult(BaseModel):
     details: dict[NonEmptyStr, Any] | None = None
     message: NonEmptyStr | None = None
 
-    @field_validator("time_min", "time_max", mode="before")
+    @field_validator("time_min", "time_max", "details", mode="before")
     @classmethod
-    def _convert_numpy_scalars(cls, value: Any) -> Any:
-        # Keep integer NumPy timestamps as int, instead of rounding them to float
-        if isinstance(value, np.generic):
-            return value.item()
-        return value
+    def _convert_numpy_values(cls, value: Any) -> Any:
+        # Python values serialize to JSON and keep integer NumPy timestamps exact
+        return _to_python(value)
 
     def to_dict(self) -> dict[str, Any]:
         """
@@ -132,3 +130,14 @@ class AnomalyResult(BaseModel):
         """
         data = read_json(path=path)
         return cls.from_dict(data)
+
+
+def _to_python(value: Any) -> Any:
+    """Recursively convert NumPy scalars and arrays into Python values."""
+    if isinstance(value, (np.generic, np.ndarray)):
+        return value.tolist()
+    if isinstance(value, dict):
+        return {key: _to_python(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_to_python(item) for item in value]
+    return value

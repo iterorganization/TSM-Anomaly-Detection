@@ -1,5 +1,6 @@
 import copy
 import json
+import numpy as np
 import pytest
 
 from tsmadkit import AnomalyDetection
@@ -198,6 +199,18 @@ def test_tsm_poz_execute_keeps_integer_time(dummy_algorithm, anomaly_result, dat
     result = json.loads(anomaly_result_str)
     assert result["time_min"] == time[0]
     assert result["time_max"] == time[-1]
+
+
+
+def test_tsm_poz_execute_serializes_numpy_details(dummy_algorithm, anomaly_result, data_dict):
+    """Check that NumPy values in details reach the JSON output as plain values."""
+    anomaly_result.details = {"count": np.int64(3), "nested": {"values": np.arange(2, dtype=np.float32)}}
+
+    _, _, details, anomaly_result_str = dummy_algorithm._tsm_poz_execute(data_dict)
+
+    expected = {"count": 3, "nested": {"values": [0.0, 1.0]}}
+    assert json.loads(details) == expected
+    assert json.loads(anomaly_result_str)["details"] == expected
 
 
 def test_detect_requires_setup(dummy_detector_class, base_config_path, signal_set, data_dict):
