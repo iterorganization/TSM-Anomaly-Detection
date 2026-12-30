@@ -132,8 +132,6 @@ class MyAnomalyDetection(AnomalyDetection):
 `__version__` is required: instantiating a subclass without it raises a `TypeError`.
 Bump it whenever the algorithm's behavior changes, since it is reported with every result and changing it invalidates the reference state cache.
 
-Any additional dependencies your algorithm needs (e.g. `tsfel`, `torch`) can be imported normally at the top of your `main.py`; see [Optional Dependencies](#optional-dependencies) if the dependency should be declared as an extra rather than a core dependency.
-
 ## Reference state and caching
 
 Algorithms that need to compare new data against a set of historical samples (rather than a static trained model) can declare a `reference_state` in their configuration. `AnomalyDetection.setup()` then manages, under the reference state's directory:
