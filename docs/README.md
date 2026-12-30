@@ -26,6 +26,8 @@ Locally built documentation is labeled `dev` in the version menu, unless the `DO
 
 ## Requirements
 
+Building the documentation requires Python 3.11 or later.
+
 Install the documentation dependencies:
 
 ```bash
