@@ -57,8 +57,8 @@ def get_above_threshold_window(
         return None
 
     dt = time[1] - time[0]
-    pad_before = int(time_before / dt)
-    pad_after = int(time_after / dt)
+    pad_before = round(time_before / dt)
+    pad_after = round(time_after / dt)
 
     imin = max(0, above[0] - pad_before)
     imax = min(len(signal) - 1, above[-1] + pad_after)
