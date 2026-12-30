@@ -7,6 +7,11 @@ Every detector in ``tsmadkit`` is created from a JSON configuration file. That
 file is central to the framework: it is validated at construction time and its
 contents are translated into runtime attributes on the detector instance.
 
+A dictionary with the same contents is also accepted. Relative paths (``model``,
+``artifacts``, and ``reference_state``) are resolved from the directory
+containing the configuration file, or from the current working directory when
+the configuration is a dictionary.
+
 If you are implementing or packaging an algorithm, treat the configuration file
 as part of the public contract of that algorithm.
 
