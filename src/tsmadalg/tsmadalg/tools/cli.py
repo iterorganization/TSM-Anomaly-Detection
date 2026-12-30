@@ -1,5 +1,6 @@
 import argparse
 import json
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -190,19 +191,20 @@ def cmd_list(args):
 
 def cmd_create(args):
     """Handle the create command."""
-    output_path = generate_algorithm_template(
-        algorithm_name=args.name,
-        version=args.version,
-        parameters=args.parameters,
-        model_source=args.model_source,
-        model_path=args.model_path,
-        anomaly_classes=args.anomaly_classes,
-        artifacts=args.artifacts,
-        target_signals=args.target_signals,
-        context_signals=args.context_signals,
-        output_dir=args.output_dir,
-        overwrite=args.overwrite,
-    )
+    with _exit_on_user_error():
+        output_path = generate_algorithm_template(
+            algorithm_name=args.name,
+            version=args.version,
+            parameters=args.parameters,
+            model_source=args.model_source,
+            model_path=args.model_path,
+            anomaly_classes=args.anomaly_classes,
+            artifacts=args.artifacts,
+            target_signals=args.target_signals,
+            context_signals=args.context_signals,
+            output_dir=args.output_dir,
+            overwrite=args.overwrite,
+        )
     console.print(f"\n[bold green]✓[/bold green] Successfully created algorithm template at: [cyan]{output_path}[/cyan]")
     console.print(f"\n[bold yellow]Next steps:[/bold yellow]")
     console.print(f"  [bold]1.[/bold] Edit [cyan]{output_path / 'main.py'}[/cyan] to implement your detection logic")
@@ -227,41 +229,43 @@ def cmd_run(args):
     console.print(f"  input:     [cyan]{input_json}[/cyan]")
     console.print(f"  output:    [cyan]{output_json}[/cyan]")
 
-    # Validate input paths early
-    console.print("[yellow]Checking input files...[/yellow]")
-    if not config.exists():
-        raise FileNotFoundError(f"Configuration file not found: '{config}'")
-    if not input_json.exists():
-        raise FileNotFoundError(f"Input data file not found: '{input_json}'")
+    # Errors raised later come from the algorithm itself, and keep their traceback
+    with _exit_on_user_error():
+        # Validate input paths early
+        console.print("[yellow]Checking input files...[/yellow]")
+        if not config.exists():
+            raise FileNotFoundError(f"Configuration file not found: '{config}'")
+        if not input_json.exists():
+            raise FileNotFoundError(f"Input data file not found: '{input_json}'")
 
-    output_parent = output_json.parent
-    if output_parent and not output_parent.exists():
-        raise FileNotFoundError(
-            f"Output directory does not exist: '{output_parent}'"
+        output_parent = output_json.parent
+        if output_parent and not output_parent.exists():
+            raise FileNotFoundError(
+                f"Output directory does not exist: '{output_parent}'"
+            )
+        if output_parent and not output_parent.is_dir():
+            raise ValueError(
+                f"Output parent path is not a directory: '{output_parent}'"
+            )
+        console.print("[green]Input files look OK.[/green]")
+
+        # Resolve the algorithm class
+        console.print("[yellow]Resolving algorithm class...[/yellow]")
+        cls = get_algorithm_class(args.name)
+        console.print(
+            f"[green]Resolved[/green] [cyan]{args.name}[/cyan] "
+            f"[dim]({cls.__module__}.{cls.__name__})[/dim]"
         )
-    if output_parent and not output_parent.is_dir():
-        raise ValueError(
-            f"Output parent path is not a directory: '{output_parent}'"
-        )
-    console.print("[green]Input files look OK.[/green]")
 
-    # Resolve the algorithm class
-    console.print("[yellow]Resolving algorithm class...[/yellow]")
-    cls = get_algorithm_class(args.name)
-    console.print(
-        f"[green]Resolved[/green] [cyan]{args.name}[/cyan] "
-        f"[dim]({cls.__module__}.{cls.__name__})[/dim]"
-    )
+        # Instantiate detector
+        console.print("[yellow]Instantiating detector from config...[/yellow]")
+        detector = cls(str(config))
+        console.print("[green]Detector instantiated.[/green]")
 
-    # Instantiate detector
-    console.print("[yellow]Instantiating detector from config...[/yellow]")
-    detector = cls(str(config))
-    console.print("[green]Detector instantiated.[/green]")
-
-    # Load payload
-    console.print("[yellow]Loading input payload...[/yellow]")
-    data_dict = read_json_input_data(input_json)
-    console.print("[green]Payload loaded.[/green]")
+        # Load payload
+        console.print("[yellow]Loading input payload...[/yellow]")
+        data_dict = read_json_input_data(input_json)
+        console.print("[green]Payload loaded.[/green]")
 
     # Detector setup
     console.print("[yellow]Preparing detector...[/yellow]")
@@ -278,6 +282,15 @@ def cmd_run(args):
     console.print("[yellow]Writing result...[/yellow]")
     result.to_json(output_json)
     console.print(f"[bold green]Result written to[/bold green] [cyan]{output_json}[/cyan]")
+
+
+@contextmanager
+def _exit_on_user_error():
+    """Exit with the message of an invalid argument or file error, instead of a traceback."""
+    try:
+        yield
+    except (ValueError, OSError) as exc:
+        raise SystemExit(f"Error: {exc}") from None
 
 
 def _parse_json_object(value: str) -> dict[str, Any]:

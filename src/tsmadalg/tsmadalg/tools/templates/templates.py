@@ -115,7 +115,7 @@ def generate_algorithm_template(
     if algorithm_dir.exists() and not overwrite:
         raise FileExistsError(
             f"Algorithm directory '{algorithm_dir}' already exists. "
-            "Set overwrite=True to overwrite existing files."
+            "Use overwrite=True (--overwrite on the command line) to overwrite existing files."
         )
 
     # Create directory structure
