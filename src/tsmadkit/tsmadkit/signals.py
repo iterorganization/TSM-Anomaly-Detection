@@ -150,7 +150,8 @@ class SignalSet:
         Raises
         ------
         ValueError
-            If the converted data does not pass
+            If a declared signal is missing from ``data_dict``, or if the
+            converted data does not pass
             :class:`~tsmadkit.data.DataDict` validation, e.g. ``time`` is not
             one-dimensional or the first axis of a declared signal does not match
             the number of samples of ``time``.
@@ -163,6 +164,9 @@ class SignalSet:
         names = signal_spec.all
         n_signals = len(names)
         name_to_idx = {name: i for i, name in enumerate(names)}
+        missing = [name for name in names if name not in values_map]
+        if missing:
+            raise ValueError(f"Signals missing from the input data: {missing}")
         rows = [np.asarray(values_map[name], dtype=dtype) for name in names]
 
         # Validate on arrays, so DataDict only compares shapes

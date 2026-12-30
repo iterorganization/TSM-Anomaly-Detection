@@ -185,3 +185,8 @@ def test_signal_set_accepts_mixed_signal_dimensions(signal_spec):
 def test_signal_set_rejects_signals_not_matching_time(signal_spec, time, values, message):
     with pytest.raises(ValueError, match=message):
         SignalSet({"time": time, "values": values}, signal_spec)
+
+
+def test_signal_set_names_missing_signals(signal_spec):
+    with pytest.raises(ValueError, match=r"\['sensor_1', 'sensor_2'\]"):
+        SignalSet({"time": [0.0], "values": {"sensor_0": [1.0]}}, signal_spec)

@@ -265,6 +265,7 @@ def cmd_run(args):
         # Load payload
         console.print("[yellow]Loading input payload...[/yellow]")
         data_dict = read_json_input_data(input_json)
+        signal_set = SignalSet.from_dict(data_dict, signal_spec=detector.signal_spec)
         console.print("[green]Payload loaded.[/green]")
 
     # Detector setup
@@ -274,7 +275,6 @@ def cmd_run(args):
 
     # Run inference
     console.print("[yellow]Running detection...[/yellow]")
-    signal_set = SignalSet.from_dict(data_dict, signal_spec=detector.signal_spec)
     result = detector.detect(signal_set)
     console.print("[green]Detection complete.[/green]")
 
