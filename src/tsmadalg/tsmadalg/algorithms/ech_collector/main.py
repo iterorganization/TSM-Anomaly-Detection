@@ -99,9 +99,9 @@ class ECHCollector(AnomalyDetection):
         Detect whether the current pulse is anomalous relative to reference pulses.
 
         The new gyrotron pulse and historical reference pulses are standardized,
-        filtered by variance, filtered again to remove features correlated with
-        pulse duration, projected with PCA, and clustered with DBSCAN. The new
-        pulse is considered anomalous only when its DBSCAN label is ``-1``.
+        filtered to remove constant features and features correlated with pulse
+        duration, projected with PCA, and clustered with DBSCAN. The new pulse is
+        considered anomalous only when its DBSCAN label is ``-1``.
         Non-negative labels identify normal cluster membership.
 
         The anomaly score is ``s(x) = d_k(x) / eps``, where ``x`` is the new
@@ -141,8 +141,9 @@ class ECHCollector(AnomalyDetection):
         # Scaling
         features_scaled = StandardScaler().fit_transform(features)
 
-        # Feature selection: variance threshold
-        features_selected = VarianceThreshold(threshold=self.var_threshold).fit_transform(features_scaled)
+        # Feature selection: drop constant features
+        # (their variance stays near 0 after scaling, and is 1 for all others)
+        features_selected = VarianceThreshold(threshold=0.01).fit_transform(features_scaled)
 
         # Feature selection: drop features correlated with pulse duration
         duration_correlations = np.abs(np.array([

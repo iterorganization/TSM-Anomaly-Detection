@@ -43,7 +43,6 @@ def config(tmp_path):
             "frequency": FREQUENCY,
             "domain": ["statistical"],
             "spearman_threshold": 0.9,
-            "var_threshold": 0.01,
             "min_explained_var": 0.9,
             "eps": 15,
             "min_samples": 10,

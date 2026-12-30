@@ -21,7 +21,7 @@ Reference pulses need not have the same duration, but all cache rows must be pro
 1. The detector calculates the active pulse duration from the cathode-voltage signal.
 2. TSFEL extracts the configured feature domains independently from every target signal, and the features are concatenated into one fixed-length representation of the pulse.
 3. The current representation is combined with the cached representations of the reference pulses and standardized.
-4. Low-variance features and features whose absolute Spearman correlation with pulse duration exceeds `spearman_threshold` are removed so that the comparison focuses on thermal behavior rather than pulse length.
+4. Features that are constant across pulses and features whose absolute Spearman correlation with pulse duration exceeds `spearman_threshold` are removed so that the comparison focuses on thermal behavior rather than pulse length.
 5. PCA projects the remaining features into the smallest space that retains the fraction of variance selected by `min_explained_var`.
 6. DBSCAN groups dense regions in that space, and the current pulse is anomalous only when DBSCAN assigns it the noise label `-1`.
 
@@ -37,7 +37,7 @@ The most important settings are:
 | ----------------------------------------- | ----------------------------------------------------------------------------------- |
 | `Vk_signal`, `Vk_threshold`           | Select the context signal and threshold used to measure pulse duration.             |
 | `frequency`, `domain`                 | Configure TSFEL sampling frequency and feature domains.                             |
-| `var_threshold`, `spearman_threshold` | Control feature filtering.                                                          |
+| `spearman_threshold`                  | Set the correlation with pulse duration above which features are removed.           |
 | `min_explained_var`                     | Set the fraction of variance retained by PCA when given as a value between 0 and 1. |
 | `eps`, `min_samples`                  | Define the DBSCAN neighborhood radius and minimum dense-neighborhood size.          |
 
