@@ -24,7 +24,6 @@ Below is a high-level structure of the repository:
 │   ├── tsmadkit/      <- Core framework package
 │   └── tsmadalg/      <- Catalog of implemented algorithms
 ├── docs/              <- Sphinx documentation (HTML and PDF manuals) for tsmadkit/tsmadalg
-├── utils/             <- Code for offline postprocessing or building models/configurations
 ├── tests/
 │   ├── unit/          <- Automated unit tests, run with pytest
 │   └── integration/   <- Per-algorithm integration test scripts, run on synthetic data
