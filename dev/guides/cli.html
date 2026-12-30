@@ -11,7 +11,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
-      <link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f579613a" />
+      <link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f8e9195c" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
@@ -159,10 +159,12 @@
 <p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../api/tsmadkit.html">tsmadkit</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../api/tsmadkit.html#module-tsmadkit">Package</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/tsmadkit.html#module-tsmadkit.anomaly_detection">Core modules</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/tsmadkit.html#main-classes">Main classes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../api/tsmadkit.html#tsmadkit.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/tsmadkit.html#tsmadkit.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../api/tsmadkit.html#module-tsmadkit.config">Core modules</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../api/tsmadkit.html#tsmadkit.config.SignalsConfig"><code class="docutils literal notranslate"><span class="pre">SignalsConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/tsmadkit.html#tsmadkit.config.ModelConfig"><code class="docutils literal notranslate"><span class="pre">ModelConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/tsmadkit.html#tsmadkit.config.ReferenceStateConfig"><code class="docutils literal notranslate"><span class="pre">ReferenceStateConfig</span></code></a></li>
@@ -192,7 +194,6 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../api/tsmadalg.html">tsmadalg</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../api/tsmadalg.html#module-tsmadalg">Package</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/tsmadalg.html#module-tsmadalg.tools.registry">Registry and CLI</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../api/tsmadalg.html#tsmadalg.tools.registry.list_algorithms"><code class="docutils literal notranslate"><span class="pre">list_algorithms()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/tsmadalg.html#tsmadalg.tools.registry.get_algorithm_class"><code class="docutils literal notranslate"><span class="pre">get_algorithm_class()</span></code></a></li>
@@ -286,8 +287,8 @@ CLI view and the Python API view use the same registry data.</p>
 </div>
 <p>By default, the template:</p>
 <ul class="simple">
-<li><p>creates a new package under <code class="docutils literal notranslate"><span class="pre">tsmadalg/algorithms</span></code> (or under
-<code class="docutils literal notranslate"><span class="pre">--output-dir</span></code> if provided)</p></li>
+<li><p>creates a new package in the current directory (or under <code class="docutils literal notranslate"><span class="pre">--output-dir</span></code>
+if provided)</p></li>
 <li><p>generates <code class="docutils literal notranslate"><span class="pre">main.py</span></code> with a class inheriting from <code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code>
 (<code class="docutils literal notranslate"><span class="pre">my_detector</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">MyDetector</span></code>)</p></li>
 <li><p>generates <code class="docutils literal notranslate"><span class="pre">example_config.json</span></code></p></li>
@@ -316,6 +317,10 @@ CLI view and the Python API view use the same registry data.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">--output-dir</span></code>: directory where the algorithm folder is created</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--overwrite</span></code>: replace files if the target directory already exists</p></li>
 </ul>
+<p>Unless the package is created inside <code class="docutils literal notranslate"><span class="pre">tsmadalg/algorithms</span></code>, e.g. by running
+the command from <code class="docutils literal notranslate"><span class="pre">src/tsmadalg/tsmadalg/algorithms</span></code> in a clone of the
+repository, add its parent directory to the <code class="docutils literal notranslate"><span class="pre">TSMADALG_EXT_PATH</span></code> environment
+variable so that <code class="docutils literal notranslate"><span class="pre">tsmadalg</span> <span class="pre">list</span></code> and <code class="docutils literal notranslate"><span class="pre">tsmadalg</span> <span class="pre">run</span></code> discover it.</p>
 <p>The CLI delegates to
 <a class="reference internal" href="../api/tsmadalg.html#tsmadalg.tools.templates.templates.generate_algorithm_template" title="tsmadalg.tools.templates.templates.generate_algorithm_template"><code class="xref py py-func docutils literal notranslate"><span class="pre">tsmadalg.tools.templates.templates.generate_algorithm_template()</span></code></a>. That
 function is also available from Python if you prefer to automate template
@@ -334,7 +339,7 @@ generation programmatically.</p>
 <li><p>loads and validates the input payload from <code class="docutils literal notranslate"><span class="pre">--input</span></code> (the <code class="docutils literal notranslate"><span class="pre">time</span></code>/<code class="docutils literal notranslate"><span class="pre">values</span></code>
 format described in <a class="reference internal" href="configuration.html"><span class="doc">Configuration Files</span></a>)</p></li>
 <li><p>calls <code class="docutils literal notranslate"><span class="pre">detect()</span></code> on the resulting <a class="reference internal" href="../api/tsmadkit.html#tsmadkit.signals.SignalSet" title="tsmadkit.signals.SignalSet"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.signals.SignalSet</span></code></a></p></li>
-<li><p>writes the resulting <code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyResult</span></code> to JSON (<code class="docutils literal notranslate"><span class="pre">--output</span></code>,
+<li><p>writes the resulting <a class="reference internal" href="../api/tsmadkit.html#tsmadkit.AnomalyResult" title="tsmadkit.AnomalyResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyResult</span></code></a> to JSON (<code class="docutils literal notranslate"><span class="pre">--output</span></code>,
 defaulting to <code class="docutils literal notranslate"><span class="pre">&lt;algo_name&gt;_result.json</span></code>)</p></li>
 </ol>
 <p>This is a convenient way to smoke-test an algorithm end to end without writing

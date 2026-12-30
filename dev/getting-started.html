@@ -11,7 +11,7 @@
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
-      <link rel="stylesheet" type="text/css" href="_static/treeview.css?v=f579613a" />
+      <link rel="stylesheet" type="text/css" href="_static/treeview.css?v=f8e9195c" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
@@ -159,10 +159,12 @@
 <p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="api/tsmadkit.html">tsmadkit</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="api/tsmadkit.html#module-tsmadkit">Package</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/tsmadkit.html#module-tsmadkit.anomaly_detection">Core modules</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/tsmadkit.html#main-classes">Main classes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/tsmadkit.html#tsmadkit.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/tsmadkit.html#tsmadkit.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/tsmadkit.html#module-tsmadkit.config">Core modules</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/tsmadkit.html#tsmadkit.config.SignalsConfig"><code class="docutils literal notranslate"><span class="pre">SignalsConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/tsmadkit.html#tsmadkit.config.ModelConfig"><code class="docutils literal notranslate"><span class="pre">ModelConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/tsmadkit.html#tsmadkit.config.ReferenceStateConfig"><code class="docutils literal notranslate"><span class="pre">ReferenceStateConfig</span></code></a></li>
@@ -192,7 +194,6 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="api/tsmadalg.html">tsmadalg</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="api/tsmadalg.html#module-tsmadalg">Package</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/tsmadalg.html#module-tsmadalg.tools.registry">Registry and CLI</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/tsmadalg.html#tsmadalg.tools.registry.list_algorithms"><code class="docutils literal notranslate"><span class="pre">list_algorithms()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/tsmadalg.html#tsmadalg.tools.registry.get_algorithm_class"><code class="docutils literal notranslate"><span class="pre">get_algorithm_class()</span></code></a></li>
@@ -248,7 +249,7 @@ does, and how a normal anomaly-detection workflow looks in practice.</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">tsmadkit</span></code>: the framework package. It defines the base class, shared
 configuration handling, model-loading helpers, preprocessing utilities, and
-the <code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyResult</span></code> output format.</p></li>
+the <a class="reference internal" href="api/tsmadkit.html#tsmadkit.AnomalyResult" title="tsmadkit.AnomalyResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyResult</span></code></a> output format.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">tsmadalg</span></code>: the catalog package. It depends on <code class="docutils literal notranslate"><span class="pre">tsmadkit</span></code> and provides
 algorithm discovery, a registry, a CLI, templates for new algorithms, and the
 concrete implementations shipped in this repository.</p></li>
@@ -299,7 +300,6 @@ pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </s
 <p>Optional extras are available:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># tsmadkit</span>
 pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>src/tsmadkit<span class="o">[</span>ml<span class="o">]</span>
-pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>src/tsmadkit<span class="o">[</span>analysis<span class="o">]</span>
 pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>src/tsmadkit<span class="o">[</span>dev<span class="o">]</span>
 
 <span class="c1"># tsmadalg</span>
@@ -314,22 +314,51 @@ pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </s
 <p>Each algorithm of the catalog declares its dependencies as a <code class="docutils literal notranslate"><span class="pre">tsmadalg</span></code>
 extra named after the algorithm, and the <code class="docutils literal notranslate"><span class="pre">algorithms</span></code> extra installs the
 dependencies of every algorithm.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">torch</span></code> package (required by <code class="docutils literal notranslate"><span class="pre">mag_power_supply</span></code>) comes with
+several GB of CUDA libraries from PyPI. If GPU support is not needed, add
+<code class="docutils literal notranslate"><span class="pre">--extra-index-url</span> <span class="pre">https://download.pytorch.org/whl/cpu</span></code> to install the much
+smaller CPU-only build instead.</p>
+</div>
 <p>Use the <code class="docutils literal notranslate"><span class="pre">ml</span></code> extra when algorithms rely on machine-learning dependencies that
-are not part of the minimal installation, and the <code class="docutils literal notranslate"><span class="pre">analysis</span></code> extra for
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">tsmadkit.AnomalyResult.to_dataframe()</span></code>. Use the <code class="docutils literal notranslate"><span class="pre">dev</span></code> extras when
-running the test suite or working on the packages themselves.</p>
+are not part of the minimal installation. Use the <code class="docutils literal notranslate"><span class="pre">dev</span></code> extras when
+running the test suite or working on the packages themselves. The unit tests
+of an algorithm are skipped unless its dependencies are installed, e.g. with
+the <code class="docutils literal notranslate"><span class="pre">algorithms</span></code> extra.</p>
 </section>
 <section id="your-first-runtime-flow">
 <h2>Your First Runtime Flow<a class="headerlink" href="#your-first-runtime-flow" title="Link to this heading"></a></h2>
-<p>The simplest way to run a packaged algorithm is to import its class from its
-package in <code class="docutils literal notranslate"><span class="pre">tsmadalg.algorithms</span></code>, instantiate it with a configuration file,
-and call <code class="docutils literal notranslate"><span class="pre">detect()</span></code> on a <code class="xref py py-class docutils literal notranslate"><span class="pre">SignalSet</span></code>.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tsmadalg.algorithms.mag_power_supply</span><span class="w"> </span><span class="kn">import</span> <span class="n">MAGPowerSupply</span>
+<p>Every detector runs the same way: instantiate its class with a configuration,
+call <code class="docutils literal notranslate"><span class="pre">setup()</span></code>, then call <code class="docutils literal notranslate"><span class="pre">detect()</span></code> on a
+<a class="reference internal" href="api/tsmadkit.html#tsmadkit.signals.SignalSet" title="tsmadkit.signals.SignalSet"><code class="xref py py-class docutils literal notranslate"><span class="pre">SignalSet</span></code></a>. The example below defines a small
+detector, which flags an anomaly when any target signal exceeds a threshold, so
+that it runs as is:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tsmadkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">AnomalyDetection</span><span class="p">,</span> <span class="n">AnomalyResult</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">tsmadkit.signals</span><span class="w"> </span><span class="kn">import</span> <span class="n">SignalSet</span>
 
-<span class="n">detector</span> <span class="o">=</span> <span class="n">MAGPowerSupply</span><span class="p">(</span><span class="s2">"path/to/config.json"</span><span class="p">)</span>
+
+<span class="c1"># Define the detector: an anomaly is any target value above the threshold</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">MaxValueDetector</span><span class="p">(</span><span class="n">AnomalyDetection</span><span class="p">):</span>
+    <span class="n">__version__</span> <span class="o">=</span> <span class="s2">"0.1.0"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">detect</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">signals</span><span class="p">:</span> <span class="n">SignalSet</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AnomalyResult</span><span class="p">:</span>
+        <span class="n">max_value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">signals</span><span class="o">.</span><span class="n">target_values</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+        <span class="k">return</span> <span class="n">AnomalyResult</span><span class="p">(</span>
+            <span class="n">is_anomaly</span><span class="o">=</span><span class="n">max_value</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">threshold</span><span class="p">,</span>
+            <span class="n">scores</span><span class="o">=</span><span class="p">{</span><span class="s2">"max_value"</span><span class="p">:</span> <span class="n">max_value</span><span class="p">},</span>
+        <span class="p">)</span>
+
+
+<span class="c1"># Create the detector from its configuration, then prepare it for detection</span>
+<span class="n">detector</span> <span class="o">=</span> <span class="n">MaxValueDetector</span><span class="p">({</span>
+    <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"max-value-detector"</span><span class="p">,</span>
+    <span class="s2">"signals"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"targets"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"sensor_0"</span><span class="p">,</span> <span class="s2">"sensor_1"</span><span class="p">]},</span>
+    <span class="s2">"parameters"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"threshold"</span><span class="p">:</span> <span class="mf">4.0</span><span class="p">},</span>
+<span class="p">})</span>
 <span class="n">detector</span><span class="o">.</span><span class="n">setup</span><span class="p">()</span>
 
+<span class="c1"># Input data: every signal shares the same time grid</span>
 <span class="n">data_dict</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"time"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">],</span>
     <span class="s2">"values"</span><span class="p">:</span> <span class="p">{</span>
@@ -338,22 +367,28 @@ and call <code class="docutils literal notranslate"><span class="pre">detect()</
     <span class="p">},</span>
 <span class="p">}</span>
 
+<span class="c1"># Wrap the input data in a SignalSet and run the detection</span>
 <span class="n">signals</span> <span class="o">=</span> <span class="n">SignalSet</span><span class="p">(</span><span class="n">data_dict</span><span class="p">,</span> <span class="n">detector</span><span class="o">.</span><span class="n">signal_spec</span><span class="p">)</span>
 <span class="n">result</span> <span class="o">=</span> <span class="n">detector</span><span class="o">.</span><span class="n">detect</span><span class="p">(</span><span class="n">signals</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">is_anomaly</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">scores</span><span class="p">)</span>  <span class="c1"># True {'max_value': 4.1}</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">detect()</span></code> always returns a structured <code class="xref py py-class docutils literal notranslate"><span class="pre">AnomalyResult</span></code>.
+<p>The configuration is usually a path to a JSON file; a dictionary with the same
+content keeps this example self-contained. A packaged algorithm is used the
+same way, after importing its class from its package in
+<code class="docutils literal notranslate"><span class="pre">tsmadalg.algorithms</span></code>, e.g.
+<code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">tsmadalg.algorithms.ech_collector</span> <span class="pre">import</span> <span class="pre">ECHCollector</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">detect()</span></code> always returns a structured <a class="reference internal" href="api/tsmadkit.html#tsmadkit.AnomalyResult" title="tsmadkit.AnomalyResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a>.
 The TSM POZ application (C++) instead calls <code class="docutils literal notranslate"><span class="pre">_tsm_poz_execute()</span></code>, which
 takes the raw <code class="docutils literal notranslate"><span class="pre">data_dict</span></code> directly and returns a plain, serializable tuple;
 see <a class="reference internal" href="architecture.html"><span class="doc">Architecture</span></a> for that path.</p>
 </section>
 <section id="understanding-the-result-object">
 <h2>Understanding the Result Object<a class="headerlink" href="#understanding-the-result-object" title="Link to this heading"></a></h2>
-<p><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyResult</span></code> always contains <code class="docutils literal notranslate"><span class="pre">is_anomaly</span></code>, plus optional
-<code class="docutils literal notranslate"><span class="pre">label</span></code>, <code class="docutils literal notranslate"><span class="pre">scores</span></code>, <code class="docutils literal notranslate"><span class="pre">sources</span></code>, and <code class="docutils literal notranslate"><span class="pre">message</span></code> fields. See
-<a class="reference internal" href="guides/create-algorithm.html"><span class="doc">Create a New Algorithm</span></a> for guidance on populating them, and
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">tsmadkit.AnomalyResult.to_dataframe()</span></code> for collecting many results into a
-table.</p>
+<p><a class="reference internal" href="api/tsmadkit.html#tsmadkit.AnomalyResult" title="tsmadkit.AnomalyResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyResult</span></code></a> always contains <code class="docutils literal notranslate"><span class="pre">is_anomaly</span></code> and <code class="docutils literal notranslate"><span class="pre">scores</span></code>,
+plus optional <code class="docutils literal notranslate"><span class="pre">label</span></code>, <code class="docutils literal notranslate"><span class="pre">time_min</span></code>, <code class="docutils literal notranslate"><span class="pre">time_max</span></code>, <code class="docutils literal notranslate"><span class="pre">sources</span></code>, <code class="docutils literal notranslate"><span class="pre">details</span></code>,
+and <code class="docutils literal notranslate"><span class="pre">message</span></code> fields. See
+<a class="reference internal" href="guides/create-algorithm.html"><span class="doc">Create a New Algorithm</span></a> for guidance on populating them.</p>
 </section>
 <section id="configuration-comes-first">
 <h2>Configuration Comes First<a class="headerlink" href="#configuration-comes-first" title="Link to this heading"></a></h2>

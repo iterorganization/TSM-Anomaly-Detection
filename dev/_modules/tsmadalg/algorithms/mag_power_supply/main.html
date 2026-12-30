@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
-      <link rel="stylesheet" type="text/css" href="../../../../_static/treeview.css?v=f579613a" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/treeview.css?v=f8e9195c" />
 
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
@@ -156,10 +156,12 @@
 <p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../../api/tsmadkit.html">tsmadkit</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../api/tsmadkit.html#module-tsmadkit">Package</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../api/tsmadkit.html#module-tsmadkit.anomaly_detection">Core modules</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../../api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/tsmadkit.html#main-classes">Main classes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/tsmadkit.html#tsmadkit.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/tsmadkit.html#tsmadkit.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/tsmadkit.html#module-tsmadkit.config">Core modules</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/tsmadkit.html#tsmadkit.config.SignalsConfig"><code class="docutils literal notranslate"><span class="pre">SignalsConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/tsmadkit.html#tsmadkit.config.ModelConfig"><code class="docutils literal notranslate"><span class="pre">ModelConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/tsmadkit.html#tsmadkit.config.ReferenceStateConfig"><code class="docutils literal notranslate"><span class="pre">ReferenceStateConfig</span></code></a></li>
@@ -189,7 +191,6 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../api/tsmadalg.html">tsmadalg</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../api/tsmadalg.html#module-tsmadalg">Package</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/tsmadalg.html#module-tsmadalg.tools.registry">Registry and CLI</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/tsmadalg.html#tsmadalg.tools.registry.list_algorithms"><code class="docutils literal notranslate"><span class="pre">list_algorithms()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/tsmadalg.html#tsmadalg.tools.registry.get_algorithm_class"><code class="docutils literal notranslate"><span class="pre">get_algorithm_class()</span></code></a></li>
@@ -256,18 +257,21 @@
 <span class="sd">        Load the model from a checkpoint (.ckpt), set it in eval mode</span>
 <span class="sd">        on the configured device, and define some useful loop-independent</span>
 <span class="sd">        constants to be used in the `detect` method.</span>
+
+<span class="sd">        The first configured artifact must be the normalization constants file</span>
+<span class="sd">        (e.g. ``norms.npz``) the checkpoint was trained with.</span>
 <span class="sd">        """</span>
-        <span class="c1"># Model loading</span>
+        <span class="c1"># Model loading, overriding the relative norms file path stored in the checkpoint</span>
         <span class="n">model_path</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model_config</span><span class="p">[</span><span class="s2">"path"</span><span class="p">]</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">PsCINN</span><span class="o">.</span><span class="n">load_from_checkpoint</span><span class="p">(</span><span class="n">model_path</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">PsCINN</span><span class="o">.</span><span class="n">load_from_checkpoint</span><span class="p">(</span><span class="n">model_path</span><span class="p">,</span> <span class="n">norm_file</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">artifacts</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
         <span class="c1"># Loop independent constants</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">commands_idx</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">simulated_voltages_idx</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">24</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">target_signals_idx</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">12</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">target_signals_idx</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
         <span class="c1"># NLL thresholds (from the JSON config)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">nll_thresholds</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nll_thresholds</span><span class="p">)</span></div>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_nll_thresholds</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nll_thresholds</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="MAGPowerSupply.detect">
@@ -292,15 +296,17 @@
 <span class="sd">            signals, and ``sources`` listing the target signals whose</span>
 <span class="sd">            threshold was exceeded (``None`` when none were).</span>
 <span class="sd">        """</span>
-        <span class="c1"># Format the input data to use with the CINN</span>
-        <span class="n">commands</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">context_values</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">commands_idx</span><span class="p">])</span>
-        <span class="n">simulated_voltages</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">context_values</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">simulated_voltages_idx</span><span class="p">])</span>
-        <span class="n">measured_voltages</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">target_values</span><span class="p">)</span>
+        <span class="c1"># Format the input data to use with the CINN, whose weights are float32</span>
+        <span class="n">commands</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">context_values</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">commands_idx</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
+        <span class="n">simulated_voltages</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">context_values</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">simulated_voltages_idx</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
+        <span class="n">measured_voltages</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">as_tensor</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">target_values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
         <span class="c1"># CINN inference</span>
         <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
             <span class="n">nll</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">forward</span><span class="p">(</span><span class="n">commands</span><span class="p">,</span> <span class="n">simulated_voltages</span><span class="p">,</span> <span class="n">measured_voltages</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">target_signals_idx</span><span class="p">)</span>
+        <span class="c1"># Bring the NLLs back to the CPU to compare them with the thresholds and build the result</span>
+        <span class="n">nll</span> <span class="o">=</span> <span class="n">nll</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span>
         <span class="c1"># Evaluate NLL thresholds for each signal</span>
-        <span class="n">anomalous</span> <span class="o">=</span> <span class="n">nll</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">nll_thresholds</span>
+        <span class="n">anomalous</span> <span class="o">=</span> <span class="n">nll</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">_nll_thresholds</span>
         <span class="n">sources</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="n">is_anomalous</span> <span class="o">:=</span> <span class="nb">any</span><span class="p">(</span><span class="n">anomalous</span><span class="p">):</span>
             <span class="n">sources</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">target_names</span><span class="p">[</span><span class="n">anomalous</span><span class="p">])</span>

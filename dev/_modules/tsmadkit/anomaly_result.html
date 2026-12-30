@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
-      <link rel="stylesheet" type="text/css" href="../../_static/treeview.css?v=f579613a" />
+      <link rel="stylesheet" type="text/css" href="../../_static/treeview.css?v=f8e9195c" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
@@ -156,10 +156,12 @@
 <p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../api/tsmadkit.html">tsmadkit</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadkit.html#module-tsmadkit">Package</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadkit.html#module-tsmadkit.anomaly_detection">Core modules</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadkit.html#main-classes">Main classes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadkit.html#module-tsmadkit.config">Core modules</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.config.SignalsConfig"><code class="docutils literal notranslate"><span class="pre">SignalsConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.config.ModelConfig"><code class="docutils literal notranslate"><span class="pre">ModelConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.config.ReferenceStateConfig"><code class="docutils literal notranslate"><span class="pre">ReferenceStateConfig</span></code></a></li>
@@ -189,7 +191,6 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../api/tsmadalg.html">tsmadalg</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadalg.html#module-tsmadalg">Package</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/tsmadalg.html#module-tsmadalg.tools.registry">Registry and CLI</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#tsmadalg.tools.registry.list_algorithms"><code class="docutils literal notranslate"><span class="pre">list_algorithms()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#tsmadalg.tools.registry.get_algorithm_class"><code class="docutils literal notranslate"><span class="pre">get_algorithm_class()</span></code></a></li>
@@ -236,21 +237,18 @@
            <div itemprop="articleBody">
              
   <h1>Source code for tsmadkit.anomaly_result</h1><div class="highlight"><pre>
-<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">TYPE_CHECKING</span>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">ConfigDict</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">ConfigDict</span><span class="p">,</span> <span class="n">field_validator</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">tsmadkit.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_json</span><span class="p">,</span> <span class="n">write_json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">tsmadkit.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">NonEmptyStr</span>
 
-<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
-    <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-
 
 <div class="viewcode-block" id="AnomalyResult">
-<a class="viewcode-back" href="../../api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult">[docs]</a>
+<a class="viewcode-back" href="../../api/tsmadkit.html#tsmadkit.AnomalyResult">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">AnomalyResult</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Standardized output structure for anomaly detection results.</span>
@@ -301,8 +299,14 @@
     <span class="n">details</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">NonEmptyStr</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">message</span><span class="p">:</span> <span class="n">NonEmptyStr</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 
+    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"time_min"</span><span class="p">,</span> <span class="s2">"time_max"</span><span class="p">,</span> <span class="s2">"details"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"before"</span><span class="p">)</span>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_convert_numpy_values</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+        <span class="c1"># Python values serialize to JSON and keep integer NumPy timestamps exact</span>
+        <span class="k">return</span> <span class="n">_to_python</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+
 <div class="viewcode-block" id="AnomalyResult.to_dict">
-<a class="viewcode-back" href="../../api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult.to_dict">[docs]</a>
+<a class="viewcode-back" href="../../api/tsmadkit.html#tsmadkit.AnomalyResult.to_dict">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_dict</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Convert the `AnomalyResult` object into a dictionary for easy serialization and storage.</span>
@@ -316,21 +320,21 @@
 
 
 <div class="viewcode-block" id="AnomalyResult.to_json">
-<a class="viewcode-back" href="../../api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult.to_json">[docs]</a>
+<a class="viewcode-back" href="../../api/tsmadkit.html#tsmadkit.AnomalyResult.to_json">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_json</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Serialize the result to a JSON file.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        path : str or pathlib.Path</span>
+<span class="sd">        path : str or Path</span>
 <span class="sd">            Output path of the JSON file.</span>
 <span class="sd">        """</span>
         <span class="n">write_json</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(),</span> <span class="n">path</span><span class="o">=</span><span class="n">path</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="AnomalyResult.from_dict">
-<a class="viewcode-back" href="../../api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult.from_dict">[docs]</a>
+<a class="viewcode-back" href="../../api/tsmadkit.html#tsmadkit.AnomalyResult.from_dict">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_dict</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="s2">"AnomalyResult"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -355,7 +359,7 @@
 
 
 <div class="viewcode-block" id="AnomalyResult.from_json">
-<a class="viewcode-back" href="../../api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult.from_json">[docs]</a>
+<a class="viewcode-back" href="../../api/tsmadkit.html#tsmadkit.AnomalyResult.from_json">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_json</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"AnomalyResult"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -363,7 +367,7 @@
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        path : str or pathlib.Path</span>
+<span class="sd">        path : str or Path</span>
 <span class="sd">            Path to the JSON file.</span>
 
 <span class="sd">        Returns</span>
@@ -378,37 +382,19 @@
 <span class="sd">        """</span>
         <span class="n">data</span> <span class="o">=</span> <span class="n">read_json</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="n">path</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">from_dict</span><span class="p">(</span><span class="n">data</span><span class="p">)</span></div>
-
-
-<div class="viewcode-block" id="AnomalyResult.to_dataframe">
-<a class="viewcode-back" href="../../api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult.to_dataframe">[docs]</a>
-    <span class="nd">@staticmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">to_dataframe</span><span class="p">(</span><span class="n">results</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="s2">"AnomalyResult"</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="s2">"pd.DataFrame"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Convert a list of `AnomalyResult` objects into a pandas DataFrame.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        results : list of AnomalyResult</span>
-<span class="sd">            List of `AnomalyResult` objects.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        pandas.DataFrame</span>
-<span class="sd">            A DataFrame where each row corresponds to an `AnomalyResult`,</span>
-<span class="sd">            with columns named after the dataclass fields.</span>
-<span class="sd">        """</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-        <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
-                <span class="s2">"pandas is required for AnomalyResult.to_dataframe(). "</span>
-                <span class="s2">"Install it separately with `pip install pandas`."</span>
-            <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
-
-        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span><span class="n">result</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span> <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">results</span><span class="p">])</span></div>
 </div>
 
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_to_python</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Recursively convert NumPy scalars and arrays into Python values."""</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">generic</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="n">value</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="n">_to_python</span><span class="p">(</span><span class="n">item</span><span class="p">)</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">value</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">_to_python</span><span class="p">(</span><span class="n">item</span><span class="p">)</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">value</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">value</span>
 </pre></div>
 
            </div>

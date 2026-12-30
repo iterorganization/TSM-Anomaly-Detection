@@ -11,7 +11,7 @@
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
-      <link rel="stylesheet" type="text/css" href="_static/treeview.css?v=f579613a" />
+      <link rel="stylesheet" type="text/css" href="_static/treeview.css?v=f8e9195c" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
@@ -159,10 +159,12 @@
 <p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="api/tsmadkit.html">tsmadkit</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="api/tsmadkit.html#module-tsmadkit">Package</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/tsmadkit.html#module-tsmadkit.anomaly_detection">Core modules</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/tsmadkit.html#main-classes">Main classes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/tsmadkit.html#tsmadkit.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/tsmadkit.html#tsmadkit.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/tsmadkit.html#module-tsmadkit.config">Core modules</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/tsmadkit.html#tsmadkit.config.SignalsConfig"><code class="docutils literal notranslate"><span class="pre">SignalsConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/tsmadkit.html#tsmadkit.config.ModelConfig"><code class="docutils literal notranslate"><span class="pre">ModelConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/tsmadkit.html#tsmadkit.config.ReferenceStateConfig"><code class="docutils literal notranslate"><span class="pre">ReferenceStateConfig</span></code></a></li>
@@ -192,7 +194,6 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="api/tsmadalg.html">tsmadalg</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="api/tsmadalg.html#module-tsmadalg">Package</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/tsmadalg.html#module-tsmadalg.tools.registry">Registry and CLI</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/tsmadalg.html#tsmadalg.tools.registry.list_algorithms"><code class="docutils literal notranslate"><span class="pre">list_algorithms()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/tsmadalg.html#tsmadalg.tools.registry.get_algorithm_class"><code class="docutils literal notranslate"><span class="pre">get_algorithm_class()</span></code></a></li>
@@ -247,9 +248,9 @@ set of available algorithms to grow independently.</p>
 <h2>Package Boundaries<a class="headerlink" href="#package-boundaries" title="Link to this heading"></a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">tsmadkit</span></code> is the core layer. It contains:</p>
 <ul class="simple">
-<li><p><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyDetection</span></code>, the base class for all detectors,
+<li><p><a class="reference internal" href="api/tsmadkit.html#tsmadkit.AnomalyDetection" title="tsmadkit.AnomalyDetection"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyDetection</span></code></a>, the base class for all detectors,
 including those that compare against a configured reference state.</p></li>
-<li><p><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyResult</span></code>, the structured output type returned by
+<li><p><a class="reference internal" href="api/tsmadkit.html#tsmadkit.AnomalyResult" title="tsmadkit.AnomalyResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyResult</span></code></a>, the structured output type returned by
 <code class="docutils literal notranslate"><span class="pre">detect()</span></code>.</p></li>
 <li><p><a class="reference internal" href="api/tsmadkit.html#tsmadkit.signals.SignalSpec" title="tsmadkit.signals.SignalSpec"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.signals.SignalSpec</span></code></a> and
 <a class="reference internal" href="api/tsmadkit.html#tsmadkit.signals.SignalSet" title="tsmadkit.signals.SignalSet"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.signals.SignalSet</span></code></a> for signal-role declarations and runtime
@@ -281,13 +282,13 @@ responsibility:</p>
 <h2>Main Classes<a class="headerlink" href="#main-classes" title="Link to this heading"></a></h2>
 <p>The diagram below shows how the main <code class="docutils literal notranslate"><span class="pre">tsmadkit</span></code> classes relate to each other.
 An algorithm (<code class="docutils literal notranslate"><span class="pre">MyAlgorithm</span></code>) inherits from
-<code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyDetection</span></code>, which owns the
+<a class="reference internal" href="api/tsmadkit.html#tsmadkit.AnomalyDetection" title="tsmadkit.AnomalyDetection"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyDetection</span></code></a>, which owns the
 <a class="reference internal" href="api/tsmadkit.html#tsmadkit.signals.SignalSpec" title="tsmadkit.signals.SignalSpec"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.signals.SignalSpec</span></code></a> built from the configuration and, when one
 is configured, a <a class="reference internal" href="api/tsmadkit.html#tsmadkit.state.ReferenceState" title="tsmadkit.state.ReferenceState"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.state.ReferenceState</span></code></a>.
 The reference state in turn owns the history and cache manifests
 (<a class="reference internal" href="api/tsmadkit.html#tsmadkit.state.HistoryState" title="tsmadkit.state.HistoryState"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.state.HistoryState</span></code></a> and <a class="reference internal" href="api/tsmadkit.html#tsmadkit.state.CacheState" title="tsmadkit.state.CacheState"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.state.CacheState</span></code></a>).
 <code class="docutils literal notranslate"><span class="pre">detect()</span></code> takes a <a class="reference internal" href="api/tsmadkit.html#tsmadkit.signals.SignalSet" title="tsmadkit.signals.SignalSet"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.signals.SignalSet</span></code></a> as input and returns
-an <code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyResult</span></code>.</p>
+an <a class="reference internal" href="api/tsmadkit.html#tsmadkit.AnomalyResult" title="tsmadkit.AnomalyResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyResult</span></code></a>.</p>
 <figure class="align-center" id="id1">
 <div class="graphviz"><object data="_images/graphviz-7f29cfaf38e9217ae63d4fada49b401e9c265af4.svg" type="image/svg+xml" class="graphviz">
 <p class="warning">// UML class diagram of the main tsmadkit classes
@@ -414,11 +415,14 @@ detector constructor.</p></li>
 <code class="docutils literal notranslate"><span class="pre">reference_state</span></code> are initialized.</p></li>
 <li><p>The caller invokes <code class="docutils literal notranslate"><span class="pre">setup()</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">detect(signals)</span></code> receives a <a class="reference internal" href="api/tsmadkit.html#tsmadkit.signals.SignalSet" title="tsmadkit.signals.SignalSet"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.signals.SignalSet</span></code></a> and
-returns an <code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyResult</span></code>.</p></li>
+returns an <a class="reference internal" href="api/tsmadkit.html#tsmadkit.AnomalyResult" title="tsmadkit.AnomalyResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyResult</span></code></a>.</p></li>
 </ol>
 <p>The constructor does not call <code class="docutils literal notranslate"><span class="pre">setup()</span></code> automatically. This is deliberate:
 model loading and reference-state preparation can be expensive, so the caller
-controls when that cost is paid.</p>
+controls when that cost is paid. Calling <code class="docutils literal notranslate"><span class="pre">detect()</span></code> (or
+<code class="docutils literal notranslate"><span class="pre">_tsm_poz_execute()</span></code>) before <code class="docutils literal notranslate"><span class="pre">setup()</span></code> has completed successfully raises
+<code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code>. The base class adds this check to every subclass, so
+algorithm code does not need to implement it.</p>
 <p>The diagram below shows the same lifecycle from the caller’s point of view,
 including which steps are provided by <code class="docutils literal notranslate"><span class="pre">tsmadkit</span></code> and which ones are written
 by the algorithm developer.</p>
@@ -546,24 +550,25 @@ defines the runtime surface of the class instance.</p>
 </section>
 <section id="built-in-setup-behavior">
 <h2>Built-In Setup Behavior<a class="headerlink" href="#built-in-setup-behavior" title="Link to this heading"></a></h2>
-<p>The default <code class="xref py py-meth docutils literal notranslate"><span class="pre">tsmadkit.AnomalyDetection.setup()</span></code> implementation has two
+<p>The default <a class="reference internal" href="api/tsmadkit.html#tsmadkit.AnomalyDetection.setup" title="tsmadkit.AnomalyDetection.setup"><code class="xref py py-meth docutils literal notranslate"><span class="pre">tsmadkit.AnomalyDetection.setup()</span></code></a> implementation has two
 responsibilities:</p>
 <ul class="simple">
 <li><p>Load the model, when <code class="docutils literal notranslate"><span class="pre">model.source</span></code> is one of the built-in loaders.</p></li>
 <li><p>Prepare the reference state, when one is configured (see
 <a class="reference internal" href="guides/reference-state.html"><span class="doc">Reference-State Management</span></a> for what that involves).</p></li>
 </ul>
-<p>A <code class="docutils literal notranslate"><span class="pre">model.source</span></code> of <code class="docutils literal notranslate"><span class="pre">&quot;custom&quot;</span></code>, or a configured <code class="docutils literal notranslate"><span class="pre">reference_state</span></code>
-without a <code class="docutils literal notranslate"><span class="pre">transform()</span></code> implementation, raises
-<a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#NotImplementedError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">NotImplementedError</span></code></a> instead, signaling that the subclass must
-perform that setup itself.</p>
+<p>A <code class="docutils literal notranslate"><span class="pre">model.source</span></code> of <code class="docutils literal notranslate"><span class="pre">&quot;custom&quot;</span></code> is left to the subclass: the base
+<code class="docutils literal notranslate"><span class="pre">setup()</span></code> skips model loading, so the subclass loads the model in its own
+<code class="docutils literal notranslate"><span class="pre">setup()</span></code> and calls <code class="docutils literal notranslate"><span class="pre">super().setup()</span></code> to prepare the reference state. A
+configured <code class="docutils literal notranslate"><span class="pre">reference_state</span></code> without a <code class="docutils literal notranslate"><span class="pre">transform()</span></code> implementation raises
+<a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#NotImplementedError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">NotImplementedError</span></code></a>.</p>
 </section>
 <section id="detector-contracts">
 <h2>Detector Contracts<a class="headerlink" href="#detector-contracts" title="Link to this heading"></a></h2>
-<p>Every detector is a subclass of <code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyDetection</span></code> and must
+<p>Every detector is a subclass of <a class="reference internal" href="api/tsmadkit.html#tsmadkit.AnomalyDetection" title="tsmadkit.AnomalyDetection"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyDetection</span></code></a> and must
 implement <code class="docutils literal notranslate"><span class="pre">detect(signals)</span></code>, receiving the current
 <a class="reference internal" href="api/tsmadkit.html#tsmadkit.signals.SignalSet" title="tsmadkit.signals.SignalSet"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.signals.SignalSet</span></code></a> and returning an
-<code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyResult</span></code>. Detectors that compare the current input
+<a class="reference internal" href="api/tsmadkit.html#tsmadkit.AnomalyResult" title="tsmadkit.AnomalyResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyResult</span></code></a>. Detectors that compare the current input
 against historical samples additionally declare a <code class="docutils literal notranslate"><span class="pre">reference_state</span></code> and
 implement <code class="docutils literal notranslate"><span class="pre">transform()</span></code>; see <a class="reference internal" href="guides/reference-state.html"><span class="doc">Reference-State Management</span></a> for how that
 mechanism works and <a class="reference internal" href="guides/create-algorithm.html"><span class="doc">Create a New Algorithm</span></a> for a worked example.</p>
@@ -580,7 +585,7 @@ when it is called. It scans the direct subdirectories of
 <ol class="arabic simple">
 <li><p>Creates a registry entry keyed by the directory name.</p></li>
 <li><p>Attempts to import <code class="docutils literal notranslate"><span class="pre">tsmadalg.algorithms.&lt;package&gt;.main</span></code>.</p></li>
-<li><p>Looks up the <code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyDetection</span></code> subclass defined there.</p></li>
+<li><p>Looks up the <a class="reference internal" href="api/tsmadkit.html#tsmadkit.AnomalyDetection" title="tsmadkit.AnomalyDetection"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyDetection</span></code></a> subclass defined there.</p></li>
 <li><p>Stores metadata such as the algorithm class, version, availability status,
 and import errors.</p></li>
 </ol>

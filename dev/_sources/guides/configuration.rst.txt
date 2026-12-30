@@ -7,6 +7,11 @@ Every detector in ``tsmadkit`` is created from a JSON configuration file. That
 file is central to the framework: it is validated at construction time and its
 contents are translated into runtime attributes on the detector instance.
 
+A dictionary with the same contents is also accepted. Relative paths (``model``,
+``artifacts``, and ``reference_state``) are resolved from the directory
+containing the configuration file, or from the current working directory when
+the configuration is a dictionary.
+
 If you are implementing or packaging an algorithm, treat the configuration file
 as part of the public contract of that algorithm.
 
@@ -151,8 +156,8 @@ Important nuance:
 
 - If ``model`` is ``null``, the base ``setup()`` simply skips model loading.
 - If ``model.source`` is ``"custom"`` or ``null`` inside a non-null model
-  object, the base ``setup()`` raises ``NotImplementedError`` and the subclass
-  must implement the loading logic itself.
+  object, the base ``setup()`` skips model loading too, and the subclass loads
+  the model in its own ``setup()``.
 
 Relative ``model.path`` values are normalized against the directory containing
 the JSON configuration file. Absolute paths are kept as-is.
@@ -364,6 +369,21 @@ their values. ``_tsm_poz_execute()`` and :mod:`tsmadkit.io` expect:
 
 All signals must share the same sample-axis length as ``time``. Signal values
 may be multidimensional (for example image/video tensors per sample).
+
+An HDF5 file, such as a reference state history sample, holds the same
+payload: a ``time`` dataset and a ``values`` group with one dataset per signal.
+
+.. code-block:: text
+
+   sample.h5
+   ├── time          dataset, shape (n_samples,)
+   └── values        group
+       ├── sensor_0  dataset, shape (n_samples,)
+       └── sensor_1  dataset, shape (n_samples,)
+
+Any tool that writes this layout works, for example ``h5py`` directly.
+:func:`~tsmadkit.io.write_hdf5_input_data` writes it from a dictionary or a
+:class:`~tsmadkit.signals.SignalSet`.
 
 Related Pages
 -------------

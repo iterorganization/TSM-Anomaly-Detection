@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
-      <link rel="stylesheet" type="text/css" href="../../../../_static/treeview.css?v=f579613a" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/treeview.css?v=f8e9195c" />
 
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
@@ -156,10 +156,12 @@
 <p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../../api/tsmadkit.html">tsmadkit</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../api/tsmadkit.html#module-tsmadkit">Package</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../api/tsmadkit.html#module-tsmadkit.anomaly_detection">Core modules</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../../api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/tsmadkit.html#main-classes">Main classes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/tsmadkit.html#tsmadkit.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/tsmadkit.html#tsmadkit.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/tsmadkit.html#module-tsmadkit.config">Core modules</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/tsmadkit.html#tsmadkit.config.SignalsConfig"><code class="docutils literal notranslate"><span class="pre">SignalsConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/tsmadkit.html#tsmadkit.config.ModelConfig"><code class="docutils literal notranslate"><span class="pre">ModelConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/tsmadkit.html#tsmadkit.config.ReferenceStateConfig"><code class="docutils literal notranslate"><span class="pre">ReferenceStateConfig</span></code></a></li>
@@ -189,7 +191,6 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../api/tsmadalg.html">tsmadalg</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../api/tsmadalg.html#module-tsmadalg">Package</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/tsmadalg.html#module-tsmadalg.tools.registry">Registry and CLI</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/tsmadalg.html#tsmadalg.tools.registry.list_algorithms"><code class="docutils literal notranslate"><span class="pre">list_algorithms()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/tsmadalg.html#tsmadalg.tools.registry.get_algorithm_class"><code class="docutils literal notranslate"><span class="pre">get_algorithm_class()</span></code></a></li>
@@ -288,12 +289,18 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        dict[str, ndarray or float]</span>
+<span class="sd">        dict[str, numpy.ndarray or float]</span>
 <span class="sd">            Dictionary containing ``"duration"``, the active pulse duration, and</span>
 <span class="sd">            ``"features"``, the concatenated TSFEL feature vector for all target</span>
 <span class="sd">            signals. These values are used for both historical reference pulses</span>
 <span class="sd">            from the configured reference state and the new pulse under</span>
 <span class="sd">            investigation.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If the cathode voltage never exceeds ``Vk_threshold``, so no pulse</span>
+<span class="sd">            window can be found.</span>
 <span class="sd">        """</span>
         <span class="c1"># Configure TSFEL for feature extraction</span>
         <span class="n">tsfel_cfg</span> <span class="o">=</span> <span class="n">tsfel</span><span class="o">.</span><span class="n">get_features_by_domain</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">domain</span><span class="p">)</span>
@@ -308,13 +315,18 @@
 
         <span class="c1"># Determine the active window via threshold crossings of the cathode voltage (Vk)</span>
         <span class="n">cathode_voltage</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">Vk_signal</span><span class="p">]</span>
-        <span class="p">(</span><span class="n">t_start</span><span class="p">,</span> <span class="n">t_end</span><span class="p">),</span> <span class="n">_</span> <span class="o">=</span> <span class="n">get_above_threshold_window</span><span class="p">(</span>
+        <span class="n">window</span> <span class="o">=</span> <span class="n">get_above_threshold_window</span><span class="p">(</span>
             <span class="n">time</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">time</span><span class="p">,</span>
             <span class="n">signal</span><span class="o">=</span><span class="n">cathode_voltage</span><span class="p">,</span>
             <span class="n">time_before</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
             <span class="n">time_after</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
             <span class="n">threshold</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">Vk_threshold</span><span class="p">,</span>
         <span class="p">)</span>
+        <span class="k">if</span> <span class="n">window</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"No pulse found: '</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">Vk_signal</span><span class="si">}</span><span class="s2">' never exceeds Vk_threshold=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">Vk_threshold</span><span class="si">}</span><span class="s2">."</span>
+            <span class="p">)</span>
+        <span class="p">(</span><span class="n">t_start</span><span class="p">,</span> <span class="n">t_end</span><span class="p">),</span> <span class="n">_</span> <span class="o">=</span> <span class="n">window</span>
         <span class="n">pulse_duration</span> <span class="o">=</span> <span class="n">t_end</span> <span class="o">-</span> <span class="n">t_start</span>
 
         <span class="c1"># Extract and concatenate features across all target signals</span>
@@ -333,9 +345,9 @@
 <span class="sd">        Detect whether the current pulse is anomalous relative to reference pulses.</span>
 
 <span class="sd">        The new gyrotron pulse and historical reference pulses are standardized,</span>
-<span class="sd">        filtered by variance, filtered again to remove features correlated with</span>
-<span class="sd">        pulse duration, projected with PCA, and clustered with DBSCAN. The new</span>
-<span class="sd">        pulse is considered anomalous only when its DBSCAN label is ``-1``.</span>
+<span class="sd">        filtered to remove constant features and features correlated with pulse</span>
+<span class="sd">        duration, projected with PCA, and clustered with DBSCAN. The new pulse is</span>
+<span class="sd">        considered anomalous only when its DBSCAN label is ``-1``.</span>
 <span class="sd">        Non-negative labels identify normal cluster membership.</span>
 
 <span class="sd">        The anomaly score is ``s(x) = d_k(x) / eps``, where ``x`` is the new</span>
@@ -375,8 +387,9 @@
         <span class="c1"># Scaling</span>
         <span class="n">features_scaled</span> <span class="o">=</span> <span class="n">StandardScaler</span><span class="p">()</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">features</span><span class="p">)</span>
 
-        <span class="c1"># Feature selection: variance threshold</span>
-        <span class="n">features_selected</span> <span class="o">=</span> <span class="n">VarianceThreshold</span><span class="p">(</span><span class="n">threshold</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">var_threshold</span><span class="p">)</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">features_scaled</span><span class="p">)</span>
+        <span class="c1"># Feature selection: drop constant features</span>
+        <span class="c1"># (their variance stays near 0 after scaling, and is 1 for all others)</span>
+        <span class="n">features_selected</span> <span class="o">=</span> <span class="n">VarianceThreshold</span><span class="p">(</span><span class="n">threshold</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">features_scaled</span><span class="p">)</span>
 
         <span class="c1"># Feature selection: drop features correlated with pulse duration</span>
         <span class="n">duration_correlations</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span>

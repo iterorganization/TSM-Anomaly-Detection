@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
-      <link rel="stylesheet" type="text/css" href="../../_static/treeview.css?v=f579613a" />
+      <link rel="stylesheet" type="text/css" href="../../_static/treeview.css?v=f8e9195c" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
@@ -156,10 +156,12 @@
 <p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../api/tsmadkit.html">tsmadkit</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadkit.html#module-tsmadkit">Package</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadkit.html#module-tsmadkit.anomaly_detection">Core modules</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadkit.html#main-classes">Main classes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadkit.html#module-tsmadkit.config">Core modules</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.config.SignalsConfig"><code class="docutils literal notranslate"><span class="pre">SignalsConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.config.ModelConfig"><code class="docutils literal notranslate"><span class="pre">ModelConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.config.ReferenceStateConfig"><code class="docutils literal notranslate"><span class="pre">ReferenceStateConfig</span></code></a></li>
@@ -189,7 +191,6 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../api/tsmadalg.html">tsmadalg</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadalg.html#module-tsmadalg">Package</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/tsmadalg.html#module-tsmadalg.tools.registry">Registry and CLI</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#tsmadalg.tools.registry.list_algorithms"><code class="docutils literal notranslate"><span class="pre">list_algorithms()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#tsmadalg.tools.registry.get_algorithm_class"><code class="docutils literal notranslate"><span class="pre">get_algorithm_class()</span></code></a></li>
@@ -456,7 +457,8 @@
 
 <span class="sd">    The history manifest maps each ``*.h5`` file in the history directory to its</span>
 <span class="sd">    current SHA-256 hash. It also knows how to load those files as</span>
-<span class="sd">    :class:`SignalSet` instances using the configured signal specification.</span>
+<span class="sd">    :class:`~tsmadkit.signals.SignalSet` instances using the configured signal</span>
+<span class="sd">    specification.</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
@@ -474,7 +476,7 @@
 <span class="sd">            Expected hash of the history manifest.</span>
 <span class="sd">        signal_spec : SignalSpec, optional</span>
 <span class="sd">            Signal specification used when loading HDF5 samples as</span>
-<span class="sd">            :class:`SignalSet` instances.</span>
+<span class="sd">            :class:`~tsmadkit.signals.SignalSet` instances.</span>
 <span class="sd">        """</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">declared_hash</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">signal_spec</span> <span class="o">=</span> <span class="n">signal_spec</span>
@@ -486,12 +488,21 @@
 <span class="sd">        Refresh the history manifest from HDF5 files in the history directory.</span>
 
 <span class="sd">        The manifest maps each ``*.h5`` file name to its current SHA-256 hash.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        FileNotFoundError</span>
+<span class="sd">            If the history directory contains no ``*.h5`` files. The existing</span>
+<span class="sd">            manifest is left unchanged.</span>
 <span class="sd">        """</span>
         <span class="n">entries</span> <span class="o">=</span> <span class="p">{</span>
             <span class="n">file</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">file_sha256</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
             <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"*.h5"</span><span class="p">))</span>
             <span class="k">if</span> <span class="n">file</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span>
         <span class="p">}</span>
+        <span class="c1"># An empty history cannot serve as a reference, so keep the existing manifest</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">entries</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Reference history '</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="si">}</span><span class="s2">' contains no *.h5 files."</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">entries</span><span class="p">)</span></div>
 
 
@@ -499,7 +510,7 @@
 <a class="viewcode-back" href="../../api/tsmadkit.html#tsmadkit.state.HistoryState.read">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">signal_spec</span><span class="p">:</span> <span class="n">SignalSpec</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SignalSet</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Read a history sample as a :class:`SignalSet`.</span>
+<span class="sd">        Read a history sample as a :class:`~tsmadkit.signals.SignalSet`.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -595,8 +606,9 @@
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        transformer : callable</span>
-<span class="sd">            Function that converts a history :class:`SignalSet` into a dictionary</span>
-<span class="sd">            of array-like cached data.</span>
+<span class="sd">            Function that converts a history</span>
+<span class="sd">            :class:`~tsmadkit.signals.SignalSet` into a dictionary of array-like</span>
+<span class="sd">            cached data.</span>
 <span class="sd">        rebuild_all : bool, default=False</span>
 <span class="sd">            Whether to rebuild every cache file regardless of dependency hashes.</span>
 
@@ -662,7 +674,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        dict[str, ndarray]</span>
+<span class="sd">        dict[str, numpy.ndarray]</span>
 <span class="sd">            Mapping from cached field name to arrays stacked across all cache</span>
 <span class="sd">            files.</span>
 <span class="sd">        """</span>
@@ -760,9 +772,10 @@
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        check : {"fast", "full"}</span>
-<span class="sd">            Check mode. ``"full"`` refreshes the history manifest from HDF5 files;</span>
-<span class="sd">            ``"fast"`` trusts an existing history manifest.</span>
+<span class="sd">        check : str</span>
+<span class="sd">            Check mode, ``"fast"`` or ``"full"``. ``"full"`` refreshes the</span>
+<span class="sd">            history manifest from HDF5 files; ``"fast"`` trusts an existing</span>
+<span class="sd">            history manifest.</span>
 <span class="sd">        transformer : callable</span>
 <span class="sd">            Function used to derive cache entries from history samples.</span>
 
@@ -774,6 +787,14 @@
 <span class="sd">        ``history/``, the cache manifest and its ``.npz`` files are built by</span>
 <span class="sd">        calling `transformer` once per history sample, and the reference</span>
 <span class="sd">        state file is written last to record what was just built.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If `check` is not ``"fast"`` or ``"full"``.</span>
+<span class="sd">        FileNotFoundError</span>
+<span class="sd">            If the reference history has no samples. No reference state file</span>
+<span class="sd">            or manifest is written in that case.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">check</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"fast"</span><span class="p">,</span> <span class="s2">"full"</span><span class="p">):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Reference state check must be either 'fast' or 'full'."</span><span class="p">)</span>
@@ -785,6 +806,13 @@
         <span class="c1"># Full checks refresh raw history hashes; fast checks trust an existing manifest</span>
         <span class="k">if</span> <span class="n">check</span> <span class="o">==</span> <span class="s2">"full"</span> <span class="ow">or</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">history</span><span class="o">.</span><span class="n">exists</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">history</span><span class="o">.</span><span class="n">update</span><span class="p">()</span>
+
+        <span class="c1"># A trusted manifest may still be empty, which would leave detect() without reference data</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">history</span><span class="o">.</span><span class="n">entries</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Reference history manifest '</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">history</span><span class="o">.</span><span class="n">path</span><span class="si">}</span><span class="s2">' lists no *.h5 files. "</span>
+                <span class="s1">'Use check="full" to rebuild it from the history directory.'</span>
+            <span class="p">)</span>
 
         <span class="c1"># Cache updates still skip valid files unless the algorithm state changed</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">cache</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">transformer</span><span class="p">,</span> <span class="n">rebuild_all</span><span class="o">=</span><span class="n">rebuild_all</span><span class="p">)</span>
@@ -799,7 +827,7 @@
 
 <span class="sd">        The written state records the current algorithm name, version,</span>
 <span class="sd">        configuration hash, history manifest hash, and cache manifest hash.</span>
-<span class="sd">        The hash of the written file is then stored in :attr:`hash`, which</span>
+<span class="sd">        The hash of the written file is then stored in ``hash``, which</span>
 <span class="sd">        identifies the whole reference state.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -857,10 +885,11 @@
 <span class="sd">        -------</span>
 <span class="sd">        bool</span>
 <span class="sd">            ``True`` when the algorithm name, version, or configuration hash has</span>
-<span class="sd">            changed since the previous reference state was written.</span>
+<span class="sd">            changed since the previous reference state was written, or when a</span>
+<span class="sd">            cache exists without a reference state recording what built it.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">config</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">return</span> <span class="kc">False</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">cache</span><span class="o">.</span><span class="n">exists</span>
         <span class="k">return</span> <span class="p">(</span>
             <span class="n">config</span><span class="o">.</span><span class="n">name</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span>
             <span class="ow">or</span> <span class="n">config</span><span class="o">.</span><span class="n">version</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">version</span>
@@ -889,12 +918,12 @@
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    rows : list of dict[str, ndarray]</span>
+<span class="sd">    rows : list of dict[str, numpy.ndarray]</span>
 <span class="sd">        Per-cache-file dictionaries loaded from ``.npz`` files.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
-<span class="sd">    dict[str, ndarray]</span>
+<span class="sd">    dict[str, numpy.ndarray]</span>
 <span class="sd">        Mapping from cached field name to arrays stacked along axis 0.</span>
 
 <span class="sd">    Raises</span>

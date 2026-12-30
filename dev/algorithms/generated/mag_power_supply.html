@@ -11,7 +11,7 @@
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
-      <link rel="stylesheet" type="text/css" href="../../_static/treeview.css?v=f579613a" />
+      <link rel="stylesheet" type="text/css" href="../../_static/treeview.css?v=f8e9195c" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
@@ -159,10 +159,12 @@
 <p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../api/tsmadkit.html">tsmadkit</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadkit.html#module-tsmadkit">Package</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadkit.html#module-tsmadkit.anomaly_detection">Core modules</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadkit.html#main-classes">Main classes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadkit.html#module-tsmadkit.config">Core modules</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.config.SignalsConfig"><code class="docutils literal notranslate"><span class="pre">SignalsConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.config.ModelConfig"><code class="docutils literal notranslate"><span class="pre">ModelConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.config.ReferenceStateConfig"><code class="docutils literal notranslate"><span class="pre">ReferenceStateConfig</span></code></a></li>
@@ -192,7 +194,6 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../api/tsmadalg.html">tsmadalg</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadalg.html#module-tsmadalg">Package</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/tsmadalg.html#module-tsmadalg.tools.registry">Registry and CLI</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#tsmadalg.tools.registry.list_algorithms"><code class="docutils literal notranslate"><span class="pre">list_algorithms()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#tsmadalg.tools.registry.get_algorithm_class"><code class="docutils literal notranslate"><span class="pre">get_algorithm_class()</span></code></a></li>
@@ -289,49 +290,43 @@ The most important settings and resources are:</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">model.path</span></code></p></td>
-<td><p>Points to the trained cINN checkpoint (e.g. <code class="docutils literal notranslate"><span class="pre">cinn.ckpt</span></code>) loaded during <code class="docutils literal notranslate"><span class="pre">setup()</span></code>.</p></td>
+<td><p>Points to the trained cINN checkpoint loaded during <code class="docutils literal notranslate"><span class="pre">setup()</span></code>; the example configuration uses the packaged <code class="docutils literal notranslate"><span class="pre">cinn.ckpt</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">artifacts</span></code></p></td>
-<td><p>Lists the normalization constants file (e.g. <code class="docutils literal notranslate"><span class="pre">norms.npz</span></code>) the checkpoint was trained with.</p></td>
+<td><p>Lists the normalization constants file the checkpoint was trained with, as the first artifact; the example configuration uses the packaged <code class="docutils literal notranslate"><span class="pre">norms.npz</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">device</span></code></p></td>
-<td><p>Selects the PyTorch inference device; the example configuration uses <code class="docutils literal notranslate"><span class="pre">cpu</span></code>.</p></td>
+<td><p>Selects the PyTorch inference device, e.g. <code class="docutils literal notranslate"><span class="pre">cpu</span></code> or <code class="docutils literal notranslate"><span class="pre">cuda</span></code>; the example configuration uses <code class="docutils literal notranslate"><span class="pre">cpu</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nll_thresholds</span></code></p></td>
 <td><p>Contains one decision threshold per target, in exactly the same order as <code class="docutils literal notranslate"><span class="pre">signals.targets</span></code>.</p></td>
 </tr>
 </tbody>
 </table>
-<p>A trained cINN checkpoint and its normalization constants are currently required to run the algorithm, and must be available before calling <code class="docutils literal notranslate"><span class="pre">setup()</span></code>.
-They are not shipped with this package.
-The checkpoint stores the normalization constants file as a relative path, so the process must be launched with that file available at the checkpoint’s stored path.</p>
+<p>A trained cINN checkpoint (<code class="docutils literal notranslate"><span class="pre">cinn.ckpt</span></code>) and its normalization constants (<code class="docutils literal notranslate"><span class="pre">norms.npz</span></code>) are shipped with this package, next to <code class="docutils literal notranslate"><span class="pre">example_config.json</span></code>.</p>
 <blockquote>
 <div><p><strong>Warning:</strong> <code class="docutils literal notranslate"><span class="pre">tsmadalg</span></code> cannot train the cINN yet.
-A planned refactoring of the <code class="docutils literal notranslate"><span class="pre">mag_ps_cinn</span></code> package will allow (re)training the cINN directly from <code class="docutils literal notranslate"><span class="pre">tsmadalg</span></code>.
-Thresholds are model- and signal-specific and should be calibrated on representative nominal and anomalous windows rather than interpreted as probabilities.</p>
+A planned refactoring of the <code class="docutils literal notranslate"><span class="pre">mag_ps_cinn</span></code> package will allow (re)training the cINN directly from <code class="docutils literal notranslate"><span class="pre">tsmadalg</span></code>.</p>
 </div></blockquote>
 </section>
 <section id="running-the-detector">
 <h4>Running the detector<a class="headerlink" href="#running-the-detector" title="Link to this heading"></a></h4>
 <p>Instantiate the class with a configuration file, call <code class="docutils literal notranslate"><span class="pre">setup()</span></code> once to load the CINN, then call <code class="docutils literal notranslate"><span class="pre">detect()</span></code> for each input window:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">tsmadalg.algorithms.mag_power_supply</span><span class="w"> </span><span class="kn">import</span> <span class="n">MAGPowerSupply</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">tsmadkit.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_json_input_data</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tsmadalg.algorithms.mag_power_supply</span><span class="w"> </span><span class="kn">import</span> <span class="n">MAGPowerSupply</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tsmadkit.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_hdf5_input_data</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">tsmadkit.signals</span><span class="w"> </span><span class="kn">import</span> <span class="n">SignalSet</span>
 
 <span class="n">detector</span> <span class="o">=</span> <span class="n">MAGPowerSupply</span><span class="p">(</span><span class="s2">"config.json"</span><span class="p">)</span>
 <span class="n">detector</span><span class="o">.</span><span class="n">setup</span><span class="p">()</span>
 
-<span class="n">payload</span> <span class="o">=</span> <span class="n">read_json_input_data</span><span class="p">(</span><span class="s2">"window.json"</span><span class="p">)</span>
-<span class="n">signals</span> <span class="o">=</span> <span class="n">SignalSet</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="n">detector</span><span class="o">.</span><span class="n">signal_spec</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="n">payload</span> <span class="o">=</span> <span class="n">read_hdf5_input_data</span><span class="p">(</span><span class="s2">"window.h5"</span><span class="p">)</span>
+<span class="n">signals</span> <span class="o">=</span> <span class="n">SignalSet</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="n">detector</span><span class="o">.</span><span class="n">signal_spec</span><span class="p">)</span>
 <span class="n">result</span> <span class="o">=</span> <span class="n">detector</span><span class="o">.</span><span class="n">detect</span><span class="p">(</span><span class="n">signals</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">to_dict</span><span class="p">())</span>
 </pre></div>
 </div>
-<p>Using <code class="docutils literal notranslate"><span class="pre">float32</span></code> input matches the packaged PyTorch checkpoint.
-Relative paths in the configuration are resolved from the directory containing the configuration file.</p>
+<p>Relative paths in the configuration are resolved from the directory containing the configuration file.</p>
 </section>
 <section id="result-and-interpretation">
 <h4>Result and interpretation<a class="headerlink" href="#result-and-interpretation" title="Link to this heading"></a></h4>
@@ -372,18 +367,18 @@ It should be treated as a model-consistency warning and reviewed together with t
 <span class="w">    </span><span class="nt">"parameters"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <span class="w">        </span><span class="nt">"device"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cpu"</span><span class="p">,</span>
 <span class="w">        </span><span class="nt">"nll_thresholds"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">            </span><span class="mf">-4.0</span><span class="p">,</span>
-<span class="w">            </span><span class="mf">-4.0</span><span class="p">,</span>
-<span class="w">            </span><span class="mf">-4.0</span><span class="p">,</span>
-<span class="w">            </span><span class="mf">-4.0</span><span class="p">,</span>
-<span class="w">            </span><span class="mf">-4.0</span><span class="p">,</span>
-<span class="w">            </span><span class="mf">-4.0</span><span class="p">,</span>
-<span class="w">            </span><span class="mf">-4.0</span><span class="p">,</span>
-<span class="w">            </span><span class="mf">-4.0</span><span class="p">,</span>
-<span class="w">            </span><span class="mf">-4.0</span><span class="p">,</span>
-<span class="w">            </span><span class="mf">-4.0</span><span class="p">,</span>
-<span class="w">            </span><span class="mf">-4.0</span><span class="p">,</span>
-<span class="w">            </span><span class="mf">-4.0</span>
+<span class="w">            </span><span class="mf">-5.66</span><span class="p">,</span>
+<span class="w">            </span><span class="mf">-5.0</span><span class="p">,</span>
+<span class="w">            </span><span class="mf">-6.31</span><span class="p">,</span>
+<span class="w">            </span><span class="mf">-5.53</span><span class="p">,</span>
+<span class="w">            </span><span class="mf">-5.96</span><span class="p">,</span>
+<span class="w">            </span><span class="mf">-4.56</span><span class="p">,</span>
+<span class="w">            </span><span class="mf">-6.49</span><span class="p">,</span>
+<span class="w">            </span><span class="mf">-5.57</span><span class="p">,</span>
+<span class="w">            </span><span class="mf">-4.77</span><span class="p">,</span>
+<span class="w">            </span><span class="mf">-5.07</span><span class="p">,</span>
+<span class="w">            </span><span class="mf">-4.78</span><span class="p">,</span>
+<span class="w">            </span><span class="mf">-6.26</span>
 <span class="w">        </span><span class="p">]</span>
 <span class="w">    </span><span class="p">},</span>
 <span class="w">    </span><span class="nt">"artifacts"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
@@ -439,7 +434,7 @@ It should be treated as a model-consistency warning and reviewed together with t
 <dl class="py class">
 <dt class="sig sig-object py" id="tsmadalg.algorithms.mag_power_supply.main.MAGPowerSupply">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">tsmadalg.algorithms.mag_power_supply.main.</span></span><span class="sig-name descname"><span class="pre">MAGPowerSupply</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">configuration</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/tsmadalg/algorithms/mag_power_supply/main.html#MAGPowerSupply"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tsmadalg.algorithms.mag_power_supply.main.MAGPowerSupply" title="Link to this definition"></a></dt>
-<dd><p>Bases: <a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection" title="tsmadkit.anomaly_detection.AnomalyDetection"><code class="xref py py-class docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></p>
+<dd><p>Bases: <a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.AnomalyDetection" title="tsmadkit.anomaly_detection.AnomalyDetection"><code class="xref py py-class docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></p>
 <p>Magnet power-supply anomaly detection with a conditional invertible neural network (cINN).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -477,11 +472,21 @@ working directory. Absolute paths are used unchanged in both cases.</p>
 <code class="docutils literal notranslate"><span class="pre">signals.context</span></code> may also be omitted.</p>
 <p>The ‘name’ key in the configuration is a string that identifies the algorithm.
 The ‘parameters’ key in the configuration is a dictionary where each item becomes an attribute of the instance.
+Parameter names must be public Python identifiers that do not collide with
+an existing attribute or method. Parameters are read-only: reassigning one
+after construction raises <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code>.
 The configuration content is hashed into <code class="docutils literal notranslate"><span class="pre">config_hash</span></code>, which is the same
 whether the configuration comes from a file or a dictionary.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If the subclass does not define <code class="docutils literal notranslate"><span class="pre">__version__</span></code> as a non-empty string.</p>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – If the subclass does not define <code class="docutils literal notranslate"><span class="pre">__version__</span></code> as a non-empty string.</p></li>
+<li><p><strong>ValidationError</strong> – If the configuration does not conform to the schema.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#FileNotFoundError" title="(in Python v3.15)"><strong>FileNotFoundError</strong></a> – If the configuration file, <code class="docutils literal notranslate"><span class="pre">model.path</span></code>, or an <code class="docutils literal notranslate"><span class="pre">artifacts</span></code> entry
+    does not exist.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a configuration file does not contain valid JSON, or if a
+    parameter name collides with an existing attribute or method.</p></li>
+</ul>
 </dd>
 </dl>
 <dl class="py method">
@@ -490,11 +495,13 @@ whether the configuration comes from a file or a dictionary.</p>
 <dd><p>Load the model from a checkpoint (.ckpt), set it in eval mode
 on the configured device, and define some useful loop-independent
 constants to be used in the <cite>detect</cite> method.</p>
+<p>The first configured artifact must be the normalization constants file
+(e.g. <code class="docutils literal notranslate"><span class="pre">norms.npz</span></code>) the checkpoint was trained with.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="tsmadalg.algorithms.mag_power_supply.main.MAGPowerSupply.detect">
-<span class="sig-name descname"><span class="pre">detect</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.signals.SignalSet" title="tsmadkit.signals.SignalSet"><span class="pre">SignalSet</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult" title="tsmadkit.anomaly_result.AnomalyResult"><span class="pre">AnomalyResult</span></a></span></span><a class="reference internal" href="../../_modules/tsmadalg/algorithms/mag_power_supply/main.html#MAGPowerSupply.detect"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tsmadalg.algorithms.mag_power_supply.main.MAGPowerSupply.detect" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">detect</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.signals.SignalSet" title="tsmadkit.signals.SignalSet"><span class="pre">SignalSet</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.AnomalyResult" title="tsmadkit.anomaly_result.AnomalyResult"><span class="pre">AnomalyResult</span></a></span></span><a class="reference internal" href="../../_modules/tsmadalg/algorithms/mag_power_supply/main.html#MAGPowerSupply.detect"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tsmadalg.algorithms.mag_power_supply.main.MAGPowerSupply.detect" title="Link to this definition"></a></dt>
 <dd><p>Detect anomalous magnet power-supply voltage windows via a
 conditional invertible neural network (CINN).</p>
 <dl class="field-list simple">
@@ -510,7 +517,7 @@ signals, and <code class="docutils literal notranslate"><span class="pre">source
 threshold was exceeded (<code class="docutils literal notranslate"><span class="pre">None</span></code> when none were).</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult" title="tsmadkit.anomaly_result.AnomalyResult">AnomalyResult</a></p>
+<dd class="field-odd"><p><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.AnomalyResult" title="tsmadkit.AnomalyResult">AnomalyResult</a></p>
 </dd>
 </dl>
 </dd></dl>

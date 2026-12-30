@@ -11,7 +11,7 @@
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
-      <link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f579613a" />
+      <link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f8e9195c" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
@@ -158,10 +158,12 @@
 <p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="tsmadkit.html">tsmadkit</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="tsmadkit.html#module-tsmadkit">Package</a></li>
-<li class="toctree-l2"><a class="reference internal" href="tsmadkit.html#module-tsmadkit.anomaly_detection">Core modules</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="tsmadkit.html#main-classes">Main classes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="tsmadkit.html#tsmadkit.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="tsmadkit.html#tsmadkit.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="tsmadkit.html#module-tsmadkit.config">Core modules</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="tsmadkit.html#tsmadkit.config.SignalsConfig"><code class="docutils literal notranslate"><span class="pre">SignalsConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="tsmadkit.html#tsmadkit.config.ModelConfig"><code class="docutils literal notranslate"><span class="pre">ModelConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="tsmadkit.html#tsmadkit.config.ReferenceStateConfig"><code class="docutils literal notranslate"><span class="pre">ReferenceStateConfig</span></code></a></li>
@@ -191,7 +193,6 @@
 </ul>
 </li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">tsmadalg</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#module-tsmadalg">Package</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#module-tsmadalg.tools.registry">Registry and CLI</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#tsmadalg.tools.registry.list_algorithms"><code class="docutils literal notranslate"><span class="pre">list_algorithms()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#tsmadalg.tools.registry.get_algorithm_class"><code class="docutils literal notranslate"><span class="pre">get_algorithm_class()</span></code></a></li>
@@ -241,9 +242,6 @@
 <h1>tsmadalg<a class="headerlink" href="#tsmadalg" title="Link to this heading"></a></h1>
 <p><code class="docutils literal notranslate"><span class="pre">tsmadalg</span></code> provides the algorithm registry, CLI, and concrete algorithm implementations
 built on top of <code class="docutils literal notranslate"><span class="pre">tsmadkit</span></code>.</p>
-<section id="module-tsmadalg">
-<span id="package"></span><h2>Package<a class="headerlink" href="#module-tsmadalg" title="Link to this heading"></a></h2>
-</section>
 <section id="module-tsmadalg.tools.registry">
 <span id="registry-and-cli"></span><h2>Registry and CLI<a class="headerlink" href="#module-tsmadalg.tools.registry" title="Link to this heading"></a></h2>
 <p>Algorithm discovery and registry.</p>
@@ -292,7 +290,7 @@ how to install the algorithm’s extra, when <code class="docutils literal notra
 
 <dl class="py function">
 <dt class="sig sig-object py" id="tsmadalg.tools.registry.get_algorithm_class">
-<span class="sig-prename descclassname"><span class="pre">tsmadalg.tools.registry.</span></span><span class="sig-name descname"><span class="pre">get_algorithm_class</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection" title="tsmadkit.anomaly_detection.AnomalyDetection"><span class="pre">AnomalyDetection</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tsmadalg/tools/registry.html#get_algorithm_class"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tsmadalg.tools.registry.get_algorithm_class" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">tsmadalg.tools.registry.</span></span><span class="sig-name descname"><span class="pre">get_algorithm_class</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="tsmadkit.html#tsmadkit.AnomalyDetection" title="tsmadkit.anomaly_detection.AnomalyDetection"><span class="pre">AnomalyDetection</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/tsmadalg/tools/registry.html#get_algorithm_class"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#tsmadalg.tools.registry.get_algorithm_class" title="Link to this definition"></a></dt>
 <dd><p>Return the algorithm class for a discovered and available algorithm.
 The class should inherit from <cite>AnomalyDetection</cite>.
 Only this algorithm is imported.</p>
@@ -304,7 +302,7 @@ Only this algorithm is imported.</p>
 <dd class="field-even"><p>The loaded anomaly detection algorithm class that inherits from <cite>AnomalyDetection</cite>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)">type</a>[<a class="reference internal" href="tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection" title="tsmadkit.anomaly_detection.AnomalyDetection">AnomalyDetection</a>]</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)">type</a>[<a class="reference internal" href="tsmadkit.html#tsmadkit.AnomalyDetection" title="tsmadkit.AnomalyDetection">AnomalyDetection</a>]</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – <ul class="simple">
@@ -368,7 +366,7 @@ If provided, model_path must also be provided.</p></li>
 will be included.</p></li>
 <li><p><strong>context_signals</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em><em>, </em><em>optional</em>) – List of context signal names to include in the example config. If None, no context signals will be included.</p></li>
 <li><p><strong>output_dir</strong> (<em>Path</em><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Directory where the algorithm folder will be created. If None, defaults to
-the tsmadalg.algorithms package directory.</p></li>
+the current working directory.</p></li>
 <li><p><strong>overwrite</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>default=False</em>) – If True, overwrite existing files. If False, raise an error if the directory
 already exists.</p></li>
 </ul>
@@ -381,8 +379,8 @@ already exists.</p></li>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If algorithm_name is invalid, if model_source is provided without model_path,
-    or if the directory already exists and overwrite=False.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If algorithm_name is invalid, or if only one of model_source and
+    model_path is provided.</p></li>
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#FileExistsError" title="(in Python v3.15)"><strong>FileExistsError</strong></a> – If the algorithm directory already exists and overwrite=False.</p></li>
 </ul>
 </dd>
@@ -399,7 +397,7 @@ A valid algorithm package must:</p>
 <ul class="simple">
 <li><p>Be a direct subfolder of this directory.</p></li>
 <li><p>Contain a <code class="docutils literal notranslate"><span class="pre">main.py</span></code> module defining one subclass of
-<code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyDetection</span></code>.</p></li>
+<a class="reference internal" href="tsmadkit.html#tsmadkit.AnomalyDetection" title="tsmadkit.AnomalyDetection"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyDetection</span></code></a>.</p></li>
 <li><p>Re-export that class in its <code class="docutils literal notranslate"><span class="pre">__init__.py</span></code>.</p></li>
 </ul>
 <section id="example-structure">

@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
-      <link rel="stylesheet" type="text/css" href="_static/treeview.css?v=f579613a" />
+      <link rel="stylesheet" type="text/css" href="_static/treeview.css?v=f8e9195c" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
@@ -156,10 +156,12 @@
 <p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="api/tsmadkit.html">tsmadkit</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="api/tsmadkit.html#module-tsmadkit">Package</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/tsmadkit.html#module-tsmadkit.anomaly_detection">Core modules</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/tsmadkit.html#main-classes">Main classes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/tsmadkit.html#tsmadkit.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/tsmadkit.html#tsmadkit.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/tsmadkit.html#module-tsmadkit.config">Core modules</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/tsmadkit.html#tsmadkit.config.SignalsConfig"><code class="docutils literal notranslate"><span class="pre">SignalsConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/tsmadkit.html#tsmadkit.config.ModelConfig"><code class="docutils literal notranslate"><span class="pre">ModelConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/tsmadkit.html#tsmadkit.config.ReferenceStateConfig"><code class="docutils literal notranslate"><span class="pre">ReferenceStateConfig</span></code></a></li>
@@ -189,7 +191,6 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="api/tsmadalg.html">tsmadalg</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="api/tsmadalg.html#module-tsmadalg">Package</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/tsmadalg.html#module-tsmadalg.tools.registry">Registry and CLI</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/tsmadalg.html#tsmadalg.tools.registry.list_algorithms"><code class="docutils literal notranslate"><span class="pre">list_algorithms()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/tsmadalg.html#tsmadalg.tools.registry.get_algorithm_class"><code class="docutils literal notranslate"><span class="pre">get_algorithm_class()</span></code></a></li>
@@ -238,7 +239,8 @@
 <h1 id="index">Index</h1>
 
 <div class="genindex-jumpbox">
- <a href="#A"><strong>A</strong></a>
+ <a href="#_"><strong>_</strong></a>
+ | <a href="#A"><strong>A</strong></a>
  | <a href="#C"><strong>C</strong></a>
  | <a href="#D"><strong>D</strong></a>
  | <a href="#E"><strong>E</strong></a>
@@ -258,6 +260,14 @@
  | <a href="#W"><strong>W</strong></a>
  
 </div>
+<h2 id="_">_</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/tsmadkit.html#tsmadkit.AnomalyDetection._tsm_poz_execute">_tsm_poz_execute() (tsmadkit.AnomalyDetection method)</a>
+</li>
+  </ul></td>
+</tr></table>
+
 <h2 id="A">A</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
@@ -265,7 +275,7 @@
 </li>
       <li><a href="api/tsmadkit.html#tsmadkit.signals.SignalSpec.all">all (tsmadkit.signals.SignalSpec property)</a>
 </li>
-      <li><a href="api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection.anomaly_classes">anomaly_classes (tsmadkit.anomaly_detection.AnomalyDetection property)</a>
+      <li><a href="api/tsmadkit.html#tsmadkit.AnomalyDetection.anomaly_classes">anomaly_classes (tsmadkit.AnomalyDetection property)</a>
 
       <ul>
         <li><a href="api/tsmadkit.html#tsmadkit.config.AlgorithmConfig.anomaly_classes">(tsmadkit.config.AlgorithmConfig attribute)</a>
@@ -273,11 +283,11 @@
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection">AnomalyDetection (class in tsmadkit.anomaly_detection)</a>
+      <li><a href="api/tsmadkit.html#tsmadkit.AnomalyDetection">AnomalyDetection (class in tsmadkit)</a>
 </li>
-      <li><a href="api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult">AnomalyResult (class in tsmadkit.anomaly_result)</a>
+      <li><a href="api/tsmadkit.html#tsmadkit.AnomalyResult">AnomalyResult (class in tsmadkit)</a>
 </li>
-      <li><a href="api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection.artifacts">artifacts (tsmadkit.anomaly_detection.AnomalyDetection property)</a>
+      <li><a href="api/tsmadkit.html#tsmadkit.AnomalyDetection.artifacts">artifacts (tsmadkit.AnomalyDetection property)</a>
 
       <ul>
         <li><a href="api/tsmadkit.html#tsmadkit.config.AlgorithmConfig.artifacts">(tsmadkit.config.AlgorithmConfig attribute)</a>
@@ -291,7 +301,7 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/tsmadkit.html#tsmadkit.state.ReferenceStateFileConfig.cache">cache (tsmadkit.state.ReferenceStateFileConfig attribute)</a>
 </li>
-      <li><a href="api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection.cache_data">cache_data (tsmadkit.anomaly_detection.AnomalyDetection property)</a>
+      <li><a href="api/tsmadkit.html#tsmadkit.AnomalyDetection.cache_data">cache_data (tsmadkit.AnomalyDetection property)</a>
 </li>
       <li><a href="api/tsmadkit.html#tsmadkit.state.CacheFileConfig">CacheFileConfig (class in tsmadkit.state)</a>
 </li>
@@ -299,7 +309,7 @@
 </li>
       <li><a href="api/tsmadkit.html#tsmadkit.config.ReferenceStateConfig.check">check (tsmadkit.config.ReferenceStateConfig attribute)</a>
 </li>
-      <li><a href="api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection.classes">classes (tsmadkit.anomaly_detection.AnomalyDetection property)</a>
+      <li><a href="api/tsmadkit.html#tsmadkit.AnomalyDetection.classes">classes (tsmadkit.AnomalyDetection property)</a>
 </li>
       <li><a href="api/tsmadalg.html#tsmadalg.tools.cli.cmd_create">cmd_create() (in module tsmadalg.tools.cli)</a>
 </li>
@@ -339,9 +349,9 @@
       </ul></li>
       <li><a href="api/tsmadkit.html#tsmadkit.data.DataDict">DataDict (class in tsmadkit.data)</a>
 </li>
-      <li><a href="api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection.DEFAULT_ANOMALY_CLASS">DEFAULT_ANOMALY_CLASS (tsmadkit.anomaly_detection.AnomalyDetection attribute)</a>
+      <li><a href="api/tsmadkit.html#tsmadkit.AnomalyDetection.DEFAULT_ANOMALY_CLASS">DEFAULT_ANOMALY_CLASS (tsmadkit.AnomalyDetection attribute)</a>
 </li>
-      <li><a href="api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection.DEFAULT_NORMAL_CLASS">DEFAULT_NORMAL_CLASS (tsmadkit.anomaly_detection.AnomalyDetection attribute)</a>
+      <li><a href="api/tsmadkit.html#tsmadkit.AnomalyDetection.DEFAULT_NORMAL_CLASS">DEFAULT_NORMAL_CLASS (tsmadkit.AnomalyDetection attribute)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
@@ -349,14 +359,14 @@
 </li>
       <li><a href="api/tsmadkit.html#tsmadkit.state.CacheFileConfig.depends_on">depends_on (tsmadkit.state.CacheFileConfig attribute)</a>
 </li>
-      <li><a href="api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult.details">details (tsmadkit.anomaly_result.AnomalyResult attribute)</a>
+      <li><a href="api/tsmadkit.html#tsmadkit.AnomalyResult.details">details (tsmadkit.AnomalyResult attribute)</a>
 </li>
       <li><a href="algorithms/generated/ech_collector.html#tsmadalg.algorithms.ech_collector.main.ECHCollector.detect">detect() (tsmadalg.algorithms.ech_collector.main.ECHCollector method)</a>
 
       <ul>
         <li><a href="algorithms/generated/mag_power_supply.html#tsmadalg.algorithms.mag_power_supply.main.MAGPowerSupply.detect">(tsmadalg.algorithms.mag_power_supply.main.MAGPowerSupply method)</a>
 </li>
-        <li><a href="api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection.detect">(tsmadkit.anomaly_detection.AnomalyDetection method)</a>
+        <li><a href="api/tsmadkit.html#tsmadkit.AnomalyDetection.detect">(tsmadkit.AnomalyDetection method)</a>
 </li>
       </ul></li>
   </ul></td>
@@ -385,7 +395,7 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/tsmadkit.html#tsmadkit.state.file_sha256">file_sha256() (in module tsmadkit.state)</a>
 </li>
-      <li><a href="api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult.from_dict">from_dict() (tsmadkit.anomaly_result.AnomalyResult class method)</a>
+      <li><a href="api/tsmadkit.html#tsmadkit.AnomalyResult.from_dict">from_dict() (tsmadkit.AnomalyResult class method)</a>
 
       <ul>
         <li><a href="api/tsmadkit.html#tsmadkit.signals.SignalSet.from_dict">(tsmadkit.signals.SignalSet class method)</a>
@@ -393,7 +403,7 @@
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult.from_json">from_json() (tsmadkit.anomaly_result.AnomalyResult class method)</a>
+      <li><a href="api/tsmadkit.html#tsmadkit.AnomalyResult.from_json">from_json() (tsmadkit.AnomalyResult class method)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -415,7 +425,7 @@
 <h2 id="H">H</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection.has_artifacts">has_artifacts (tsmadkit.anomaly_detection.AnomalyDetection property)</a>
+      <li><a href="api/tsmadkit.html#tsmadkit.AnomalyDetection.has_artifacts">has_artifacts (tsmadkit.AnomalyDetection property)</a>
 </li>
       <li><a href="api/tsmadkit.html#tsmadkit.signals.SignalSet.has_context">has_context (tsmadkit.signals.SignalSet property)</a>
 
@@ -445,7 +455,7 @@
 </li>
       <li><a href="api/tsmadkit.html#tsmadkit.signals.SignalSet.indices_of">indices_of() (tsmadkit.signals.SignalSet method)</a>
 </li>
-      <li><a href="api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult.is_anomaly">is_anomaly (tsmadkit.anomaly_result.AnomalyResult attribute)</a>
+      <li><a href="api/tsmadkit.html#tsmadkit.AnomalyResult.is_anomaly">is_anomaly (tsmadkit.AnomalyResult attribute)</a>
 </li>
       <li><a href="api/tsmadkit.html#tsmadkit.signals.SignalSet.is_context">is_context() (tsmadkit.signals.SignalSet method)</a>
 
@@ -455,7 +465,7 @@
       </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection.is_multiclass">is_multiclass (tsmadkit.anomaly_detection.AnomalyDetection property)</a>
+      <li><a href="api/tsmadkit.html#tsmadkit.AnomalyDetection.is_multiclass">is_multiclass (tsmadkit.AnomalyDetection property)</a>
 </li>
       <li><a href="api/tsmadkit.html#tsmadkit.signals.SignalSet.is_target">is_target() (tsmadkit.signals.SignalSet method)</a>
 
@@ -471,7 +481,7 @@
 <h2 id="L">L</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult.label">label (tsmadkit.anomaly_result.AnomalyResult attribute)</a>
+      <li><a href="api/tsmadkit.html#tsmadkit.AnomalyResult.label">label (tsmadkit.AnomalyResult attribute)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
@@ -491,14 +501,14 @@
 </li>
       <li><a href="api/tsmadkit.html#tsmadkit.state.State.matches_declared_hash">matches_declared_hash (tsmadkit.state.State property)</a>
 </li>
-      <li><a href="api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult.message">message (tsmadkit.anomaly_result.AnomalyResult attribute)</a>
+      <li><a href="api/tsmadkit.html#tsmadkit.AnomalyResult.message">message (tsmadkit.AnomalyResult attribute)</a>
 </li>
       <li><a href="api/tsmadkit.html#tsmadkit.config.AlgorithmConfig.model">model (tsmadkit.config.AlgorithmConfig attribute)</a>
 </li>
-      <li><a href="api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection.model_config">model_config (tsmadkit.anomaly_detection.AnomalyDetection property)</a>
+      <li><a href="api/tsmadkit.html#tsmadkit.AnomalyDetection.model_config">model_config (tsmadkit.AnomalyDetection property)</a>
 
       <ul>
-        <li><a href="api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult.model_config">(tsmadkit.anomaly_result.AnomalyResult attribute)</a>
+        <li><a href="api/tsmadkit.html#tsmadkit.AnomalyResult.model_config">(tsmadkit.AnomalyResult attribute)</a>
 </li>
         <li><a href="api/tsmadkit.html#tsmadkit.config.AlgorithmConfig.model_config">(tsmadkit.config.AlgorithmConfig attribute)</a>
 </li>
@@ -517,16 +527,14 @@
         <li><a href="api/tsmadkit.html#tsmadkit.state.StateFileConfig.model_config">(tsmadkit.state.StateFileConfig attribute)</a>
 </li>
       </ul></li>
-      <li><a href="api/tsmadkit.html#tsmadkit.config.ModelConfig">ModelConfig (class in tsmadkit.config)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/tsmadkit.html#tsmadkit.config.ModelConfig">ModelConfig (class in tsmadkit.config)</a>
+</li>
       <li>
     module
 
       <ul>
-        <li><a href="api/tsmadalg.html#module-tsmadalg">tsmadalg</a>
-</li>
         <li><a href="api/tsmadalg.html#module-tsmadalg.algorithms">tsmadalg.algorithms</a>
 </li>
         <li><a href="algorithms/generated/ech_collector.html#module-tsmadalg.algorithms.ech_collector.main">tsmadalg.algorithms.ech_collector.main</a>
@@ -540,10 +548,6 @@
         <li><a href="api/tsmadalg.html#module-tsmadalg.tools.templates.templates">tsmadalg.tools.templates.templates</a>
 </li>
         <li><a href="api/tsmadkit.html#module-tsmadkit">tsmadkit</a>
-</li>
-        <li><a href="api/tsmadkit.html#module-tsmadkit.anomaly_detection">tsmadkit.anomaly_detection</a>
-</li>
-        <li><a href="api/tsmadkit.html#module-tsmadkit.anomaly_result">tsmadkit.anomaly_result</a>
 </li>
         <li><a href="api/tsmadkit.html#module-tsmadkit.config">tsmadkit.config</a>
 </li>
@@ -588,7 +592,7 @@
 <h2 id="P">P</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection.parameters">parameters (tsmadkit.anomaly_detection.AnomalyDetection property)</a>
+      <li><a href="api/tsmadkit.html#tsmadkit.AnomalyDetection.parameters">parameters (tsmadkit.AnomalyDetection property)</a>
 
       <ul>
         <li><a href="api/tsmadkit.html#tsmadkit.config.AlgorithmConfig.parameters">(tsmadkit.config.AlgorithmConfig attribute)</a>
@@ -644,12 +648,14 @@
 <h2 id="S">S</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult.scores">scores (tsmadkit.anomaly_result.AnomalyResult attribute)</a>
+      <li><a href="api/tsmadkit.html#tsmadkit.AnomalyResult.scores">scores (tsmadkit.AnomalyResult attribute)</a>
 </li>
-      <li><a href="algorithms/generated/mag_power_supply.html#tsmadalg.algorithms.mag_power_supply.main.MAGPowerSupply.setup">setup() (tsmadalg.algorithms.mag_power_supply.main.MAGPowerSupply method)</a>
+      <li><a href="algorithms/generated/ech_collector.html#tsmadalg.algorithms.ech_collector.main.ECHCollector.setup">setup() (tsmadalg.algorithms.ech_collector.main.ECHCollector method)</a>
 
       <ul>
-        <li><a href="api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection.setup">(tsmadkit.anomaly_detection.AnomalyDetection method)</a>
+        <li><a href="algorithms/generated/mag_power_supply.html#tsmadalg.algorithms.mag_power_supply.main.MAGPowerSupply.setup">(tsmadalg.algorithms.mag_power_supply.main.MAGPowerSupply method)</a>
+</li>
+        <li><a href="api/tsmadkit.html#tsmadkit.AnomalyDetection.setup">(tsmadkit.AnomalyDetection method)</a>
 </li>
         <li><a href="api/tsmadkit.html#tsmadkit.state.ReferenceState.setup">(tsmadkit.state.ReferenceState method)</a>
 </li>
@@ -670,7 +676,7 @@
 </li>
       <li><a href="api/tsmadkit.html#tsmadkit.config.ModelConfig.source">source (tsmadkit.config.ModelConfig attribute)</a>
 </li>
-      <li><a href="api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult.sources">sources (tsmadkit.anomaly_result.AnomalyResult attribute)</a>
+      <li><a href="api/tsmadkit.html#tsmadkit.AnomalyResult.sources">sources (tsmadkit.AnomalyResult attribute)</a>
 </li>
       <li><a href="api/tsmadkit.html#tsmadkit.state.stack_cache_rows">stack_cache_rows() (in module tsmadkit.state)</a>
 </li>
@@ -702,13 +708,11 @@
         <li><a href="api/tsmadkit.html#tsmadkit.signals.SignalSet.time">(tsmadkit.signals.SignalSet attribute)</a>
 </li>
       </ul></li>
-      <li><a href="api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult.time_max">time_max (tsmadkit.anomaly_result.AnomalyResult attribute)</a>
+      <li><a href="api/tsmadkit.html#tsmadkit.AnomalyResult.time_max">time_max (tsmadkit.AnomalyResult attribute)</a>
 </li>
-      <li><a href="api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult.time_min">time_min (tsmadkit.anomaly_result.AnomalyResult attribute)</a>
+      <li><a href="api/tsmadkit.html#tsmadkit.AnomalyResult.time_min">time_min (tsmadkit.AnomalyResult attribute)</a>
 </li>
-      <li><a href="api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult.to_dataframe">to_dataframe() (tsmadkit.anomaly_result.AnomalyResult static method)</a>
-</li>
-      <li><a href="api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult.to_dict">to_dict() (tsmadkit.anomaly_result.AnomalyResult method)</a>
+      <li><a href="api/tsmadkit.html#tsmadkit.AnomalyResult.to_dict">to_dict() (tsmadkit.AnomalyResult method)</a>
 
       <ul>
         <li><a href="api/tsmadkit.html#tsmadkit.signals.SignalSet.to_dict">(tsmadkit.signals.SignalSet method)</a>
@@ -716,15 +720,12 @@
         <li><a href="api/tsmadkit.html#tsmadkit.signals.SignalSpec.to_dict">(tsmadkit.signals.SignalSpec method)</a>
 </li>
       </ul></li>
-      <li><a href="api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult.to_json">to_json() (tsmadkit.anomaly_result.AnomalyResult method)</a>
+      <li><a href="api/tsmadkit.html#tsmadkit.AnomalyResult.to_json">to_json() (tsmadkit.AnomalyResult method)</a>
 </li>
       <li><a href="algorithms/generated/ech_collector.html#tsmadalg.algorithms.ech_collector.main.ECHCollector.transform">transform() (tsmadalg.algorithms.ech_collector.main.ECHCollector method)</a>
-</li>
-      <li>
-    tsmadalg
 
       <ul>
-        <li><a href="api/tsmadalg.html#module-tsmadalg">module</a>
+        <li><a href="api/tsmadkit.html#tsmadkit.AnomalyDetection.transform">(tsmadkit.AnomalyDetection method)</a>
 </li>
       </ul></li>
       <li>
@@ -776,20 +777,6 @@
 
       <ul>
         <li><a href="api/tsmadkit.html#module-tsmadkit">module</a>
-</li>
-      </ul></li>
-      <li>
-    tsmadkit.anomaly_detection
-
-      <ul>
-        <li><a href="api/tsmadkit.html#module-tsmadkit.anomaly_detection">module</a>
-</li>
-      </ul></li>
-      <li>
-    tsmadkit.anomaly_result
-
-      <ul>
-        <li><a href="api/tsmadkit.html#module-tsmadkit.anomaly_result">module</a>
 </li>
       </ul></li>
       <li>
@@ -852,9 +839,9 @@
 <h2 id="V">V</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection.validate_config">validate_config() (tsmadkit.anomaly_detection.AnomalyDetection class method)</a>
+      <li><a href="api/tsmadkit.html#tsmadkit.AnomalyDetection.validate_config">validate_config() (tsmadkit.AnomalyDetection class method)</a>
 </li>
-      <li><a href="api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection.validate_config_from_json">validate_config_from_json() (tsmadkit.anomaly_detection.AnomalyDetection class method)</a>
+      <li><a href="api/tsmadkit.html#tsmadkit.AnomalyDetection.validate_config_from_json">validate_config_from_json() (tsmadkit.AnomalyDetection class method)</a>
 </li>
       <li><a href="api/tsmadkit.html#tsmadkit.data.DataDict.validate_sample_lengths">validate_sample_lengths() (tsmadkit.data.DataDict method)</a>
 </li>
@@ -873,6 +860,8 @@
       <li><a href="api/tsmadkit.html#tsmadkit.signals.SignalSet.values_at">values_at() (tsmadkit.signals.SignalSet method)</a>
 </li>
       <li><a href="api/tsmadkit.html#tsmadkit.signals.SignalSet.values_of">values_of() (tsmadkit.signals.SignalSet method)</a>
+</li>
+      <li><a href="api/tsmadkit.html#tsmadkit.config.AlgorithmConfig.verify_parameter_names">verify_parameter_names() (tsmadkit.config.AlgorithmConfig class method)</a>
 </li>
       <li><a href="api/tsmadkit.html#tsmadkit.config.SignalsConfig.verify_unique_names">verify_unique_names() (tsmadkit.config.SignalsConfig method)</a>
 </li>

@@ -10,7 +10,7 @@
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
-      <link rel="stylesheet" type="text/css" href="../../../../_static/treeview.css?v=f579613a" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/treeview.css?v=f8e9195c" />
 
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
@@ -156,10 +156,12 @@
 <p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../../../api/tsmadkit.html">tsmadkit</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../api/tsmadkit.html#module-tsmadkit">Package</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../../../api/tsmadkit.html#module-tsmadkit.anomaly_detection">Core modules</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../../../api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../../api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/tsmadkit.html#main-classes">Main classes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/tsmadkit.html#tsmadkit.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../../api/tsmadkit.html#tsmadkit.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../api/tsmadkit.html#module-tsmadkit.config">Core modules</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/tsmadkit.html#tsmadkit.config.SignalsConfig"><code class="docutils literal notranslate"><span class="pre">SignalsConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/tsmadkit.html#tsmadkit.config.ModelConfig"><code class="docutils literal notranslate"><span class="pre">ModelConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/tsmadkit.html#tsmadkit.config.ReferenceStateConfig"><code class="docutils literal notranslate"><span class="pre">ReferenceStateConfig</span></code></a></li>
@@ -189,7 +191,6 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../api/tsmadalg.html">tsmadalg</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../../../api/tsmadalg.html#module-tsmadalg">Package</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../api/tsmadalg.html#module-tsmadalg.tools.registry">Registry and CLI</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/tsmadalg.html#tsmadalg.tools.registry.list_algorithms"><code class="docutils literal notranslate"><span class="pre">list_algorithms()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../api/tsmadalg.html#tsmadalg.tools.registry.get_algorithm_class"><code class="docutils literal notranslate"><span class="pre">get_algorithm_class()</span></code></a></li>
@@ -303,7 +304,7 @@
 <span class="sd">        List of context signal names to include in the example config. If None, no context signals will be included.</span>
 <span class="sd">    output_dir : Path or str, optional</span>
 <span class="sd">        Directory where the algorithm folder will be created. If None, defaults to</span>
-<span class="sd">        the tsmadalg.algorithms package directory.</span>
+<span class="sd">        the current working directory.</span>
 <span class="sd">    overwrite : bool, default=False</span>
 <span class="sd">        If True, overwrite existing files. If False, raise an error if the directory</span>
 <span class="sd">        already exists.</span>
@@ -316,8 +317,8 @@
 <span class="sd">    Raises</span>
 <span class="sd">    ------</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If algorithm_name is invalid, if model_source is provided without model_path,</span>
-<span class="sd">        or if the directory already exists and overwrite=False.</span>
+<span class="sd">        If algorithm_name is invalid, or if only one of model_source and</span>
+<span class="sd">        model_path is provided.</span>
 <span class="sd">    FileExistsError</span>
 <span class="sd">        If the algorithm directory already exists and overwrite=False.</span>
 <span class="sd">    """</span>
@@ -330,37 +331,11 @@
     <span class="c1"># Convert to class name (PascalCase)</span>
     <span class="n">class_name</span> <span class="o">=</span> <span class="n">_to_pascal_case</span><span class="p">(</span><span class="n">algorithm_name</span><span class="p">)</span>
 
-    <span class="c1"># Determine output directory</span>
-    <span class="k">if</span> <span class="n">output_dir</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">algorithms_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">algorithms</span><span class="o">.</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">algorithms_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">output_dir</span><span class="p">)</span>
-
-    <span class="n">algorithm_dir</span> <span class="o">=</span> <span class="n">algorithms_dir</span> <span class="o">/</span> <span class="n">dir_name</span>
-
-    <span class="c1"># Check if directory already exists</span>
-    <span class="k">if</span> <span class="n">algorithm_dir</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">overwrite</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">FileExistsError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"Algorithm directory '</span><span class="si">{</span><span class="n">algorithm_dir</span><span class="si">}</span><span class="s2">' already exists. "</span>
-            <span class="s2">"Set overwrite=True to overwrite existing files."</span>
-        <span class="p">)</span>
-
-    <span class="c1"># Create directory structure</span>
-    <span class="n">algorithm_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-
-    <span class="c1"># Create __init__.py, re-exporting the class</span>
-    <span class="n">init_file</span> <span class="o">=</span> <span class="n">algorithm_dir</span> <span class="o">/</span> <span class="s2">"__init__.py"</span>
-    <span class="n">init_file</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="sa">f</span><span class="s2">"from .main import </span><span class="si">{</span><span class="n">class_name</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
-
-    <span class="c1"># Create main.py with template class</span>
+    <span class="c1"># Build and validate the file contents first, so an invalid argument creates nothing</span>
     <span class="n">main_template</span> <span class="o">=</span> <span class="n">_generate_main_template</span><span class="p">(</span>
         <span class="n">class_name</span><span class="o">=</span><span class="n">class_name</span><span class="p">,</span>
         <span class="n">version</span><span class="o">=</span><span class="n">version</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">main_file</span> <span class="o">=</span> <span class="n">algorithm_dir</span> <span class="o">/</span> <span class="s2">"main.py"</span>
-    <span class="n">main_file</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">main_template</span><span class="p">)</span>
-
-    <span class="c1"># Create example_config.json with template config</span>
     <span class="n">config_dict</span> <span class="o">=</span> <span class="n">_generate_config_dict</span><span class="p">(</span>
         <span class="n">algorithm_name</span><span class="o">=</span><span class="n">algorithm_name</span><span class="p">,</span>
         <span class="n">target_signals</span><span class="o">=</span><span class="n">target_signals</span> <span class="ow">or</span> <span class="p">[</span><span class="s2">"SIGNAL_1"</span><span class="p">,</span> <span class="s2">"SIGNAL_2"</span><span class="p">],</span>
@@ -371,16 +346,47 @@
         <span class="n">anomaly_classes</span><span class="o">=</span><span class="n">anomaly_classes</span><span class="p">,</span>
         <span class="n">artifacts</span><span class="o">=</span><span class="n">artifacts</span><span class="p">,</span>
     <span class="p">)</span>
+
+    <span class="c1"># Determine output directory</span>
+    <span class="n">algorithms_dir</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span> <span class="k">if</span> <span class="n">output_dir</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">Path</span><span class="p">(</span><span class="n">output_dir</span><span class="p">)</span>
+
+    <span class="n">algorithm_dir</span> <span class="o">=</span> <span class="n">algorithms_dir</span> <span class="o">/</span> <span class="n">dir_name</span>
+
+    <span class="c1"># Check if directory already exists</span>
+    <span class="k">if</span> <span class="n">algorithm_dir</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">overwrite</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">FileExistsError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Algorithm directory '</span><span class="si">{</span><span class="n">algorithm_dir</span><span class="si">}</span><span class="s2">' already exists. "</span>
+            <span class="s2">"Use overwrite=True (--overwrite on the command line) to overwrite existing files."</span>
+        <span class="p">)</span>
+
+    <span class="c1"># Create directory structure</span>
+    <span class="n">algorithm_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="c1"># Create __init__.py, re-exporting the class</span>
+    <span class="n">init_file</span> <span class="o">=</span> <span class="n">algorithm_dir</span> <span class="o">/</span> <span class="s2">"__init__.py"</span>
+    <span class="n">init_file</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="sa">f</span><span class="s2">"from .main import </span><span class="si">{</span><span class="n">class_name</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="c1"># Create main.py with template class</span>
+    <span class="n">main_file</span> <span class="o">=</span> <span class="n">algorithm_dir</span> <span class="o">/</span> <span class="s2">"main.py"</span>
+    <span class="n">main_file</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">main_template</span><span class="p">)</span>
+
+    <span class="c1"># Create example_config.json with template config</span>
     <span class="n">config_file</span> <span class="o">=</span> <span class="n">algorithm_dir</span> <span class="o">/</span> <span class="s2">"example_config.json"</span>
     <span class="n">config_file</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">config_dict</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
 
     <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[bold green]✓[/bold green] Created algorithm template: [cyan]</span><span class="si">{</span><span class="n">algorithm_dir</span><span class="si">}</span><span class="s2">[/cyan]"</span><span class="p">)</span>
     <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  [bold]•[/bold] Class: [yellow]</span><span class="si">{</span><span class="n">class_name</span><span class="si">}</span><span class="s2">[/yellow]"</span><span class="p">)</span>
     <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  [bold]•[/bold] Config: [blue]</span><span class="si">{</span><span class="n">config_file</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">[/blue]"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">output_dir</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="c1"># Algorithms of the catalog declare an extra, other algorithms must be discoverable</span>
+    <span class="k">if</span> <span class="n">algorithms_dir</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span> <span class="o">==</span> <span class="n">Path</span><span class="p">(</span><span class="n">algorithms</span><span class="o">.</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">resolve</span><span class="p">():</span>
         <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"  [bold]•[/bold] Declare its dependencies as the [magenta]</span><span class="si">{</span><span class="n">dir_name</span><span class="si">}</span><span class="s2">[/magenta] extra "</span>
             <span class="s2">"in tsmadalg's pyproject.toml, and add that extra to the [magenta]algorithms[/magenta] extra"</span>
+        <span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"  [bold]•[/bold] Add [magenta]</span><span class="si">{</span><span class="n">algorithms_dir</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="si">}</span><span class="s2">[/magenta] to the "</span>
+            <span class="s2">"[magenta]TSMADALG_EXT_PATH[/magenta] environment variable for tsmadalg to discover it"</span>
         <span class="p">)</span>
 
     <span class="k">return</span> <span class="n">algorithm_dir</span></div>
@@ -399,7 +405,8 @@
     <span class="c1"># Insert underscores before uppercase letters (except first)</span>
     <span class="n">s1</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="s1">'(.)([A-Z][a-z]+)'</span><span class="p">,</span> <span class="sa">r</span><span class="s1">'\1_\2'</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
     <span class="n">s2</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="s1">'([a-z0-9])([A-Z])'</span><span class="p">,</span> <span class="sa">r</span><span class="s1">'\1_\2'</span><span class="p">,</span> <span class="n">s1</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">s2</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+    <span class="c1"># Hyphens are not allowed in Python package names</span>
+    <span class="k">return</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="s1">'[-_]+'</span><span class="p">,</span> <span class="s1">'_'</span><span class="p">,</span> <span class="n">s2</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_validate_algorithm_name</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>

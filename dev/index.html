@@ -11,7 +11,7 @@
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
-      <link rel="stylesheet" type="text/css" href="_static/treeview.css?v=f579613a" />
+      <link rel="stylesheet" type="text/css" href="_static/treeview.css?v=f8e9195c" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
@@ -158,10 +158,12 @@
 <p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="api/tsmadkit.html">tsmadkit</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="api/tsmadkit.html#module-tsmadkit">Package</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/tsmadkit.html#module-tsmadkit.anomaly_detection">Core modules</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/tsmadkit.html#main-classes">Main classes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/tsmadkit.html#tsmadkit.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/tsmadkit.html#tsmadkit.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="api/tsmadkit.html#module-tsmadkit.config">Core modules</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/tsmadkit.html#tsmadkit.config.SignalsConfig"><code class="docutils literal notranslate"><span class="pre">SignalsConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/tsmadkit.html#tsmadkit.config.ModelConfig"><code class="docutils literal notranslate"><span class="pre">ModelConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/tsmadkit.html#tsmadkit.config.ReferenceStateConfig"><code class="docutils literal notranslate"><span class="pre">ReferenceStateConfig</span></code></a></li>
@@ -191,7 +193,6 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="api/tsmadalg.html">tsmadalg</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="api/tsmadalg.html#module-tsmadalg">Package</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/tsmadalg.html#module-tsmadalg.tools.registry">Registry and CLI</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/tsmadalg.html#tsmadalg.tools.registry.list_algorithms"><code class="docutils literal notranslate"><span class="pre">list_algorithms()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/tsmadalg.html#tsmadalg.tools.registry.get_algorithm_class"><code class="docutils literal notranslate"><span class="pre">get_algorithm_class()</span></code></a></li>
@@ -244,7 +245,7 @@ this repository:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">tsmadkit</span></code> is the framework layer. It defines the base class,
 configuration rules, preprocessing helpers, and the standardized
-<code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyResult</span></code> output object used by every detector.</p></li>
+<a class="reference internal" href="api/tsmadkit.html#tsmadkit.AnomalyResult" title="tsmadkit.AnomalyResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyResult</span></code></a> output object used by every detector.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">tsmadalg</span></code> is the catalog layer. It discovers algorithms packaged under
 <code class="docutils literal notranslate"><span class="pre">tsmadalg.algorithms</span></code>, tracks their availability in a registry, exposes a
 small CLI, and ships concrete implementations built on top of <code class="docutils literal notranslate"><span class="pre">tsmadkit</span></code>.</p></li>
@@ -295,7 +296,7 @@ function signatures.</p></li>
 <h2>Quick Orientation<a class="headerlink" href="#quick-orientation" title="Link to this heading"></a></h2>
 <p>The most important ideas to keep in mind are:</p>
 <ul class="simple">
-<li><p>Every detector is a subclass of <code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyDetection</span></code>.</p></li>
+<li><p>Every detector is a subclass of <a class="reference internal" href="api/tsmadkit.html#tsmadkit.AnomalyDetection" title="tsmadkit.AnomalyDetection"><code class="xref py py-class docutils literal notranslate"><span class="pre">tsmadkit.AnomalyDetection</span></code></a>.</p></li>
 <li><p>Every detector is configured from a JSON file that follows the schema
 documented in <a class="reference internal" href="guides/configuration.html"><span class="doc">Configuration Files</span></a>.</p></li>
 <li><p>Configuration signal roles are split between <code class="docutils literal notranslate"><span class="pre">signals.targets</span></code> and
