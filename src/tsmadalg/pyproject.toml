@@ -10,15 +10,47 @@ authors = [
 ]
 readme = "README.md"
 license = "LGPL-3.0-or-later"
+license-files = ["COPYING", "COPYING.LESSER"]
 requires-python = ">=3.10"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Physics",
+]
 dynamic = ["version"]
 dependencies = [
-    "tsmadkit",
+    "tsmadkit>=0.1,<0.2",
+    "rich",
 ]
 
 [project.optional-dependencies]
-tools = [
-    "rich"
+# One extra per algorithm under tsmadalg/algorithms/, named after its folder
+ech_collector = [
+    "tsfel",
+    "scipy",
+    "scikit-learn"
+]
+mag_power_supply = [
+    "torch",
+    "pytorch_lightning",
+    "torchmetrics",
+    "FrEIA",
+    "pandas",
+    "scipy",
+    "matplotlib"
+]
+algorithms = [
+    "tsmadalg[ech_collector,mag_power_supply]"
 ]
 dev = [
     "pytest",
@@ -47,4 +79,5 @@ where = ["."]
 ]
 
 [project.urls]
-repository = "https://github.com/iterorganization/TSM-Anomaly-Detection"
+Documentation = "https://iterorganization.github.io/TSM-Anomaly-Detection/"
+Repository = "https://github.com/iterorganization/TSM-Anomaly-Detection"

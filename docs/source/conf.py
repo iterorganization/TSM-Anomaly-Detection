@@ -2,6 +2,9 @@ from pathlib import Path
 import shutil
 import sys
 import os
+import tomllib
+
+from packaging.requirements import Requirement
 
 # -- Path setup --------------------------------------------------------------
 
@@ -12,6 +15,9 @@ GENERATED_ALGO_DIR = DOCS_SOURCE / "algorithms" / "generated"
 
 sys.path.insert(0, str(ROOT / "src" / "tsmadkit"))
 sys.path.insert(0, str(ROOT / "src" / "tsmadalg"))
+
+import tsmadalg  # noqa: E402
+import tsmadkit  # noqa: E402
 
 
 # -- Project information -----------------------------------------------------
@@ -32,6 +38,7 @@ extensions = [
 	'sphinx.ext.napoleon',
     'sphinx.ext.viewcode',
     'sphinx.ext.intersphinx',
+    'sphinx.ext.graphviz',
     'sphinx_copybutton',
     "sphinx_treeview",
 	'sphinx_rtd_theme',
@@ -59,11 +66,42 @@ autoclass_content = 'both'
 # sort members by the order they appear in source files
 autodoc_member_order = 'bysource'
 
+# Import names of the algorithm dependencies whose distribution name differs,
+# other than by "-" replaced with "_"
+IMPORT_NAMES = {"scikit-learn": "sklearn"}
+
+
+def get_algorithm_dependencies() -> list[str]:
+    """
+    Return the import names of the algorithm dependencies.
+
+    They are read from the extra that each algorithm package declares, under
+    its own name, in ``src/tsmadalg/pyproject.toml``.
+
+    Returns
+    -------
+    list[str]
+        Sorted top-level import names of the algorithm dependencies.
+    """
+    pyproject = tomllib.loads((ROOT / "src" / "tsmadalg" / "pyproject.toml").read_text(encoding="utf-8"))
+    extras = pyproject["project"]["optional-dependencies"]
+
+    names = set()
+    for algo_dir in ALGORITHMS_DIR.iterdir():
+        for line in extras.get(algo_dir.name, []):
+            name = Requirement(line).name
+            names.add(IMPORT_NAMES.get(name, name.replace("-", "_")))
+    return sorted(names)
+
+
 # Algorithm-specific dependencies are not needed to document the algorithms
-autodoc_mock_imports = ["tsfel", "scipy", "sklearn", "torch", "mag_ps_cinn"]
+autodoc_mock_imports = get_algorithm_dependencies()
 
 # The name of the Pygments (syntax highlighting) style to use.
 pygments_style = 'sphinx'
+
+# Diagrams under diagrams/ are rendered by Graphviz (vector output in HTML and PDF)
+graphviz_output_format = 'svg'
 
 
 # -- Options for HTML output -------------------------------------------------
@@ -77,18 +115,21 @@ html_theme_options = {
 }
 
 # Version menu (_templates/versions.html), filled from the versions.json
-# published by the documentation workflow
+# published by the documentation workflow, and showing the documented package versions
 html_context = {
     "docs_version": os.environ.get("DOCS_VERSION", "dev"),
     "versions_url": "https://iterorganization.github.io/TSM-Anomaly-Detection/versions.json",
+    "tsmadalg_version": tsmadalg.__version__,
+    "tsmadkit_version": tsmadkit.__version__,
 }
 
 
 # -- Options for intersphinx extension ---------------------------------------
 
-# Example configuration for intersphinx: refer to the Python standard library.
+# Link Python and NumPy types to their own documentation
 intersphinx_mapping = {
 	'python': ('https://docs.python.org/3', None),
+	'numpy': ('https://numpy.org/doc/stable/', None),
 }
 
 

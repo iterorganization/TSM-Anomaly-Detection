@@ -22,4 +22,5 @@ class ${class_name}(AnomalyDetection):
         # Access model, if loaded, via: self.model
 
         is_anomaly = False
-        return AnomalyResult(is_anomaly=is_anomaly)
+        scores = {"anomaly": 0.0}  # TODO: Replace with the anomaly score(s) of your algorithm
+        return AnomalyResult(is_anomaly=is_anomaly, scores=scores)

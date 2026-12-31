@@ -1,13 +1,13 @@
-# Installation
+# `mag_ps_cinn`
 
-1. Install the dependencies listed in `requirements.txt` with the following command:
+> **Warning:** this is legacy code, inherited from the original development of the cINN.
+> A major refactoring is planned, so expect its structure and contents to change.
 
-```
-pip install -r requirements.txt
-```
+This folder holds the `mag_ps_cinn` code (cINN model, data reading, and shot emulators) used by the `mag_power_supply` algorithm.
+It is shipped as part of `tsmadalg` and imported relatively by `main.py` (`from .src.mag_ps_cinn.model import PsCINN`), so it does not need to be installed separately.
 
-2. Install the `mag_ps_cinn` package locally with the following command:
+Its dependencies are declared in the `mag_power_supply` extra of `tsmadalg`:
 
-```
-pip install -e .
+```bash
+pip install tsmadalg[mag_power_supply]
 ```

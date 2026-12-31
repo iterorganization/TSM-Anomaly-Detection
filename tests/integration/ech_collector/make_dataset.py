@@ -93,7 +93,7 @@ def main():
             seed=pulse_seed,
         )
         path = output_dir / f"{pulse_number:04}{suffix}.h5"
-        write_hdf5_input_data(path, data)
+        write_hdf5_input_data(data, path)
         files.append(path)
 
     print(f"Wrote {len(files)} files to {output_dir}")

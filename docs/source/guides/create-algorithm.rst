@@ -164,12 +164,15 @@ loads and validates the configuration, and stores the attributes described in
 ``setup()``
 ~~~~~~~~~~~
 
-Call ``setup()`` once after construction and before inference. Its default
+Call ``setup()`` once after construction and before inference; ``detect()``
+raises ``RuntimeError`` if it has not completed successfully. Its default
 behavior (built-in model loading, reference-state preparation) is described in
 :doc:`/architecture`. Override it only when your model needs a custom loading
 procedure (``model.source: "custom"``) or you need extra one-time
 preprocessing, and call ``super().setup()`` from your override if you still
-need the default behavior.
+need the default behavior. With a custom model, for example, load it in your
+override and call ``super().setup()`` so that a configured reference state is
+still prepared.
 
 ``detect()``
 ~~~~~~~~~~~~
@@ -182,10 +185,12 @@ need the default behavior.
 Populate ``AnomalyResult`` Deliberately
 ---------------------------------------
 
-``AnomalyResult`` can carry more than a binary decision: ``label``, ``scores``,
-``sources``, and ``message`` are all optional context on top of the required
-``is_anomaly`` flag. Downstream systems should rely on ``is_anomaly`` as the
-primary warning flag, with the other fields treated as contextual metadata.
+``AnomalyResult`` can carry more than a binary decision. Every result must set
+``is_anomaly`` and ``scores``, while ``label``, ``time_min``, ``time_max``,
+``sources``, ``details``, and ``message`` are optional context. Downstream
+systems should rely on ``is_anomaly`` as the primary warning flag and on
+``scores`` for an initial severity estimate, with the other fields treated as
+contextual metadata.
 
 Use Models Carefully
 ---------------------
@@ -262,12 +267,35 @@ discovered: list its parent directory in the ``TSMADALG_EXT_PATH``
 environment variable (see :doc:`/architecture`) and it is picked up the same
 way.
 
+Declaring Dependencies
+----------------------
+
+An algorithm under ``tsmadalg/algorithms`` declares its dependencies in
+``src/tsmadalg/pyproject.toml``, as an extra named after the algorithm
+package, and that extra is added to the ``algorithms`` extra:
+
+.. code-block:: toml
+
+   [project.optional-dependencies]
+   my_algorithm = ["scikit-learn"]
+   algorithms = ["tsmadalg[ech_collector,mag_power_supply,my_algorithm]"]
+
+Users then install the algorithm dependencies with
+``pip install tsmadalg[my_algorithm]``, and ``tsmadalg list`` suggests this
+command when one of them is missing. A unit test checks that every algorithm
+package has its own extra, included in ``algorithms``. It reads the installed package
+metadata, so reinstall ``tsmadalg`` after changing the extras.
+
+Algorithms discovered through ``TSMADALG_EXT_PATH`` do not need an extra.
+
 Using the Template Generator
 ----------------------------
 
 The fastest way to start is ``tsmadalg create my_detector``, which generates
-the package skeleton described above. See :doc:`/guides/cli` for the full
-list of ``create`` options.
+the package skeleton described above in the current directory. Run it from
+``src/tsmadalg/tsmadalg/algorithms`` to add the algorithm to the catalog, or
+add the parent directory of the new package to ``TSMADALG_EXT_PATH``. See
+:doc:`/guides/cli` for the full list of ``create`` options.
 
 Checklist
 ---------
@@ -276,6 +304,8 @@ Before considering a new algorithm package complete, confirm that:
 
 - the package is located directly under ``tsmadalg/algorithms``
 - ``main.py`` defines a detector subclass, re-exported by ``__init__.py``
+- its dependencies are declared as an extra named after the package, included
+  in the ``algorithms`` extra
 - ``example_config.json`` validates against the framework schema
 - ``detect()`` returns :class:`tsmadkit.AnomalyResult`
 - ``setup()`` is called before inference

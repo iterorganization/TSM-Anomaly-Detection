@@ -10,6 +10,9 @@ from dataclasses import dataclass
 from typing import Iterable, Any
 
 import numpy as np
+from pydantic import ValidationError
+
+from tsmadkit.data import DataDict
 
 
 @dataclass(frozen=True, slots=True)
@@ -140,23 +143,37 @@ class SignalSet:
             Input payload with ``time`` and ``values`` keys.
         signal_spec : SignalSpec
             Signal roles and canonical signal ordering.
-        dtype : np.dtype, default=np.float64
-            Data type used when converting time and signal values to arrays.
+        dtype : numpy.dtype, default=np.float64
+            Data type used when converting signal values to arrays. ``time``
+            keeps the type it is given, e.g. integer nanosecond timestamps.
+
+        Raises
+        ------
+        ValueError
+            If a declared signal is missing from ``data_dict``, or if the
+            converted data does not pass
+            :class:`~tsmadkit.data.DataDict` validation, e.g. ``time`` is not
+            one-dimensional or the first axis of a declared signal does not match
+            the number of samples of ``time``.
         """
         self._signal_spec = signal_spec
 
-        # Normalize the input payload and build the name lookup table
-        time = np.asarray(data_dict["time"], dtype=dtype) # TODO: consider keeping time in original dtype if as integer (i.e. nanosecond timestamps)
+        # Convert time and each declared signal in canonical target-then-context order
+        time = np.asarray(data_dict["time"])
         values_map = data_dict["values"]
         names = signal_spec.all
         n_signals = len(names)
-
-        # Convert each declared signal in canonical target-then-context order
         name_to_idx = {name: i for i, name in enumerate(names)}
-        rows: list[np.ndarray] = []
-        for name in names:
-            row = np.asarray(values_map[name], dtype=dtype)
-            rows.append(row)
+        missing = [name for name in names if name not in values_map]
+        if missing:
+            raise ValueError(f"Signals missing from the input data: {missing}")
+        rows = [np.asarray(values_map[name], dtype=dtype) for name in names]
+
+        # Validate on arrays, so DataDict only compares shapes
+        try:
+            DataDict.model_validate({"time": time, "values": dict(zip(names, rows))})
+        except ValidationError as exc:
+            raise ValueError(f"Invalid input data: {exc}") from None
 
         # Use a dense stack when shapes allow it, otherwise preserve heterogeneity
         can_stack = all(row.shape[1:] == rows[0].shape[1:] for row in rows)
@@ -380,7 +397,7 @@ class SignalSet:
             Names of the context signals.
         signal_spec : SignalSpec | None, optional
             Signal specification. If provided, 'targets' and 'context' must be empty.
-        dtype : np.dtype, optional
+        dtype : numpy.dtype, optional
             Data type for the signal values.
 
         Returns

@@ -12,20 +12,26 @@ pip install -e .
 
 ## Optional Dependencies
 
-The CLI (`tsmadalg list`/`create`/`run`) depends on `rich`, which is declared as an optional extra rather than a core dependency:
+Each algorithm under `tsmadalg/algorithms/` declares its dependencies as an extra named after the algorithm.
+For example, the following command installs the dependencies of the `ech_collector` algorithm:
 
 ```bash
-pip install -e .[tools]
+pip install -e .[ech_collector]
 ```
+
+**Install the dependencies of all algorithms:**
+```bash
+pip install -e .[algorithms]
+```
+
+The `torch` package (required by `mag_power_supply`) comes with several GB of CUDA libraries from PyPI.
+If GPU support is not needed, add `--extra-index-url https://download.pytorch.org/whl/cpu` to install the much smaller CPU-only build instead.
+
+An algorithm whose dependencies are missing is still listed by `tsmadalg list`, as unavailable, with the command to install its extra.
 
 **For development:**
 ```bash
 pip install -e .[dev]
-```
-
-**Install both optional dependency groups:**
-```bash
-pip install -e .[tools,dev]
 ```
 
 ## CLI tools
@@ -46,6 +52,9 @@ This generates a new algorithm directory with boilerplate code, including:
 - A Python class inheriting from `AnomalyDetection`
 - An `example_config.json` file following the required schema
 - An `__init__.py` file re-exporting the class
+
+The directory is created in the current directory, or in the one given with `--output-dir`.
+Run the command from `tsmadalg/algorithms/` to add the algorithm to the catalog, or add the parent directory of the new algorithm to the `TSMADALG_EXT_PATH` environment variable for the registry to discover it.
 
 Additional options:
 ```bash
@@ -81,6 +90,18 @@ tsmadalg/
         ├── main.py
         └── example_config.json
 ```
+
+Declare the algorithm dependencies in `pyproject.toml`, as an extra named after the algorithm folder, and add that extra to the `algorithms` extra:
+
+```toml
+[project.optional-dependencies]
+my_new_algo = ["scikit-learn"]
+algorithms = ["tsmadalg[ech_collector,mag_power_supply,my_new_algo]"]
+```
+
+A unit test checks that every algorithm under `tsmadalg/algorithms/` has its own extra, included in `algorithms`.
+It reads the installed package metadata, so reinstall `tsmadalg` (`pip install -e .`) after changing the extras.
+Algorithms discovered through `TSMADALG_EXT_PATH` do not need an extra.
 
 When these conditions are met:
 - The algorithm will be discovered by the registry (`tsmadalg.tools.registry`), used by `tsmadalg list` and `tsmadalg run`.

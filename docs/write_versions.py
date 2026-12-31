@@ -1,8 +1,9 @@
 """Write the version list and the root redirect of the online documentation.
 
 The published versions are ``stable`` (``main`` branch), ``dev`` (``dev``
-branch), and one version per release tag ``vX.Y.Z``. The list is written to
-``versions.json``, which is read by the version menu of every page.
+branch), and one version per ``tsmadalg`` release tag ``tsmadalg-vX.Y.Z``.
+The list is written to ``versions.json``, which is read by the version menu of
+every page.
 
 Usage: ``python docs/write_versions.py <site directory>``
 """
@@ -20,7 +21,7 @@ site.mkdir(parents=True, exist_ok=True)
 
 tags = subprocess.run(["git", "tag", "--list"], capture_output=True, text=True, check=True).stdout.split()
 releases = sorted(
-    (tag[1:] for tag in tags if re.fullmatch(r"v\d+\.\d+\.\d+", tag)),
+    (tag.removeprefix("tsmadalg-v") for tag in tags if re.fullmatch(r"tsmadalg-v\d+\.\d+\.\d+", tag)),
     key=lambda version: [int(part) for part in version.split(".")],
     reverse=True,
 )

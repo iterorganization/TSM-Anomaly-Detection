@@ -63,7 +63,7 @@ def generate_algorithm_template(
         List of context signal names to include in the example config. If None, no context signals will be included.
     output_dir : Path or str, optional
         Directory where the algorithm folder will be created. If None, defaults to
-        the tsmadalg.algorithms package directory.
+        the current working directory.
     overwrite : bool, default=False
         If True, overwrite existing files. If False, raise an error if the directory
         already exists.
@@ -76,8 +76,8 @@ def generate_algorithm_template(
     Raises
     ------
     ValueError
-        If algorithm_name is invalid, if model_source is provided without model_path,
-        or if the directory already exists and overwrite=False.
+        If algorithm_name is invalid, or if only one of model_source and
+        model_path is provided.
     FileExistsError
         If the algorithm directory already exists and overwrite=False.
     """
@@ -90,37 +90,11 @@ def generate_algorithm_template(
     # Convert to class name (PascalCase)
     class_name = _to_pascal_case(algorithm_name)
 
-    # Determine output directory
-    if output_dir is None:
-        algorithms_dir = Path(algorithms.__file__).parent
-    else:
-        algorithms_dir = Path(output_dir)
-
-    algorithm_dir = algorithms_dir / dir_name
-
-    # Check if directory already exists
-    if algorithm_dir.exists() and not overwrite:
-        raise FileExistsError(
-            f"Algorithm directory '{algorithm_dir}' already exists. "
-            "Set overwrite=True to overwrite existing files."
-        )
-
-    # Create directory structure
-    algorithm_dir.mkdir(parents=True, exist_ok=True)
-
-    # Create __init__.py, re-exporting the class
-    init_file = algorithm_dir / "__init__.py"
-    init_file.write_text(f"from .main import {class_name}\n")
-
-    # Create main.py with template class
+    # Build and validate the file contents first, so an invalid argument creates nothing
     main_template = _generate_main_template(
         class_name=class_name,
         version=version,
     )
-    main_file = algorithm_dir / "main.py"
-    main_file.write_text(main_template)
-
-    # Create example_config.json with template config
     config_dict = _generate_config_dict(
         algorithm_name=algorithm_name,
         target_signals=target_signals or ["SIGNAL_1", "SIGNAL_2"],
@@ -131,12 +105,48 @@ def generate_algorithm_template(
         anomaly_classes=anomaly_classes,
         artifacts=artifacts,
     )
+
+    # Determine output directory
+    algorithms_dir = Path.cwd() if output_dir is None else Path(output_dir)
+
+    algorithm_dir = algorithms_dir / dir_name
+
+    # Check if directory already exists
+    if algorithm_dir.exists() and not overwrite:
+        raise FileExistsError(
+            f"Algorithm directory '{algorithm_dir}' already exists. "
+            "Use overwrite=True (--overwrite on the command line) to overwrite existing files."
+        )
+
+    # Create directory structure
+    algorithm_dir.mkdir(parents=True, exist_ok=True)
+
+    # Create __init__.py, re-exporting the class
+    init_file = algorithm_dir / "__init__.py"
+    init_file.write_text(f"from .main import {class_name}\n")
+
+    # Create main.py with template class
+    main_file = algorithm_dir / "main.py"
+    main_file.write_text(main_template)
+
+    # Create example_config.json with template config
     config_file = algorithm_dir / "example_config.json"
     config_file.write_text(json.dumps(config_dict, indent=4) + "\n")
 
     console.print(f"[bold green]✓[/bold green] Created algorithm template: [cyan]{algorithm_dir}[/cyan]")
     console.print(f"  [bold]•[/bold] Class: [yellow]{class_name}[/yellow]")
     console.print(f"  [bold]•[/bold] Config: [blue]{config_file.name}[/blue]")
+    # Algorithms of the catalog declare an extra, other algorithms must be discoverable
+    if algorithms_dir.resolve() == Path(algorithms.__file__).parent.resolve():
+        console.print(
+            f"  [bold]•[/bold] Declare its dependencies as the [magenta]{dir_name}[/magenta] extra "
+            "in tsmadalg's pyproject.toml, and add that extra to the [magenta]algorithms[/magenta] extra"
+        )
+    else:
+        console.print(
+            f"  [bold]•[/bold] Add [magenta]{algorithms_dir.resolve()}[/magenta] to the "
+            "[magenta]TSMADALG_EXT_PATH[/magenta] environment variable for tsmadalg to discover it"
+        )
 
     return algorithm_dir
 
@@ -153,7 +163,8 @@ def _to_snake_case(name: str) -> str:
     # Insert underscores before uppercase letters (except first)
     s1 = re.sub('(.)([A-Z][a-z]+)', r'\1_\2', name)
     s2 = re.sub('([a-z0-9])([A-Z])', r'\1_\2', s1)
-    return s2.lower()
+    # Hyphens are not allowed in Python package names
+    return re.sub('[-_]+', '_', s2).lower()
 
 
 def _validate_algorithm_name(name: str) -> None:

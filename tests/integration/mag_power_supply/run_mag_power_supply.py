@@ -1,13 +1,9 @@
 """
-Run ECHCollector on generated anomalous and baseline synthetic pulses.
+Run mag_power_supply on generated anomalous and baseline synthetic detection windows.
 """
 
 import argparse
 from pathlib import Path
-
-
-# Pytest will not collect this as a test
-__test__ = False
 
 
 def parse_args():
@@ -15,7 +11,7 @@ def parse_args():
     parser.add_argument(
         "--config",
         default="config.json",
-        help="Path to the ech_collector detector configuration JSON.",
+        help="Path to the mag_power_supply detector configuration JSON.",
     )
     parser.add_argument(
         "--data-root",
@@ -35,21 +31,18 @@ def parse_args():
     parser.add_argument(
         "--fail-on-miss",
         action="store_true",
-        help="Exit with a non-zero status when any *-a.h5 pulse is not flagged.",
+        help="Exit with a non-zero status when any *-a.h5 window is not flagged.",
     )
     parser.add_argument(
         "--fail-on-false-positive",
         action="store_true",
-        help="Exit with a non-zero status when any baseline pulse is flagged.",
+        help="Exit with a non-zero status when any baseline window is flagged.",
     )
     return parser.parse_args()
 
 
 def main():
     args = parse_args()
-
-    # Delay heavier imports until execution, so --help stays lightweight
-    from tsmadalg.algorithms.ech_collector import ECHCollector
 
     config_path = Path(args.config).expanduser().resolve()
     data_root = Path(args.data_root)
@@ -64,9 +57,10 @@ def main():
     if not baseline_dir.is_absolute():
         baseline_dir = data_root / baseline_dir
 
-    detector = ECHCollector(config_path)
+    # Delay heavier imports until execution, so --help stays lightweight
+    from tsmadalg.algorithms.mag_power_supply import MAGPowerSupply
 
-    # Prepare reference history/cache before running detect on anomaly files
+    detector = MAGPowerSupply(config_path)
     detector.setup()
 
     anomalous_files = sorted(anomalous_dir.glob("*-a.h5"))
@@ -79,30 +73,30 @@ def main():
 
     missed = run_detector(detector, anomalous_files, expected_anomaly=True)
     detected = len(anomalous_files) - len(missed)
-    print(f"Detected {detected}/{len(anomalous_files)} anomalous pulses (true positives).")
+    print(f"Detected {detected}/{len(anomalous_files)} anomalous windows (true positives).")
 
     false_positives = run_detector(detector, baseline_files, expected_anomaly=False)
-    print(f"Flagged {len(false_positives)}/{len(baseline_files)} baseline pulses as anomalous (false positives).")
+    print(f"Flagged {len(false_positives)}/{len(baseline_files)} baseline windows as anomalous (false positives).")
 
     if missed and args.fail_on_miss:
-        raise SystemExit(f"Missed anomalous pulses: {', '.join(missed)}")
+        raise SystemExit(f"Missed anomalous windows: {', '.join(missed)}")
 
     if false_positives and args.fail_on_false_positive:
-        raise SystemExit(f"False positive baseline pulses: {', '.join(false_positives)}")
+        raise SystemExit(f"False positive baseline windows: {', '.join(false_positives)}")
 
 
 def run_detector(detector, files, *, expected_anomaly):
     """
-    Run detect() on each file and report pulses whose label was not as expected.
+    Run detect() on each file and report windows whose label was not as expected.
 
     Parameters
     ----------
     detector : AnomalyDetection
         Detector already prepared via setup().
     files : list of Path
-        HDF5 pulse files to evaluate.
+        HDF5 detection windows to evaluate.
     expected_anomaly : bool
-        Whether these pulses are expected to be flagged as anomalous.
+        Whether these windows are expected to be flagged as anomalous.
 
     Returns
     -------
@@ -117,9 +111,10 @@ def run_detector(detector, files, *, expected_anomaly):
         data_dict = read_hdf5_input_data(path)
         data = SignalSet(data_dict, signal_spec=detector.signal_spec)
         result = detector.detect(data)
-        score = result.scores.get("dbscan_isolation_score")
+        score = result.scores.get("max_nll")
         status = "ANOMALY" if result.is_anomaly else "NORMAL"
-        print(f"{path.name}: {status} score={score:.3f}")
+        source = f" source={result.sources}" if result.sources else ""
+        print(f"{path.name}: {status} score={score:.3f}{source}")
         if result.is_anomaly != expected_anomaly:
             mismatches.append(path.name)
     return mismatches

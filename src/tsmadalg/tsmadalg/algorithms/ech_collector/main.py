@@ -46,12 +46,18 @@ class ECHCollector(AnomalyDetection):
 
         Returns
         -------
-        dict[str, ndarray or float]
+        dict[str, numpy.ndarray or float]
             Dictionary containing ``"duration"``, the active pulse duration, and
             ``"features"``, the concatenated TSFEL feature vector for all target
             signals. These values are used for both historical reference pulses
             from the configured reference state and the new pulse under
             investigation.
+
+        Raises
+        ------
+        ValueError
+            If the cathode voltage never exceeds ``Vk_threshold``, so no pulse
+            window can be found.
         """
         # Configure TSFEL for feature extraction
         tsfel_cfg = tsfel.get_features_by_domain(self.domain)
@@ -66,13 +72,18 @@ class ECHCollector(AnomalyDetection):
 
         # Determine the active window via threshold crossings of the cathode voltage (Vk)
         cathode_voltage = data[self.Vk_signal]
-        (t_start, t_end), _ = get_above_threshold_window(
+        window = get_above_threshold_window(
             time=data.time,
             signal=cathode_voltage,
             time_before=0.0,
             time_after=0.0,
             threshold=self.Vk_threshold,
         )
+        if window is None:
+            raise ValueError(
+                f"No pulse found: '{self.Vk_signal}' never exceeds Vk_threshold={self.Vk_threshold}."
+            )
+        (t_start, t_end), _ = window
         pulse_duration = t_end - t_start
 
         # Extract and concatenate features across all target signals
@@ -88,9 +99,9 @@ class ECHCollector(AnomalyDetection):
         Detect whether the current pulse is anomalous relative to reference pulses.
 
         The new gyrotron pulse and historical reference pulses are standardized,
-        filtered by variance, filtered again to remove features correlated with
-        pulse duration, projected with PCA, and clustered with DBSCAN. The new
-        pulse is considered anomalous only when its DBSCAN label is ``-1``.
+        filtered to remove constant features and features correlated with pulse
+        duration, projected with PCA, and clustered with DBSCAN. The new pulse is
+        considered anomalous only when its DBSCAN label is ``-1``.
         Non-negative labels identify normal cluster membership.
 
         The anomaly score is ``s(x) = d_k(x) / eps``, where ``x`` is the new
@@ -130,8 +141,9 @@ class ECHCollector(AnomalyDetection):
         # Scaling
         features_scaled = StandardScaler().fit_transform(features)
 
-        # Feature selection: variance threshold
-        features_selected = VarianceThreshold(threshold=self.var_threshold).fit_transform(features_scaled)
+        # Feature selection: drop constant features
+        # (their variance stays near 0 after scaling, and is 1 for all others)
+        features_selected = VarianceThreshold(threshold=0.01).fit_transform(features_scaled)
 
         # Feature selection: drop features correlated with pulse duration
         duration_correlations = np.abs(np.array([

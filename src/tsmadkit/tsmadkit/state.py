@@ -195,7 +195,8 @@ class HistoryState(ManifestState):
 
     The history manifest maps each ``*.h5`` file in the history directory to its
     current SHA-256 hash. It also knows how to load those files as
-    :class:`SignalSet` instances using the configured signal specification.
+    :class:`~tsmadkit.signals.SignalSet` instances using the configured signal
+    specification.
     """
 
     def __init__(
@@ -213,7 +214,7 @@ class HistoryState(ManifestState):
             Expected hash of the history manifest.
         signal_spec : SignalSpec, optional
             Signal specification used when loading HDF5 samples as
-            :class:`SignalSet` instances.
+            :class:`~tsmadkit.signals.SignalSet` instances.
         """
         super().__init__(path, declared_hash)
         self.signal_spec = signal_spec
@@ -223,17 +224,26 @@ class HistoryState(ManifestState):
         Refresh the history manifest from HDF5 files in the history directory.
 
         The manifest maps each ``*.h5`` file name to its current SHA-256 hash.
+
+        Raises
+        ------
+        FileNotFoundError
+            If the history directory contains no ``*.h5`` files. The existing
+            manifest is left unchanged.
         """
         entries = {
             file.name: file_sha256(file)
             for file in sorted(self.root.glob("*.h5"))
             if file.is_file()
         }
+        # An empty history cannot serve as a reference, so keep the existing manifest
+        if not entries:
+            raise FileNotFoundError(f"Reference history '{self.root}' contains no *.h5 files.")
         self.write(entries)
 
     def read(self, name: str, signal_spec: SignalSpec | None = None) -> SignalSet:
         """
-        Read a history sample as a :class:`SignalSet`.
+        Read a history sample as a :class:`~tsmadkit.signals.SignalSet`.
 
         Parameters
         ----------
@@ -323,10 +333,17 @@ class CacheState(ManifestState):
         Parameters
         ----------
         transformer : callable
-            Function that converts a history :class:`SignalSet` into a dictionary
-            of array-like cached data.
+            Function that converts a history
+            :class:`~tsmadkit.signals.SignalSet` into a dictionary of array-like
+            cached data.
         rebuild_all : bool, default=False
             Whether to rebuild every cache file regardless of dependency hashes.
+
+        Raises
+        ------
+        RuntimeError
+            If a history file cannot be read or transformed. The message names
+            the history file, and the original exception is chained.
         """
         if self.history is None:
             raise ValueError("CacheState requires a history to update.")
@@ -352,7 +369,13 @@ class CacheState(ManifestState):
 
             if needs_rebuild:
                 # Rebuild only missing or stale cache files unless a full rebuild is required
-                data = transformer(self.history.read(history_name))
+                try:
+                    data = transformer(self.history.read(history_name))
+                except Exception as exc:
+                    # Name the failing file, since the history may hold many samples
+                    raise RuntimeError(
+                        f"Could not build the cache for history file '{history_name}': {exc}"
+                    ) from exc
                 if not isinstance(data, dict):
                     raise TypeError("transform() must return a dict.")
                 np.savez(cache_path, **data)
@@ -377,7 +400,7 @@ class CacheState(ManifestState):
 
         Returns
         -------
-        dict[str, ndarray]
+        dict[str, numpy.ndarray]
             Mapping from cached field name to arrays stacked across all cache
             files.
         """
@@ -470,9 +493,10 @@ class ReferenceState:
 
         Parameters
         ----------
-        check : {"fast", "full"}
-            Check mode. ``"full"`` refreshes the history manifest from HDF5 files;
-            ``"fast"`` trusts an existing history manifest.
+        check : str
+            Check mode, ``"fast"`` or ``"full"``. ``"full"`` refreshes the
+            history manifest from HDF5 files; ``"fast"`` trusts an existing
+            history manifest.
         transformer : callable
             Function used to derive cache entries from history samples.
 
@@ -484,6 +508,14 @@ class ReferenceState:
         ``history/``, the cache manifest and its ``.npz`` files are built by
         calling `transformer` once per history sample, and the reference
         state file is written last to record what was just built.
+
+        Raises
+        ------
+        ValueError
+            If `check` is not ``"fast"`` or ``"full"``.
+        FileNotFoundError
+            If the reference history has no samples. No reference state file
+            or manifest is written in that case.
         """
         if check not in ("fast", "full"):
             raise ValueError("Reference state check must be either 'fast' or 'full'.")
@@ -496,6 +528,13 @@ class ReferenceState:
         if check == "full" or not self.history.exists:
             self.history.update()
 
+        # A trusted manifest may still be empty, which would leave detect() without reference data
+        if not self.history.entries:
+            raise FileNotFoundError(
+                f"Reference history manifest '{self.history.path}' lists no *.h5 files. "
+                'Use check="full" to rebuild it from the history directory.'
+            )
+
         # Cache updates still skip valid files unless the algorithm state changed
         self.cache.update(transformer, rebuild_all=rebuild_all)
         self.write()
@@ -506,7 +545,7 @@ class ReferenceState:
 
         The written state records the current algorithm name, version,
         configuration hash, history manifest hash, and cache manifest hash.
-        The hash of the written file is then stored in :attr:`hash`, which
+        The hash of the written file is then stored in ``hash``, which
         identifies the whole reference state.
         """
         self.root.mkdir(parents=True, exist_ok=True)
@@ -563,10 +602,11 @@ class ReferenceState:
         -------
         bool
             ``True`` when the algorithm name, version, or configuration hash has
-            changed since the previous reference state was written.
+            changed since the previous reference state was written, or when a
+            cache exists without a reference state recording what built it.
         """
         if config is None:
-            return False
+            return self.cache.exists
         return (
             config.name != self.name
             or config.version != self.version
@@ -592,12 +632,12 @@ def stack_cache_rows(rows: list[dict[str, np.ndarray]]) -> dict[str, np.ndarray]
 
     Parameters
     ----------
-    rows : list of dict[str, ndarray]
+    rows : list of dict[str, numpy.ndarray]
         Per-cache-file dictionaries loaded from ``.npz`` files.
 
     Returns
     -------
-    dict[str, ndarray]
+    dict[str, numpy.ndarray]
         Mapping from cached field name to arrays stacked along axis 0.
 
     Raises

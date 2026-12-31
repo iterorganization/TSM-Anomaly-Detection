@@ -1,14 +1,11 @@
-import json
 from pathlib import Path
-from typing import Any, TYPE_CHECKING
+from typing import Any
 
-from pydantic import BaseModel, ConfigDict
+import numpy as np
+from pydantic import BaseModel, ConfigDict, field_validator
 
 from tsmadkit.io import read_json, write_json
 from tsmadkit.types import NonEmptyStr
-
-if TYPE_CHECKING:
-    import pandas as pd
 
 
 class AnomalyResult(BaseModel):
@@ -61,6 +58,12 @@ class AnomalyResult(BaseModel):
     details: dict[NonEmptyStr, Any] | None = None
     message: NonEmptyStr | None = None
 
+    @field_validator("time_min", "time_max", "details", mode="before")
+    @classmethod
+    def _convert_numpy_values(cls, value: Any) -> Any:
+        # Python values serialize to JSON and keep integer NumPy timestamps exact
+        return _to_python(value)
+
     def to_dict(self) -> dict[str, Any]:
         """
         Convert the `AnomalyResult` object into a dictionary for easy serialization and storage.
@@ -78,7 +81,7 @@ class AnomalyResult(BaseModel):
 
         Parameters
         ----------
-        path : str or pathlib.Path
+        path : str or Path
             Output path of the JSON file.
         """
         write_json(self.to_dict(), path=path)
@@ -112,7 +115,7 @@ class AnomalyResult(BaseModel):
 
         Parameters
         ----------
-        path : str or pathlib.Path
+        path : str or Path
             Path to the JSON file.
 
         Returns
@@ -128,28 +131,13 @@ class AnomalyResult(BaseModel):
         data = read_json(path=path)
         return cls.from_dict(data)
 
-    @staticmethod
-    def to_dataframe(results: list["AnomalyResult"]) -> "pd.DataFrame":
-        """
-        Convert a list of `AnomalyResult` objects into a pandas DataFrame.
 
-        Parameters
-        ----------
-        results : list of AnomalyResult
-            List of `AnomalyResult` objects.
-
-        Returns
-        -------
-        pandas.DataFrame
-            A DataFrame where each row corresponds to an `AnomalyResult`,
-            with columns named after the dataclass fields.
-        """
-        try:
-            import pandas as pd
-        except ImportError as exc:
-            raise ImportError(
-                "pandas is required for AnomalyResult.to_dataframe(). "
-                "Install it separately with `pip install pandas`."
-            ) from exc
-
-        return pd.DataFrame([result.to_dict() for result in results])
+def _to_python(value: Any) -> Any:
+    """Recursively convert NumPy scalars and arrays into Python values."""
+    if isinstance(value, (np.generic, np.ndarray)):
+        return value.tolist()
+    if isinstance(value, dict):
+        return {key: _to_python(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_to_python(item) for item in value]
+    return value

@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from tsmadalg.tools import cli
+from tsmadalg.tools import cli, registry
 
 
 def test_parse_json_object_accepts_only_json_objects():
@@ -26,6 +26,19 @@ def test_cli_list_prints_registry_entries(fake_algorithms, capsys):
     assert "1.2.3" in output
     assert "unavailable_algorithm" in output
     assert "missing optional dependency" in output
+
+
+def test_cli_list_prints_extra_install_hint(fake_algorithms, monkeypatch, capsys):
+    """Check that the list command prints the extra name of the install hint, not as rich markup."""
+    (fake_algorithms / "missing_module_algorithm").mkdir()
+    (fake_algorithms / "missing_module_algorithm" / "__init__.py").write_text("")
+    (fake_algorithms / "missing_module_algorithm" / "main.py").write_text("import tsmadalg_missing_module\n")
+    monkeypatch.setattr(registry, "_get_extras", lambda: {"missing-module-algorithm"})
+    monkeypatch.setattr(cli.console, "width", 300)
+
+    cli.cmd_list(argparse.Namespace())
+
+    assert 'pip install "tsmadalg[missing_module_algorithm]"' in capsys.readouterr().out
 
 
 def test_cli_run_writes_detection_result(

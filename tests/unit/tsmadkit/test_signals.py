@@ -170,3 +170,23 @@ def test_signal_set_accepts_mixed_signal_dimensions(signal_spec):
     assert subset.shape == (2,)
     np.testing.assert_array_equal(subset[0], sensor_1d)
     np.testing.assert_array_equal(subset[1], sensor_video.astype(np.float64))
+
+
+@pytest.mark.parametrize(
+    ("time", "values", "message"),
+    [
+        ([0.0, 1.0, 2.0], {"sensor_0": [1.0, 2.0], "sensor_1": [1.0, 2.0], "sensor_2": [1.0, 2.0]}, "values.sensor_0"),
+        ([0.0, 1.0, 2.0], {"sensor_0": [1.0, 2.0, 3.0], "sensor_1": [[1.0, 2.0], [3.0, 4.0]], "sensor_2": [1.0, 2.0, 3.0]}, "values.sensor_1"),
+        ([0.0, 1.0, 2.0], {"sensor_0": [1.0, 2.0, 3.0], "sensor_1": [1.0, 2.0, 3.0], "sensor_2": 5.0}, "values.sensor_2"),
+        ([[0.0, 1.0], [2.0, 3.0]], {"sensor_0": [1.0, 2.0], "sensor_1": [1.0, 2.0], "sensor_2": [1.0, 2.0]}, "time: must be one-dimensional"),
+    ],
+    ids=["all-signals-too-short", "multidimensional-signal-too-short", "scalar-signal", "multidimensional-time"],
+)
+def test_signal_set_rejects_signals_not_matching_time(signal_spec, time, values, message):
+    with pytest.raises(ValueError, match=message):
+        SignalSet({"time": time, "values": values}, signal_spec)
+
+
+def test_signal_set_names_missing_signals(signal_spec):
+    with pytest.raises(ValueError, match=r"\['sensor_1', 'sensor_2'\]"):
+        SignalSet({"time": [0.0], "values": {"sensor_0": [1.0]}}, signal_spec)

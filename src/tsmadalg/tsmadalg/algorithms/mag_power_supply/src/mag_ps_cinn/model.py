@@ -130,7 +130,7 @@ class SingleShotDataset(Dataset):
             vals = self.label_df[n].values
             pos_indices = np.argwhere(vals).reshape(-1)
             for i in pos_indices:
-                self.label_df[n].iloc[i:i+self.window_size] = 1
+                self.label_df.iloc[i:i+self.window_size, self.label_df.columns.get_loc(n)] = 1
 
 
         x_tensor = torch.FloatTensor(self.sim_df[self.input_names].values)

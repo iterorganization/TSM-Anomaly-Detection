@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+import functools
 import importlib
 import json
 from pathlib import Path
@@ -23,13 +24,19 @@ class AnomalyDetection(ABC):
     and implement :meth:`detect` to define the anomaly detection logic and
     return an :class:`AnomalyResult`. The TSM POZ application (C++) calls
     :meth:`_tsm_poz_execute` instead, which wraps :meth:`detect` and returns
-    EPICS-compatible, serializable values.
+    EPICS-compatible, serializable values. Subclasses with a configured
+    reference state also implement :meth:`transform`.
 
     Typical usage:
         1. Instantiate with a configuration file or dictionary.
         2. Call :meth:`setup` once to load the model (if any).
-        3. Call :meth:`detect` with input data in :class:`SignalSet` format or call
+        3. Call :meth:`detect` with input data in
+           :class:`~tsmadkit.signals.SignalSet` format or call
            :meth:`_tsm_poz_execute` with a plain input dictionary.
+
+    Calling :meth:`detect` before :meth:`setup` has completed successfully
+    raises ``RuntimeError``. This check is added to every subclass
+    automatically, whether or not it overrides :meth:`setup`.
     """
 
     # Dynamic import of heavy packages at runtime
@@ -43,6 +50,44 @@ class AnomalyDetection(ABC):
     # Default classes for normal and anomalous behaviors
     DEFAULT_NORMAL_CLASS = "OK"
     DEFAULT_ANOMALY_CLASS = "anomaly"
+
+    def __init_subclass__(cls, **kwargs) -> None:
+        """
+        Wrap the subclass's ``setup`` and ``detect`` so that ``detect`` refuses
+        to run until ``setup`` has completed successfully.
+        """
+        super().__init_subclass__(**kwargs)
+
+        # Subclasses inheriting the base setup() get their own tracked copy
+        if "setup" in cls.__dict__ or cls.setup is AnomalyDetection.setup:
+            setup = cls.setup
+
+            @functools.wraps(setup)
+            def tracked_setup(self, *args, **kwargs):
+                self.__is_set_up = False
+                try:
+                    setup(self, *args, **kwargs)
+                except BaseException:
+                    # A nested setup() may already have marked the detector as ready
+                    self.__is_set_up = False
+                    raise
+                self.__is_set_up = True
+
+            cls.setup = tracked_setup
+
+        if "detect" in cls.__dict__:
+            detect = cls.detect
+
+            @functools.wraps(detect)
+            def guarded_detect(self, *args, **kwargs):
+                if not self.__is_set_up:
+                    raise RuntimeError(
+                        f"{type(self).__name__}.setup() must be called and "
+                        "complete successfully before detect()."
+                    )
+                return detect(self, *args, **kwargs)
+
+            cls.detect = guarded_detect
 
     def __init__(self, configuration: str | Path | dict) -> None:
         """
@@ -84,6 +129,9 @@ class AnomalyDetection(ABC):
 
         The 'name' key in the configuration is a string that identifies the algorithm.
         The 'parameters' key in the configuration is a dictionary where each item becomes an attribute of the instance.
+        Parameter names must be public Python identifiers that do not collide with
+        an existing attribute or method. Parameters are read-only: reassigning one
+        after construction raises ``AttributeError``.
         The configuration content is hashed into ``config_hash``, which is the same
         whether the configuration comes from a file or a dictionary.
 
@@ -91,7 +139,18 @@ class AnomalyDetection(ABC):
         ------
         TypeError
             If the subclass does not define ``__version__`` as a non-empty string.
+        ValidationError
+            If the configuration does not conform to the schema.
+        FileNotFoundError
+            If the configuration file, ``model.path``, or an ``artifacts`` entry
+            does not exist.
+        ValueError
+            If a configuration file does not contain valid JSON, or if a
+            parameter name collides with an existing attribute or method.
         """
+        # Set to True by setup() and checked by detect()
+        self.__is_set_up = False
+
         # The algorithm version identifies results and invalidates reference state caches
         version = getattr(type(self), "__version__", None)
         if not isinstance(version, str) or not version.strip():
@@ -134,18 +193,6 @@ class AnomalyDetection(ABC):
                 field_name="model.path",
             )
 
-        # Convert dict items to instance attributes        
-        self.__pnames = []
-        if self.__config.parameters is not None:
-            for param, value in self.__config.parameters.items():
-                if hasattr(self, param):
-                    raise ValueError(
-                        f"Parameter '{param}' specified in the configuration "
-                        "already exists in the instance. Please choose a different name."
-                    )
-                self.__setattr__(param, value)
-                self.__pnames.append(param)
-
         # Anomaly classes
         self.__anomaly_classes = self.__config.anomaly_classes or [self.DEFAULT_ANOMALY_CLASS]
 
@@ -175,6 +222,27 @@ class AnomalyDetection(ABC):
                 config_hash=self.config_hash,
                 signal_spec=self.signal_spec,
             )
+
+        # Convert parameters to instance attributes, last so every base attribute exists
+        self.__pnames = []
+        for param, value in (self.__config.parameters or {}).items():
+            # dir() does not run property getters, unlike hasattr()
+            if param in dir(self):
+                raise ValueError(
+                    f"Parameter '{param}' specified in the configuration "
+                    "already exists in the instance. Please choose a different name."
+                )
+            setattr(self, param, value)
+            self.__pnames.append(param)
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        # Parameters are identified by config_hash, so they cannot change after construction
+        if name in vars(self).get("_AnomalyDetection__pnames", ()):
+            raise AttributeError(
+                f"Parameter '{name}' comes from the configuration and cannot be "
+                "reassigned. Store derived values under a different name."
+            )
+        super().__setattr__(name, value)
 
     @property
     def parameters(self) -> dict[str, Any]:
@@ -240,22 +308,27 @@ class AnomalyDetection(ABC):
         Hook for loading the model (if any) and performing any pre-execution setup.
         The main role of this method is to ensure `self.model` is correctly set and
         the reference state (if any) is ready before :meth:`detect()` or 
-        :meth:`_tsm_poz_execute()` are called.
+        :meth:`~tsmadkit.AnomalyDetection._tsm_poz_execute` are called.
         
         Default behavior:
         
         - If "model" is null, do nothing.
         - If "source" is one of the supported loaders ('scikit-learn', 'keras', 'tensorflow'),
           load the model from "path".
-        - If "source" is "custom" or None, raise NotImplementedError. In this case,
-          subclasses must override :meth:`setup()` to implement their own loading logic.
+        - If "source" is "custom" or None, skip model loading. Subclasses then load
+          the model in their own :meth:`setup()`, and call ``super().setup()``
+          to prepare the reference state, if any.
         - If "reference_state" is configured, prepare its history/cache using
           the configured "check" mode.
 
         Notes
         -----
         - This method is not called automatically. It is the caller's responsibility
-          to call :meth:`setup()` once after construction and before using :meth:`_tsm_poz_execute()`.
+          to call :meth:`setup()` once after construction and before using
+          :meth:`detect()` or
+          :meth:`~tsmadkit.AnomalyDetection._tsm_poz_execute`, which raise
+          ``RuntimeError`` otherwise. If :meth:`setup()` raises, the detector
+          stays unusable until a later call succeeds.
         - Subclasses should override :meth:`setup()` only when non-standard loading
           or additional setup is required.
         - Overriding subclasses should call ``super().setup()`` if they need the
@@ -267,41 +340,35 @@ class AnomalyDetection(ABC):
         Raises
         ------
         NotImplementedError
-            If no custom initialization is provided for a model with a 'source' of
-            'custom' or unspecified, or if a reference state is configured but the
-            subclass does not implement :meth:`transform`.
-        ValueError
-            If an unknown model 'source' is specified. Valid sources are:
-            'scikit-learn', 'keras', 'tensorflow', 'custom', or None.
+            If a reference state is configured but the subclass does not
+            implement :meth:`transform`.
         TypeError
             If the subclass's :meth:`transform` does not return a ``dict``.
+        RuntimeError
+            If a reference history file cannot be read or transformed. The
+            message names the file.
+        FileNotFoundError
+            If a reference state is configured but its history has no ``*.h5``
+            files. No reference state file or manifest is written in that case.
         """
         # Model loading
         if self.__model_config is not None:
             model_source = self.__model_config["source"]
-            model_path = self.__model_config["path"]
+            # A custom or unspecified source is loaded by the subclass's own setup()
             if model_source in self.__model_loaders:
                 model_reader = self.__model_loaders[model_source]()
-                self.model = model_reader(model_path)
-            elif model_source in ["custom", None]:
-                raise NotImplementedError(
-                "Custom or unspecified model 'source'. Override 'setup()' in your "
-                "subclass to load the model (and perform any other required setup)."
-            )
-            else:
-                sources = list(self.__model_loaders.keys()) + ["custom", None]
-                raise ValueError(f"Unknown model 'source'. Must be one of {sources}.")
+                self.model = model_reader(self.__model_config["path"])
 
         # Reference state
         if self.reference_state is not None:
-            transformer = getattr(self, "transform", None)
-            if transformer is None:
+            # The base transform() only raises, so the subclass must override it
+            if type(self).transform is AnomalyDetection.transform:
                 raise NotImplementedError(
                     "Algorithms with reference_state must implement transform()."
                 )
             self.reference_state.setup(
                 check=self.__reference_state_check_mode,
-                transformer=transformer,
+                transformer=self.transform,
             )
 
 
@@ -321,8 +388,43 @@ class AnomalyDetection(ABC):
         -------
         AnomalyResult
             The result of the anomaly detection algorithm.
+
+        Raises
+        ------
+        RuntimeError
+            If :meth:`setup` has not completed successfully. This check is added
+            automatically; implementations do not need to perform it.
         """
         pass
+
+    def transform(self, data: SignalSet) -> dict[str, Any]:
+        """
+        Convert one sample into the data cached for the reference state.
+
+        Algorithms with a ``reference_state`` must implement this method; other
+        algorithms can ignore it. :meth:`setup` calls it once per history
+        sample and stores each result in the reference cache, whose rows are
+        stacked by key in :attr:`cache_data`. :meth:`detect` usually calls it
+        on the current sample too, to compare it with the cached history.
+
+        Parameters
+        ----------
+        data : SignalSet
+            One sample, with the configured target and context signals.
+
+        Returns
+        -------
+        dict[str, Any]
+            Values to cache for the sample, serializable with
+            :func:`numpy.savez`. Every sample must return the same keys, with
+            values of compatible shapes, so that they can be stacked.
+
+        Raises
+        ------
+        NotImplementedError
+            If the subclass does not implement this method.
+        """
+        raise NotImplementedError(f"{type(self).__name__} does not implement transform().")
 
     def _tsm_poz_execute(self, data_dict: dict[str, Any]) -> tuple[bool, dict, str, str]:
         """
@@ -375,10 +477,10 @@ class AnomalyDetection(ABC):
         )
 
         # Fill defaults for fields left empty by detect()
-        if not anomaly_result_dict["time_min"]:
-            anomaly_result_dict["time_min"] = min(data.time)
-        if not anomaly_result_dict["time_max"]:
-            anomaly_result_dict["time_max"] = max(data.time)
+        if anomaly_result_dict["time_min"] is None:
+            anomaly_result_dict["time_min"] = data.time.min().item()
+        if anomaly_result_dict["time_max"] is None:
+            anomaly_result_dict["time_max"] = data.time.max().item()
         if not anomaly_result_dict["details"]:
             anomaly_result_dict["details"] = {} # TODO: check if OK for C++ as a default value
         

@@ -33,14 +33,9 @@ pip install -e .[dev]
 pip install -e .[ml]
 ```
 
-**For `AnomalyResult.to_dataframe()` support** (pandas):
-```bash
-pip install -e .[analysis]
-```
-
 **Install multiple optional dependency groups:**
 ```bash
-pip install -e .[ml,dev,analysis]
+pip install -e .[ml,dev]
 ```
 
 ## Core components
@@ -137,8 +132,6 @@ class MyAnomalyDetection(AnomalyDetection):
 `__version__` is required: instantiating a subclass without it raises a `TypeError`.
 Bump it whenever the algorithm's behavior changes, since it is reported with every result and changing it invalidates the reference state cache.
 
-Any additional dependencies your algorithm needs (e.g. `tsfel`, `torch`) can be imported normally at the top of your `main.py`; see [Optional Dependencies](#optional-dependencies) if the dependency should be declared as an extra rather than a core dependency.
-
 ## Reference state and caching
 
 Algorithms that need to compare new data against a set of historical samples (rather than a static trained model) can declare a `reference_state` in their configuration. `AnomalyDetection.setup()` then manages, under the reference state's directory:
@@ -161,4 +154,5 @@ The `reference_state.check` mode controls how much work `setup()` does:
 - `"full"`: refresh the history manifest by hashing the actual `*.h5` files, then rebuild only stale or missing cache files (existing valid `.npz` files are left untouched).
 
 Changing the algorithm's name, version, or configuration invalidates the entire cache and triggers a full rebuild on the next `setup()` call.
+So does deleting `reference_state.json` while the cache exists, since nothing then records what built the cache.
 The configuration is compared through its content hash (`detector.config_hash`), so reformatting the JSON file, passing the same content as a dictionary, or editing the `reference_state` section itself does not count as a change.

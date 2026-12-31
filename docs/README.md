@@ -16,13 +16,17 @@ Each version is built separately and stored in its own folder of the `gh-pages` 
 
 - a push to `main` updates `stable/`
 - a push to `dev` updates `dev/`
-- a release tag such as `v0.1.0` creates `0.1.0/`
+- a `tsmadalg` release tag such as `tsmadalg-v0.1.0` creates `0.1.0/`
 
+`tsmadkit` release tags (`tsmadkit-vX.Y.Z`) do not publish a version of their own (see "Releasing" in the root `README.md`).
 The workflow also runs `write_versions.py`, which writes `versions.json` and redirects the site root to `stable/`.
-`versions.json` lists `stable`, `dev`, and one version per `vX.Y.Z` tag, and is read by the version menu at the bottom of the sidebar (`source/_templates/versions.html`).
+`versions.json` lists `stable`, `dev`, and one version per `tsmadalg-vX.Y.Z` tag, and is read by the version menu at the bottom of the sidebar (`source/_templates/versions.html`).
+The version menu also lists the `tsmadalg` and `tsmadkit` versions the documentation was built from.
 Locally built documentation is labeled `dev` in the version menu, unless the `DOCS_VERSION` environment variable is set.
 
 ## Requirements
+
+Building the documentation requires Python 3.11 or later.
 
 Install the documentation dependencies:
 
@@ -35,6 +39,12 @@ For local development, also install both packages in editable mode so Sphinx can
 ```bash
 pip install -e ../src/tsmadkit
 pip install -e ../src/tsmadalg
+```
+
+The diagrams are rendered by [Graphviz](https://graphviz.org/), which must be installed on the system (it provides the `dot` command):
+
+```bash
+sudo apt install graphviz
 ```
 
 ## Building the documentation
@@ -68,6 +78,7 @@ The generated PDF will be available under `build/latex/`.
 - `source/index.rst`: main landing page for the full documentation site
 - `source/getting-started.rst`: installation and package overview
 - `source/architecture.rst`: relationship between `tsmadkit` and `tsmadalg`
+- `source/diagrams/`: Graphviz sources (`.dot`) of the diagrams, rendered at build time
 - `source/api/`: API reference pages for both packages
 - `source/algorithms/`: algorithm catalog entry point
 - `source/guides/`: contributor-oriented guides such as creating a new algorithm

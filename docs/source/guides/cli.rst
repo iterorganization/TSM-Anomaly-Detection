@@ -41,7 +41,9 @@ It prints a table with:
 
 This command is especially useful after adding a new algorithm package because it
 shows not only successful discoveries but also failures caused by missing
-dependencies or import-time exceptions.
+dependencies or import-time exceptions. When a dependency of an algorithm
+under ``tsmadalg/algorithms`` is missing, the message also gives the command
+installing the algorithm's extra (e.g. ``pip install "tsmadalg[ech_collector]"``).
 
 The command is backed by :func:`tsmadalg.tools.registry.list_algorithms`, so the
 CLI view and the Python API view use the same registry data.
@@ -57,8 +59,8 @@ Use this command to generate a new algorithm skeleton:
 
 By default, the template:
 
-- creates a new package under ``tsmadalg/algorithms`` (or under
-  ``--output-dir`` if provided)
+- creates a new package in the current directory (or under ``--output-dir``
+  if provided)
 - generates ``main.py`` with a class inheriting from ``AnomalyDetection``
   (``my_detector`` -> ``MyDetector``)
 - generates ``example_config.json``
@@ -88,6 +90,11 @@ Supported options are:
 - ``--artifacts``: pre-populate ``artifacts``
 - ``--output-dir``: directory where the algorithm folder is created
 - ``--overwrite``: replace files if the target directory already exists
+
+Unless the package is created inside ``tsmadalg/algorithms``, e.g. by running
+the command from ``src/tsmadalg/tsmadalg/algorithms`` in a clone of the
+repository, add its parent directory to the ``TSMADALG_EXT_PATH`` environment
+variable so that ``tsmadalg list`` and ``tsmadalg run`` discover it.
 
 The CLI delegates to
 :func:`tsmadalg.tools.templates.templates.generate_algorithm_template`. That

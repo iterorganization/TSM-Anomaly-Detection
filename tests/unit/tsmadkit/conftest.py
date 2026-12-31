@@ -63,8 +63,8 @@ def anomaly_result():
         )
 
 @pytest.fixture
-def dummy_algorithm(base_config_path, anomaly_result):
-    """Fixture that creates a dummy AnomalyDetection instance with a valid configuration."""
+def dummy_detector_class(anomaly_result):
+    """Provides a minimal detector class whose detect() returns ``anomaly_result``."""
 
     # Dummy anomaly detection algorithm
     class DummyDetector(AnomalyDetection):
@@ -72,8 +72,15 @@ def dummy_algorithm(base_config_path, anomaly_result):
 
         def detect(self, data):
             return anomaly_result
-        
-    return DummyDetector(base_config_path)
+
+    return DummyDetector
+
+@pytest.fixture
+def dummy_algorithm(dummy_detector_class, base_config_path):
+    """Provides a dummy detector built from a valid configuration and already set up."""
+    detector = dummy_detector_class(base_config_path)
+    detector.setup()
+    return detector
 
 @pytest.fixture
 def signal_set(dummy_algorithm, data_dict):
@@ -103,11 +110,17 @@ def reference_state_config_path(tmp_path, reference_state_config):
 
 @pytest.fixture
 def reference_history(tmp_path, data_dict):
-    """Creates a small HDF5 history directory for reference-state tests."""
+    """
+    Creates a ``history`` directory with two HDF5 samples for reference-state tests.
+
+    - ``1234.h5`` contains the ``data_dict`` fixture unchanged.
+    - ``5678.h5`` contains a clearly different version of the same signals
+      (every value is offset).
+    """
     history_dir = tmp_path / "history"
     history_dir.mkdir()
 
-    write_hdf5_input_data(history_dir / "1234.h5", data_dict)
+    write_hdf5_input_data(data_dict, history_dir / "1234.h5")
 
     second = {
         "time": data_dict["time"],
@@ -116,7 +129,7 @@ def reference_history(tmp_path, data_dict):
             for name, values in data_dict["values"].items()
         },
     }
-    write_hdf5_input_data(history_dir / "5678.h5", second)
+    write_hdf5_input_data(second, history_dir / "5678.h5")
 
     return history_dir
 
@@ -135,6 +148,6 @@ def reference_detector_class():
             }
 
         def detect(self, signals):
-            return AnomalyResult(is_anomaly=False)
+            return AnomalyResult(is_anomaly=False, scores={"anomaly": 0.0})
 
     return ReferenceDetector

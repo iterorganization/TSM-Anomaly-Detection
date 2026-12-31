@@ -1,0 +1,93 @@
+// Lifecycle of a detector: what the caller does, in order, and what happens at each step
+//
+// Each step shows the call made by the caller (bold, code) and what it does (plain text).
+// Colors show who writes the code: tsmadkit (blue) or the algorithm developer (yellow).
+digraph call_order {
+    graph [rankdir=TB, fontname="Helvetica", fontsize=10, nodesep=0.5, ranksep=0.45, compound=true];
+    node  [shape=plain, fontname="Helvetica", fontsize=10];
+    edge  [fontname="Helvetica", fontsize=9, color="#444444", fontcolor="#444444"];
+
+    subgraph cluster_once {
+        label=<<b>Done once</b>>; labeljust=l; style="rounded,dashed"; color="#999999"; fontcolor="#555555";
+
+        step1 [label=<
+<table border="1" cellborder="0" cellspacing="0" cellpadding="6" bgcolor="#f2f2f2" color="#888888">
+  <tr><td align="left"><b>1. Write the configuration file</b>  (config.json)</td></tr>
+  <tr><td align="left" balign="left">Declares the algorithm name, the target and context signals,<br/>the algorithm parameters, and optionally a model and a reference state.</td></tr>
+</table>>];
+
+        step2 [label=<
+<table border="1" cellborder="0" cellspacing="0" cellpadding="6" bgcolor="#eef3fb" color="#5b7bb2">
+  <tr><td align="left"><b>2. Create the detector</b></td></tr>
+  <tr><td align="left"><font face="Courier">detector = MyAlgorithm("config.json")</font></td></tr>
+  <tr><td align="left" balign="left">Reads and validates the configuration.<br/>Nothing is loaded from disk yet.</td></tr>
+</table>>];
+
+        step3 [label=<
+<table border="1" cellborder="0" cellspacing="0" cellpadding="6" bgcolor="#eef3fb" color="#5b7bb2">
+  <tr><td align="left"><b>3. Prepare the detector</b></td></tr>
+  <tr><td align="left"><font face="Courier">detector.setup()</font></td></tr>
+  <tr><td align="left" balign="left">Loads the model, if one is configured.<br/>If a reference state is configured, checks the history files<br/>and updates the cache of the new or changed ones.</td></tr>
+</table>>];
+
+        transform [label=<
+<table border="1" cellborder="0" cellspacing="0" cellpadding="6" bgcolor="#fff8e6" color="#c79a2e">
+  <tr><td align="left"><font face="Courier">detector.transform(history_sample)</font></td></tr>
+  <tr><td align="left" balign="left">Called by setup() for each new or changed<br/>history file. Returns the values to cache.</td></tr>
+</table>>];
+
+        { rank=same; step3; transform; }
+    }
+
+    subgraph cluster_loop {
+        label=<<b>Repeated for each new data sample</b>>; labeljust=l; style="rounded,dashed"; color="#999999"; fontcolor="#555555";
+
+        step4 [label=<
+<table border="1" cellborder="0" cellspacing="0" cellpadding="6" bgcolor="#eef3fb" color="#5b7bb2">
+  <tr><td align="left"><b>4. Wrap the new data</b></td></tr>
+  <tr><td align="left"><font face="Courier">signals = SignalSet(data, detector.signal_spec)</font></td></tr>
+  <tr><td align="left" balign="left">Converts the raw time and values into arrays<br/>and sorts the signals into targets and context.</td></tr>
+</table>>];
+
+        step5 [label=<
+<table border="1" cellborder="0" cellspacing="0" cellpadding="6" bgcolor="#fff8e6" color="#c79a2e">
+  <tr><td align="left"><b>5. Detect anomalies</b></td></tr>
+  <tr><td align="left"><font face="Courier">result = detector.detect(signals)</font></td></tr>
+  <tr><td align="left" balign="left">Runs the algorithm logic, which can use detector.model<br/>and detector.cache_data prepared in step 3.</td></tr>
+</table>>];
+
+        step6 [label=<
+<table border="1" cellborder="0" cellspacing="0" cellpadding="6" bgcolor="#eef8ef" color="#5f9b66">
+  <tr><td align="left"><b>6. Use the result</b></td></tr>
+  <tr><td align="left"><font face="Courier">result.is_anomaly, result.scores, ...</font></td></tr>
+  <tr><td align="left" balign="left">The AnomalyResult tells whether the sample is anomalous,<br/>with scores and optional details.</td></tr>
+</table>>];
+    }
+
+    poz [label=<
+<table border="1" cellborder="0" cellspacing="0" cellpadding="6" bgcolor="#ffffff" color="#888888" style="dashed">
+  <tr><td align="left" balign="left"><b>In the TSM POZ application</b><br/>the C++ orchestrator calls<br/><font face="Courier">detector._tsm_poz_execute(data)</font><br/>which performs steps 4 and 5 and<br/>returns the result in EPICS format.</td></tr>
+</table>>];
+
+    legend [label=<
+<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#bbbbbb">
+  <tr><td colspan="2" align="left"><b>Legend</b></td></tr>
+  <tr><td bgcolor="#f2f2f2" border="1" color="#888888" width="20"> </td><td align="left">written by the user of the detector</td></tr>
+  <tr><td bgcolor="#eef3fb" border="1" color="#5b7bb2" width="20"> </td><td align="left">provided by tsmadkit</td></tr>
+  <tr><td bgcolor="#fff8e6" border="1" color="#c79a2e" width="20"> </td><td align="left">written by the algorithm developer</td></tr>
+  <tr><td bgcolor="#eef8ef" border="1" color="#5f9b66" width="20"> </td><td align="left">output of the detector</td></tr>
+</table>>, fontsize=9];
+
+    step1 -> step2 [weight=20];
+    step2 -> step3;
+    step3 -> transform [style=dashed, arrowhead=open, label=" calls", constraint=false];
+    step3 -> step4 [lhead=cluster_loop, ltail=cluster_once, weight=20];
+    step4 -> step5;
+    step5 -> step6;
+    step6 -> step4 [style=dashed, label=" next sample", constraint=false];
+
+    // Place the POZ note beside the loop and the legend at the top
+    step3 -> poz [style=invis];
+    poz -> step5 [style=dotted, arrowhead=none, lhead=cluster_loop];
+    legend -> step2 [style=invis];
+}

@@ -6,18 +6,39 @@ directory. Additional local/developer algorithm folders can be discovered by
 setting ``TSMADALG_EXT_PATH`` to a list of directories, separated by the
 platform path separator (``:`` on Linux/macOS, ``;`` on Windows). Each
 directory listed there is treated like an additional algorithms root.
+
+The dependencies of each algorithm under :mod:`tsmadalg.algorithms` are declared
+as an optional dependency extra of ``tsmadalg``, named after the algorithm. When
+such an algorithm fails to import because of a missing module, its error
+message tells how to install that extra.
 """
 
 from importlib import import_module
+from importlib.metadata import PackageNotFoundError, metadata
 from pathlib import Path
 from pkgutil import iter_modules
 import inspect
 import os
+import re
 
 from tsmadalg import algorithms
 from tsmadkit import AnomalyDetection
 
 ENV_ALGORITHM_PATH = "TSMADALG_EXT_PATH"
+
+
+def _normalize_extra(name: str) -> str:
+    """Normalize an extra name as in package metadata (PEP 685)."""
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def _get_extras() -> set[str]:
+    """Return the normalized names of the extras declared by the installed ``tsmadalg`` package."""
+    try:
+        extras = metadata("tsmadalg").get_all("Provides-Extra") or []
+    except PackageNotFoundError:
+        return set()
+    return {_normalize_extra(extra) for extra in extras}
 
 
 def _get_algorithm_roots() -> list[Path]:
@@ -88,7 +109,10 @@ def _load_algorithm(pkg_name: str, pkg_dir: Path) -> dict[str, object]:
                 f"main.py must define exactly one AnomalyDetection subclass, found {len(classes)}."
             )
     except Exception as exc:
-        meta.update({"error_type": type(exc).__name__, "error_message": str(exc)})
+        message = str(exc)
+        if isinstance(exc, ModuleNotFoundError) and _normalize_extra(pkg_name) in _get_extras():
+            message += f'. Install the algorithm dependencies with: pip install "tsmadalg[{pkg_name}]"'
+        meta.update({"error_type": type(exc).__name__, "error_message": message})
         return meta
 
     meta.update(
@@ -127,7 +151,8 @@ def list_algorithms(include_unavailable: bool = True) -> dict[str, dict[str, obj
         - "error_type": the exception type name raised during discovery, or
           ``None`` if discovery succeeded
         - "error_message": the exception message raised during discovery, or
-          ``None`` if discovery succeeded
+          ``None`` if discovery succeeded. For a missing module, it also tells
+          how to install the algorithm's extra, when ``tsmadalg`` declares one
     """
     registry = {
         name: _load_algorithm(name, pkg_dir)
