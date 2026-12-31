@@ -6,5 +6,9 @@
   {
     "version": "dev",
     "url": "https://iterorganization.github.io/TSM-Anomaly-Detection/dev/"
+  },
+  {
+    "version": "0.1.0",
+    "url": "https://iterorganization.github.io/TSM-Anomaly-Detection/0.1.0/"
   }
 ]
