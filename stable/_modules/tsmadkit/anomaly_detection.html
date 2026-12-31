@@ -8,6 +8,7 @@
   <title>tsmadkit.anomaly_detection &mdash; TSM Anomaly Detection Algorithms  documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
       <link rel="stylesheet" type="text/css" href="../../_static/treeview.css?v=f8e9195c" />
 
@@ -63,6 +64,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../architecture.html">Architecture</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../architecture.html#package-boundaries">Package Boundaries</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../architecture.html#main-classes">Main Classes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../architecture.html#end-to-end-runtime-flow">End-to-End Runtime Flow</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../architecture.html#configuration-and-instance-state">Configuration and Instance State</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../architecture.html#built-in-setup-behavior">Built-In Setup Behavior</a></li>
@@ -122,6 +124,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../guides/create-algorithm.html#use-models-carefully">Use Models Carefully</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../guides/create-algorithm.html#reference-state-example-pattern">Reference-State Example Pattern</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../guides/create-algorithm.html#testing-discovery">Testing Discovery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guides/create-algorithm.html#declaring-dependencies">Declaring Dependencies</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../guides/create-algorithm.html#using-the-template-generator">Using the Template Generator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../guides/create-algorithm.html#checklist">Checklist</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../guides/create-algorithm.html#related-pages">Related Pages</a></li>
@@ -153,10 +156,12 @@
 <p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../api/tsmadkit.html">tsmadkit</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadkit.html#module-tsmadkit">Package</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadkit.html#module-tsmadkit.anomaly_detection">Core modules</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadkit.html#main-classes">Main classes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadkit.html#module-tsmadkit.config">Core modules</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.config.SignalsConfig"><code class="docutils literal notranslate"><span class="pre">SignalsConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.config.ModelConfig"><code class="docutils literal notranslate"><span class="pre">ModelConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.config.ReferenceStateConfig"><code class="docutils literal notranslate"><span class="pre">ReferenceStateConfig</span></code></a></li>
@@ -186,13 +191,19 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../api/tsmadalg.html">tsmadalg</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadalg.html#module-tsmadalg">Package</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/tsmadalg.html#module-tsmadalg.tools.registry">Registry and CLI</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#tsmadalg.tools.registry.list_algorithms"><code class="docutils literal notranslate"><span class="pre">list_algorithms()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#tsmadalg.tools.registry.get_algorithm_class"><code class="docutils literal notranslate"><span class="pre">get_algorithm_class()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#tsmadalg.tools.cli.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#tsmadalg.tools.cli.cmd_list"><code class="docutils literal notranslate"><span class="pre">cmd_list()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#tsmadalg.tools.cli.cmd_create"><code class="docutils literal notranslate"><span class="pre">cmd_create()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#tsmadalg.tools.cli.cmd_run"><code class="docutils literal notranslate"><span class="pre">cmd_run()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadalg.html#templates">Templates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadalg.html#module-tsmadalg.tools.templates.templates">Templates</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#tsmadalg.tools.templates.templates.generate_algorithm_template"><code class="docutils literal notranslate"><span class="pre">generate_algorithm_template()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/tsmadalg.html#module-tsmadalg.algorithms">Algorithm discovery</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#algorithm-catalog">Algorithm catalog</a></li>
 </ul>
@@ -227,6 +238,7 @@
              
   <h1>Source code for tsmadkit.anomaly_detection</h1><div class="highlight"><pre>
 <span></span><span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">abstractmethod</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">importlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
@@ -239,7 +251,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">tsmadkit.state</span><span class="w"> </span><span class="kn">import</span> <span class="n">ReferenceState</span>
 
 <div class="viewcode-block" id="AnomalyDetection">
-<a class="viewcode-back" href="../../api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection">[docs]</a>
+<a class="viewcode-back" href="../../api/tsmadkit.html#tsmadkit.AnomalyDetection">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">AnomalyDetection</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Abstract base class for anomaly detection algorithms.</span>
@@ -253,13 +265,19 @@
 <span class="sd">    and implement :meth:`detect` to define the anomaly detection logic and</span>
 <span class="sd">    return an :class:`AnomalyResult`. The TSM POZ application (C++) calls</span>
 <span class="sd">    :meth:`_tsm_poz_execute` instead, which wraps :meth:`detect` and returns</span>
-<span class="sd">    EPICS-compatible, serializable values.</span>
+<span class="sd">    EPICS-compatible, serializable values. Subclasses with a configured</span>
+<span class="sd">    reference state also implement :meth:`transform`.</span>
 
 <span class="sd">    Typical usage:</span>
 <span class="sd">        1. Instantiate with a configuration file or dictionary.</span>
 <span class="sd">        2. Call :meth:`setup` once to load the model (if any).</span>
-<span class="sd">        3. Call :meth:`detect` with input data in :class:`SignalSet` format or call</span>
+<span class="sd">        3. Call :meth:`detect` with input data in</span>
+<span class="sd">           :class:`~tsmadkit.signals.SignalSet` format or call</span>
 <span class="sd">           :meth:`_tsm_poz_execute` with a plain input dictionary.</span>
+
+<span class="sd">    Calling :meth:`detect` before :meth:`setup` has completed successfully</span>
+<span class="sd">    raises ``RuntimeError``. This check is added to every subclass</span>
+<span class="sd">    automatically, whether or not it overrides :meth:`setup`.</span>
 <span class="sd">    """</span>
 
     <span class="c1"># Dynamic import of heavy packages at runtime</span>
@@ -273,6 +291,44 @@
     <span class="c1"># Default classes for normal and anomalous behaviors</span>
     <span class="n">DEFAULT_NORMAL_CLASS</span> <span class="o">=</span> <span class="s2">"OK"</span>
     <span class="n">DEFAULT_ANOMALY_CLASS</span> <span class="o">=</span> <span class="s2">"anomaly"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__init_subclass__</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Wrap the subclass's ``setup`` and ``detect`` so that ``detect`` refuses</span>
+<span class="sd">        to run until ``setup`` has completed successfully.</span>
+<span class="sd">        """</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">__init_subclass__</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+        <span class="c1"># Subclasses inheriting the base setup() get their own tracked copy</span>
+        <span class="k">if</span> <span class="s2">"setup"</span> <span class="ow">in</span> <span class="bp">cls</span><span class="o">.</span><span class="vm">__dict__</span> <span class="ow">or</span> <span class="bp">cls</span><span class="o">.</span><span class="n">setup</span> <span class="ow">is</span> <span class="n">AnomalyDetection</span><span class="o">.</span><span class="n">setup</span><span class="p">:</span>
+            <span class="n">setup</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">setup</span>
+
+            <span class="nd">@functools</span><span class="o">.</span><span class="n">wraps</span><span class="p">(</span><span class="n">setup</span><span class="p">)</span>
+            <span class="k">def</span><span class="w"> </span><span class="nf">tracked_setup</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">__is_set_up</span> <span class="o">=</span> <span class="kc">False</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">setup</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+                <span class="k">except</span> <span class="ne">BaseException</span><span class="p">:</span>
+                    <span class="c1"># A nested setup() may already have marked the detector as ready</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">__is_set_up</span> <span class="o">=</span> <span class="kc">False</span>
+                    <span class="k">raise</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">__is_set_up</span> <span class="o">=</span> <span class="kc">True</span>
+
+            <span class="bp">cls</span><span class="o">.</span><span class="n">setup</span> <span class="o">=</span> <span class="n">tracked_setup</span>
+
+        <span class="k">if</span> <span class="s2">"detect"</span> <span class="ow">in</span> <span class="bp">cls</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">:</span>
+            <span class="n">detect</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">detect</span>
+
+            <span class="nd">@functools</span><span class="o">.</span><span class="n">wraps</span><span class="p">(</span><span class="n">detect</span><span class="p">)</span>
+            <span class="k">def</span><span class="w"> </span><span class="nf">guarded_detect</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">__is_set_up</span><span class="p">:</span>
+                    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">.setup() must be called and "</span>
+                        <span class="s2">"complete successfully before detect()."</span>
+                    <span class="p">)</span>
+                <span class="k">return</span> <span class="n">detect</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+            <span class="bp">cls</span><span class="o">.</span><span class="n">detect</span> <span class="o">=</span> <span class="n">guarded_detect</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">configuration</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -314,6 +370,9 @@
 
 <span class="sd">        The 'name' key in the configuration is a string that identifies the algorithm.</span>
 <span class="sd">        The 'parameters' key in the configuration is a dictionary where each item becomes an attribute of the instance.</span>
+<span class="sd">        Parameter names must be public Python identifiers that do not collide with</span>
+<span class="sd">        an existing attribute or method. Parameters are read-only: reassigning one</span>
+<span class="sd">        after construction raises ``AttributeError``.</span>
 <span class="sd">        The configuration content is hashed into ``config_hash``, which is the same</span>
 <span class="sd">        whether the configuration comes from a file or a dictionary.</span>
 
@@ -321,7 +380,18 @@
 <span class="sd">        ------</span>
 <span class="sd">        TypeError</span>
 <span class="sd">            If the subclass does not define ``__version__`` as a non-empty string.</span>
+<span class="sd">        ValidationError</span>
+<span class="sd">            If the configuration does not conform to the schema.</span>
+<span class="sd">        FileNotFoundError</span>
+<span class="sd">            If the configuration file, ``model.path``, or an ``artifacts`` entry</span>
+<span class="sd">            does not exist.</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If a configuration file does not contain valid JSON, or if a</span>
+<span class="sd">            parameter name collides with an existing attribute or method.</span>
 <span class="sd">        """</span>
+        <span class="c1"># Set to True by setup() and checked by detect()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__is_set_up</span> <span class="o">=</span> <span class="kc">False</span>
+
         <span class="c1"># The algorithm version identifies results and invalidates reference state caches</span>
         <span class="n">version</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">),</span> <span class="s2">"__version__"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">version</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">version</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
@@ -364,18 +434,6 @@
                 <span class="n">field_name</span><span class="o">=</span><span class="s2">"model.path"</span><span class="p">,</span>
             <span class="p">)</span>
 
-        <span class="c1"># Convert dict items to instance attributes        </span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">__pnames</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__config</span><span class="o">.</span><span class="n">parameters</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">for</span> <span class="n">param</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">__config</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-                <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">param</span><span class="p">):</span>
-                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                        <span class="sa">f</span><span class="s2">"Parameter '</span><span class="si">{</span><span class="n">param</span><span class="si">}</span><span class="s2">' specified in the configuration "</span>
-                        <span class="s2">"already exists in the instance. Please choose a different name."</span>
-                    <span class="p">)</span>
-                <span class="bp">self</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="n">param</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">__pnames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">param</span><span class="p">)</span>
-
         <span class="c1"># Anomaly classes</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">__anomaly_classes</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__config</span><span class="o">.</span><span class="n">anomaly_classes</span> <span class="ow">or</span> <span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">DEFAULT_ANOMALY_CLASS</span><span class="p">]</span>
 
@@ -405,6 +463,27 @@
                 <span class="n">config_hash</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">config_hash</span><span class="p">,</span>
                 <span class="n">signal_spec</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">signal_spec</span><span class="p">,</span>
             <span class="p">)</span>
+
+        <span class="c1"># Convert parameters to instance attributes, last so every base attribute exists</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__pnames</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">param</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__config</span><span class="o">.</span><span class="n">parameters</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="c1"># dir() does not run property getters, unlike hasattr()</span>
+            <span class="k">if</span> <span class="n">param</span> <span class="ow">in</span> <span class="nb">dir</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"Parameter '</span><span class="si">{</span><span class="n">param</span><span class="si">}</span><span class="s2">' specified in the configuration "</span>
+                    <span class="s2">"already exists in the instance. Please choose a different name."</span>
+                <span class="p">)</span>
+            <span class="nb">setattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">param</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">__pnames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">param</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="c1"># Parameters are identified by config_hash, so they cannot change after construction</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">vars</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"_AnomalyDetection__pnames"</span><span class="p">,</span> <span class="p">()):</span>
+            <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Parameter '</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">' comes from the configuration and cannot be "</span>
+                <span class="s2">"reassigned. Store derived values under a different name."</span>
+            <span class="p">)</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__setattr__</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
@@ -466,28 +545,33 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">reference_state</span><span class="o">.</span><span class="n">cache</span><span class="o">.</span><span class="n">data</span>
 
 <div class="viewcode-block" id="AnomalyDetection.setup">
-<a class="viewcode-back" href="../../api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection.setup">[docs]</a>
+<a class="viewcode-back" href="../../api/tsmadkit.html#tsmadkit.AnomalyDetection.setup">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">setup</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Hook for loading the model (if any) and performing any pre-execution setup.</span>
 <span class="sd">        The main role of this method is to ensure `self.model` is correctly set and</span>
 <span class="sd">        the reference state (if any) is ready before :meth:`detect()` or </span>
-<span class="sd">        :meth:`_tsm_poz_execute()` are called.</span>
+<span class="sd">        :meth:`~tsmadkit.AnomalyDetection._tsm_poz_execute` are called.</span>
 <span class="sd">        </span>
 <span class="sd">        Default behavior:</span>
 <span class="sd">        </span>
 <span class="sd">        - If "model" is null, do nothing.</span>
 <span class="sd">        - If "source" is one of the supported loaders ('scikit-learn', 'keras', 'tensorflow'),</span>
 <span class="sd">          load the model from "path".</span>
-<span class="sd">        - If "source" is "custom" or None, raise NotImplementedError. In this case,</span>
-<span class="sd">          subclasses must override :meth:`setup()` to implement their own loading logic.</span>
+<span class="sd">        - If "source" is "custom" or None, skip model loading. Subclasses then load</span>
+<span class="sd">          the model in their own :meth:`setup()`, and call ``super().setup()``</span>
+<span class="sd">          to prepare the reference state, if any.</span>
 <span class="sd">        - If "reference_state" is configured, prepare its history/cache using</span>
 <span class="sd">          the configured "check" mode.</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
 <span class="sd">        - This method is not called automatically. It is the caller's responsibility</span>
-<span class="sd">          to call :meth:`setup()` once after construction and before using :meth:`_tsm_poz_execute()`.</span>
+<span class="sd">          to call :meth:`setup()` once after construction and before using</span>
+<span class="sd">          :meth:`detect()` or</span>
+<span class="sd">          :meth:`~tsmadkit.AnomalyDetection._tsm_poz_execute`, which raise</span>
+<span class="sd">          ``RuntimeError`` otherwise. If :meth:`setup()` raises, the detector</span>
+<span class="sd">          stays unusable until a later call succeeds.</span>
 <span class="sd">        - Subclasses should override :meth:`setup()` only when non-standard loading</span>
 <span class="sd">          or additional setup is required.</span>
 <span class="sd">        - Overriding subclasses should call ``super().setup()`` if they need the</span>
@@ -499,47 +583,41 @@
 <span class="sd">        Raises</span>
 <span class="sd">        ------</span>
 <span class="sd">        NotImplementedError</span>
-<span class="sd">            If no custom initialization is provided for a model with a 'source' of</span>
-<span class="sd">            'custom' or unspecified, or if a reference state is configured but the</span>
-<span class="sd">            subclass does not implement :meth:`transform`.</span>
-<span class="sd">        ValueError</span>
-<span class="sd">            If an unknown model 'source' is specified. Valid sources are:</span>
-<span class="sd">            'scikit-learn', 'keras', 'tensorflow', 'custom', or None.</span>
+<span class="sd">            If a reference state is configured but the subclass does not</span>
+<span class="sd">            implement :meth:`transform`.</span>
 <span class="sd">        TypeError</span>
 <span class="sd">            If the subclass's :meth:`transform` does not return a ``dict``.</span>
+<span class="sd">        RuntimeError</span>
+<span class="sd">            If a reference history file cannot be read or transformed. The</span>
+<span class="sd">            message names the file.</span>
+<span class="sd">        FileNotFoundError</span>
+<span class="sd">            If a reference state is configured but its history has no ``*.h5``</span>
+<span class="sd">            files. No reference state file or manifest is written in that case.</span>
 <span class="sd">        """</span>
         <span class="c1"># Model loading</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__model_config</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">model_source</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__model_config</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]</span>
-            <span class="n">model_path</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__model_config</span><span class="p">[</span><span class="s2">"path"</span><span class="p">]</span>
+            <span class="c1"># A custom or unspecified source is loaded by the subclass's own setup()</span>
             <span class="k">if</span> <span class="n">model_source</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">__model_loaders</span><span class="p">:</span>
                 <span class="n">model_reader</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__model_loaders</span><span class="p">[</span><span class="n">model_source</span><span class="p">]()</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">model_reader</span><span class="p">(</span><span class="n">model_path</span><span class="p">)</span>
-            <span class="k">elif</span> <span class="n">model_source</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"custom"</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
-                <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
-                <span class="s2">"Custom or unspecified model 'source'. Override 'setup()' in your "</span>
-                <span class="s2">"subclass to load the model (and perform any other required setup)."</span>
-            <span class="p">)</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">sources</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__model_loaders</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"custom"</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown model 'source'. Must be one of </span><span class="si">{</span><span class="n">sources</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">model_reader</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">__model_config</span><span class="p">[</span><span class="s2">"path"</span><span class="p">])</span>
 
         <span class="c1"># Reference state</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">reference_state</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">transformer</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"transform"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">transformer</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="c1"># The base transform() only raises, so the subclass must override it</span>
+            <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">transform</span> <span class="ow">is</span> <span class="n">AnomalyDetection</span><span class="o">.</span><span class="n">transform</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
                     <span class="s2">"Algorithms with reference_state must implement transform()."</span>
                 <span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">reference_state</span><span class="o">.</span><span class="n">setup</span><span class="p">(</span>
                 <span class="n">check</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">__reference_state_check_mode</span><span class="p">,</span>
-                <span class="n">transformer</span><span class="o">=</span><span class="n">transformer</span><span class="p">,</span>
+                <span class="n">transformer</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">transform</span><span class="p">,</span>
             <span class="p">)</span></div>
 
 
 
 <div class="viewcode-block" id="AnomalyDetection.detect">
-<a class="viewcode-back" href="../../api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection.detect">[docs]</a>
+<a class="viewcode-back" href="../../api/tsmadkit.html#tsmadkit.AnomalyDetection.detect">[docs]</a>
     <span class="nd">@abstractmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">detect</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">signals</span><span class="p">:</span> <span class="n">SignalSet</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AnomalyResult</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -556,10 +634,50 @@
 <span class="sd">        -------</span>
 <span class="sd">        AnomalyResult</span>
 <span class="sd">            The result of the anomaly detection algorithm.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        RuntimeError</span>
+<span class="sd">            If :meth:`setup` has not completed successfully. This check is added</span>
+<span class="sd">            automatically; implementations do not need to perform it.</span>
 <span class="sd">        """</span>
         <span class="k">pass</span></div>
 
 
+<div class="viewcode-block" id="AnomalyDetection.transform">
+<a class="viewcode-back" href="../../api/tsmadkit.html#tsmadkit.AnomalyDetection.transform">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">transform</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">SignalSet</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Convert one sample into the data cached for the reference state.</span>
+
+<span class="sd">        Algorithms with a ``reference_state`` must implement this method; other</span>
+<span class="sd">        algorithms can ignore it. :meth:`setup` calls it once per history</span>
+<span class="sd">        sample and stores each result in the reference cache, whose rows are</span>
+<span class="sd">        stacked by key in :attr:`cache_data`. :meth:`detect` usually calls it</span>
+<span class="sd">        on the current sample too, to compare it with the cached history.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        data : SignalSet</span>
+<span class="sd">            One sample, with the configured target and context signals.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        dict[str, Any]</span>
+<span class="sd">            Values to cache for the sample, serializable with</span>
+<span class="sd">            :func:`numpy.savez`. Every sample must return the same keys, with</span>
+<span class="sd">            values of compatible shapes, so that they can be stacked.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        NotImplementedError</span>
+<span class="sd">            If the subclass does not implement this method.</span>
+<span class="sd">        """</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> does not implement transform()."</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="AnomalyDetection._tsm_poz_execute">
+<a class="viewcode-back" href="../../api/tsmadkit.html#tsmadkit.AnomalyDetection._tsm_poz_execute">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_tsm_poz_execute</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data_dict</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="nb">dict</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Entry point for the TSM POZ application.</span>
@@ -611,10 +729,10 @@
         <span class="p">)</span>
 
         <span class="c1"># Fill defaults for fields left empty by detect()</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">anomaly_result_dict</span><span class="p">[</span><span class="s2">"time_min"</span><span class="p">]:</span>
-            <span class="n">anomaly_result_dict</span><span class="p">[</span><span class="s2">"time_min"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">time</span><span class="p">)</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">anomaly_result_dict</span><span class="p">[</span><span class="s2">"time_max"</span><span class="p">]:</span>
-            <span class="n">anomaly_result_dict</span><span class="p">[</span><span class="s2">"time_max"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">time</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">anomaly_result_dict</span><span class="p">[</span><span class="s2">"time_min"</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">anomaly_result_dict</span><span class="p">[</span><span class="s2">"time_min"</span><span class="p">]</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">time</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">anomaly_result_dict</span><span class="p">[</span><span class="s2">"time_max"</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">anomaly_result_dict</span><span class="p">[</span><span class="s2">"time_max"</span><span class="p">]</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">time</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">anomaly_result_dict</span><span class="p">[</span><span class="s2">"details"</span><span class="p">]:</span>
             <span class="n">anomaly_result_dict</span><span class="p">[</span><span class="s2">"details"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span> <span class="c1"># TODO: check if OK for C++ as a default value</span>
         
@@ -623,10 +741,11 @@
         <span class="n">scores</span> <span class="o">=</span> <span class="n">anomaly_result_dict</span><span class="p">[</span><span class="s2">"scores"</span><span class="p">]</span>
         <span class="n">details_str</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">anomaly_result_dict</span><span class="p">[</span><span class="s2">"details"</span><span class="p">],</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="n">anomaly_result_str</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">anomaly_result_dict</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">is_anomaly</span><span class="p">,</span> <span class="n">scores</span><span class="p">,</span> <span class="n">details_str</span><span class="p">,</span> <span class="n">anomaly_result_str</span>
+        <span class="k">return</span> <span class="n">is_anomaly</span><span class="p">,</span> <span class="n">scores</span><span class="p">,</span> <span class="n">details_str</span><span class="p">,</span> <span class="n">anomaly_result_str</span></div>
+
 
 <div class="viewcode-block" id="AnomalyDetection.validate_config">
-<a class="viewcode-back" href="../../api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection.validate_config">[docs]</a>
+<a class="viewcode-back" href="../../api/tsmadkit.html#tsmadkit.AnomalyDetection.validate_config">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">validate_config</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -646,7 +765,7 @@
 
 
 <div class="viewcode-block" id="AnomalyDetection.validate_config_from_json">
-<a class="viewcode-back" href="../../api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection.validate_config_from_json">[docs]</a>
+<a class="viewcode-back" href="../../api/tsmadkit.html#tsmadkit.AnomalyDetection.validate_config_from_json">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">validate_config_from_json</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">filepath</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -751,6 +870,10 @@
   <div class="rst-other-versions">
     <dl id="version-list">
       <dt>Versions</dt>
+    </dl>
+    <dl>
+      <dt>Built from</dt>
+      <dd style="padding: 6px">tsmadalg 0.1.0 · tsmadkit 0.1.0</dd>
     </dl>
   </div>
 </div>

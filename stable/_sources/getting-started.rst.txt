@@ -65,33 +65,71 @@ Optional extras are available:
 
 .. code-block:: bash
 
+   # tsmadkit
    pip install -e src/tsmadkit[ml]
-   pip install -e src/tsmadkit[analysis]
    pip install -e src/tsmadkit[dev]
-   pip install -e src/tsmadalg[tools]
+
+   # tsmadalg
    pip install -e src/tsmadalg[dev]
 
+   # tsmadalg algorithms, one at a time or all at once
+   pip install -e src/tsmadalg[ech_collector]
+   pip install -e src/tsmadalg[mag_power_supply]
+   pip install -e src/tsmadalg[algorithms]
+
+Each algorithm of the catalog declares its dependencies as a ``tsmadalg``
+extra named after the algorithm, and the ``algorithms`` extra installs the
+dependencies of every algorithm.
+
+.. note::
+
+   The ``torch`` package (required by ``mag_power_supply``) comes with
+   several GB of CUDA libraries from PyPI. If GPU support is not needed, add
+   ``--extra-index-url https://download.pytorch.org/whl/cpu`` to install the much
+   smaller CPU-only build instead.
+
 Use the ``ml`` extra when algorithms rely on machine-learning dependencies that
-are not part of the minimal installation, and the ``analysis`` extra for
-:meth:`tsmadkit.AnomalyResult.to_dataframe`. Use the ``tsmadalg[tools]`` extra
-to use the ``tsmadalg`` CLI (it depends on ``rich``). Use the ``dev`` extras
-when running the test suite or working on the packages themselves.
+are not part of the minimal installation. Use the ``dev`` extras when
+running the test suite or working on the packages themselves. The unit tests
+of an algorithm are skipped unless its dependencies are installed, e.g. with
+the ``algorithms`` extra.
 
 Your First Runtime Flow
 -----------------------
 
-The simplest way to run a packaged algorithm is to import its class from its
-package in ``tsmadalg.algorithms``, instantiate it with a configuration file,
-and call ``detect()`` on a :class:`SignalSet`.
+Every detector runs the same way: instantiate its class with a configuration,
+call ``setup()``, then call ``detect()`` on a
+:class:`~tsmadkit.signals.SignalSet`. The example below defines a small
+detector, which flags an anomaly when any target signal exceeds a threshold, so
+that it runs as is:
 
 .. code-block:: python
 
-   from tsmadalg.algorithms.mag_power_supply import MAGPowerSupply
+   from tsmadkit import AnomalyDetection, AnomalyResult
    from tsmadkit.signals import SignalSet
 
-   detector = MAGPowerSupply("path/to/config.json")
+
+   # Define the detector: an anomaly is any target value above the threshold
+   class MaxValueDetector(AnomalyDetection):
+       __version__ = "0.1.0"
+
+       def detect(self, signals: SignalSet) -> AnomalyResult:
+           max_value = float(signals.target_values.max())
+           return AnomalyResult(
+               is_anomaly=max_value > self.threshold,
+               scores={"max_value": max_value},
+           )
+
+
+   # Create the detector from its configuration, then prepare it for detection
+   detector = MaxValueDetector({
+       "name": "max-value-detector",
+       "signals": {"targets": ["sensor_0", "sensor_1"]},
+       "parameters": {"threshold": 4.0},
+   })
    detector.setup()
 
+   # Input data: every signal shares the same time grid
    data_dict = {
        "time": [0.0, 0.1, 0.2],
        "values": {
@@ -100,10 +138,18 @@ and call ``detect()`` on a :class:`SignalSet`.
        },
    }
 
+   # Wrap the input data in a SignalSet and run the detection
    signals = SignalSet(data_dict, detector.signal_spec)
    result = detector.detect(signals)
+   print(result.is_anomaly, result.scores)  # True {'max_value': 4.1}
 
-``detect()`` always returns a structured :class:`AnomalyResult`.
+The configuration is usually a path to a JSON file; a dictionary with the same
+content keeps this example self-contained. A packaged algorithm is used the
+same way, after importing its class from its package in
+``tsmadalg.algorithms``, e.g.
+``from tsmadalg.algorithms.ech_collector import ECHCollector``.
+
+``detect()`` always returns a structured :class:`~tsmadkit.AnomalyResult`.
 The TSM POZ application (C++) instead calls ``_tsm_poz_execute()``, which
 takes the raw ``data_dict`` directly and returns a plain, serializable tuple;
 see :doc:`architecture` for that path.
@@ -111,11 +157,10 @@ see :doc:`architecture` for that path.
 Understanding the Result Object
 -------------------------------
 
-:class:`tsmadkit.AnomalyResult` always contains ``is_anomaly``, plus optional
-``label``, ``scores``, ``sources``, and ``message`` fields. See
-:doc:`guides/create-algorithm` for guidance on populating them, and
-:meth:`tsmadkit.AnomalyResult.to_dataframe` for collecting many results into a
-table.
+:class:`tsmadkit.AnomalyResult` always contains ``is_anomaly`` and ``scores``,
+plus optional ``label``, ``time_min``, ``time_max``, ``sources``, ``details``,
+and ``message`` fields. See
+:doc:`guides/create-algorithm` for guidance on populating them.
 
 Configuration Comes First
 --------------------------

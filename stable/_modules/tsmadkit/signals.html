@@ -8,6 +8,7 @@
   <title>tsmadkit.signals &mdash; TSM Anomaly Detection Algorithms  documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
       <link rel="stylesheet" type="text/css" href="../../_static/treeview.css?v=f8e9195c" />
 
@@ -63,6 +64,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../architecture.html">Architecture</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../architecture.html#package-boundaries">Package Boundaries</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../architecture.html#main-classes">Main Classes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../architecture.html#end-to-end-runtime-flow">End-to-End Runtime Flow</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../architecture.html#configuration-and-instance-state">Configuration and Instance State</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../architecture.html#built-in-setup-behavior">Built-In Setup Behavior</a></li>
@@ -122,6 +124,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../guides/create-algorithm.html#use-models-carefully">Use Models Carefully</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../guides/create-algorithm.html#reference-state-example-pattern">Reference-State Example Pattern</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../guides/create-algorithm.html#testing-discovery">Testing Discovery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../guides/create-algorithm.html#declaring-dependencies">Declaring Dependencies</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../guides/create-algorithm.html#using-the-template-generator">Using the Template Generator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../guides/create-algorithm.html#checklist">Checklist</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../guides/create-algorithm.html#related-pages">Related Pages</a></li>
@@ -153,10 +156,12 @@
 <p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../api/tsmadkit.html">tsmadkit</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadkit.html#module-tsmadkit">Package</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadkit.html#module-tsmadkit.anomaly_detection">Core modules</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadkit.html#main-classes">Main classes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadkit.html#module-tsmadkit.config">Core modules</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.config.SignalsConfig"><code class="docutils literal notranslate"><span class="pre">SignalsConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.config.ModelConfig"><code class="docutils literal notranslate"><span class="pre">ModelConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadkit.html#tsmadkit.config.ReferenceStateConfig"><code class="docutils literal notranslate"><span class="pre">ReferenceStateConfig</span></code></a></li>
@@ -186,13 +191,19 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../api/tsmadalg.html">tsmadalg</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadalg.html#module-tsmadalg">Package</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/tsmadalg.html#module-tsmadalg.tools.registry">Registry and CLI</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#tsmadalg.tools.registry.list_algorithms"><code class="docutils literal notranslate"><span class="pre">list_algorithms()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#tsmadalg.tools.registry.get_algorithm_class"><code class="docutils literal notranslate"><span class="pre">get_algorithm_class()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#tsmadalg.tools.cli.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#tsmadalg.tools.cli.cmd_list"><code class="docutils literal notranslate"><span class="pre">cmd_list()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#tsmadalg.tools.cli.cmd_create"><code class="docutils literal notranslate"><span class="pre">cmd_create()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#tsmadalg.tools.cli.cmd_run"><code class="docutils literal notranslate"><span class="pre">cmd_run()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadalg.html#templates">Templates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/tsmadalg.html#module-tsmadalg.tools.templates.templates">Templates</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#tsmadalg.tools.templates.templates.generate_algorithm_template"><code class="docutils literal notranslate"><span class="pre">generate_algorithm_template()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/tsmadalg.html#module-tsmadalg.algorithms">Algorithm discovery</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../api/tsmadalg.html#algorithm-catalog">Algorithm catalog</a></li>
 </ul>
@@ -238,6 +249,9 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Any</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">ValidationError</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">tsmadkit.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataDict</span>
 
 
 <div class="viewcode-block" id="SignalSpec">
@@ -385,23 +399,37 @@
 <span class="sd">            Input payload with ``time`` and ``values`` keys.</span>
 <span class="sd">        signal_spec : SignalSpec</span>
 <span class="sd">            Signal roles and canonical signal ordering.</span>
-<span class="sd">        dtype : np.dtype, default=np.float64</span>
-<span class="sd">            Data type used when converting time and signal values to arrays.</span>
+<span class="sd">        dtype : numpy.dtype, default=np.float64</span>
+<span class="sd">            Data type used when converting signal values to arrays. ``time``</span>
+<span class="sd">            keeps the type it is given, e.g. integer nanosecond timestamps.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If a declared signal is missing from ``data_dict``, or if the</span>
+<span class="sd">            converted data does not pass</span>
+<span class="sd">            :class:`~tsmadkit.data.DataDict` validation, e.g. ``time`` is not</span>
+<span class="sd">            one-dimensional or the first axis of a declared signal does not match</span>
+<span class="sd">            the number of samples of ``time``.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_signal_spec</span> <span class="o">=</span> <span class="n">signal_spec</span>
 
-        <span class="c1"># Normalize the input payload and build the name lookup table</span>
-        <span class="n">time</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">data_dict</span><span class="p">[</span><span class="s2">"time"</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span> <span class="c1"># TODO: consider keeping time in original dtype if as integer (i.e. nanosecond timestamps)</span>
+        <span class="c1"># Convert time and each declared signal in canonical target-then-context order</span>
+        <span class="n">time</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">data_dict</span><span class="p">[</span><span class="s2">"time"</span><span class="p">])</span>
         <span class="n">values_map</span> <span class="o">=</span> <span class="n">data_dict</span><span class="p">[</span><span class="s2">"values"</span><span class="p">]</span>
         <span class="n">names</span> <span class="o">=</span> <span class="n">signal_spec</span><span class="o">.</span><span class="n">all</span>
         <span class="n">n_signals</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)</span>
-
-        <span class="c1"># Convert each declared signal in canonical target-then-context order</span>
         <span class="n">name_to_idx</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">names</span><span class="p">)}</span>
-        <span class="n">rows</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
-            <span class="n">row</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values_map</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span>
-            <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+        <span class="n">missing</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">values_map</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Signals missing from the input data: </span><span class="si">{</span><span class="n">missing</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values_map</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">]</span>
+
+        <span class="c1"># Validate on arrays, so DataDict only compares shapes</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">DataDict</span><span class="o">.</span><span class="n">model_validate</span><span class="p">({</span><span class="s2">"time"</span><span class="p">:</span> <span class="n">time</span><span class="p">,</span> <span class="s2">"values"</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">rows</span><span class="p">))})</span>
+        <span class="k">except</span> <span class="n">ValidationError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid input data: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
 
         <span class="c1"># Use a dense stack when shapes allow it, otherwise preserve heterogeneity</span>
         <span class="n">can_stack</span> <span class="o">=</span> <span class="nb">all</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
@@ -669,7 +697,7 @@
 <span class="sd">            Names of the context signals.</span>
 <span class="sd">        signal_spec : SignalSpec | None, optional</span>
 <span class="sd">            Signal specification. If provided, 'targets' and 'context' must be empty.</span>
-<span class="sd">        dtype : np.dtype, optional</span>
+<span class="sd">        dtype : numpy.dtype, optional</span>
 <span class="sd">            Data type for the signal values.</span>
 
 <span class="sd">        Returns</span>
@@ -794,6 +822,10 @@
   <div class="rst-other-versions">
     <dl id="version-list">
       <dt>Versions</dt>
+    </dl>
+    <dl>
+      <dt>Built from</dt>
+      <dd style="padding: 6px">tsmadalg 0.1.0 · tsmadkit 0.1.0</dd>
     </dl>
   </div>
 </div>

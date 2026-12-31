@@ -9,6 +9,7 @@
   <title>Configuration Files &mdash; TSM Anomaly Detection Algorithms  documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
       <link rel="stylesheet" type="text/css" href="../_static/treeview.css?v=f8e9195c" />
 
@@ -66,6 +67,7 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../architecture.html">Architecture</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../architecture.html#package-boundaries">Package Boundaries</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../architecture.html#main-classes">Main Classes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../architecture.html#end-to-end-runtime-flow">End-to-End Runtime Flow</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../architecture.html#configuration-and-instance-state">Configuration and Instance State</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../architecture.html#built-in-setup-behavior">Built-In Setup Behavior</a></li>
@@ -125,6 +127,7 @@
 <li class="toctree-l2"><a class="reference internal" href="create-algorithm.html#use-models-carefully">Use Models Carefully</a></li>
 <li class="toctree-l2"><a class="reference internal" href="create-algorithm.html#reference-state-example-pattern">Reference-State Example Pattern</a></li>
 <li class="toctree-l2"><a class="reference internal" href="create-algorithm.html#testing-discovery">Testing Discovery</a></li>
+<li class="toctree-l2"><a class="reference internal" href="create-algorithm.html#declaring-dependencies">Declaring Dependencies</a></li>
 <li class="toctree-l2"><a class="reference internal" href="create-algorithm.html#using-the-template-generator">Using the Template Generator</a></li>
 <li class="toctree-l2"><a class="reference internal" href="create-algorithm.html#checklist">Checklist</a></li>
 <li class="toctree-l2"><a class="reference internal" href="create-algorithm.html#related-pages">Related Pages</a></li>
@@ -156,10 +159,12 @@
 <p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../api/tsmadkit.html">tsmadkit</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../api/tsmadkit.html#module-tsmadkit">Package</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../api/tsmadkit.html#module-tsmadkit.anomaly_detection">Core modules</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../api/tsmadkit.html#tsmadkit.anomaly_detection.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../api/tsmadkit.html#tsmadkit.anomaly_result.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/tsmadkit.html#main-classes">Main classes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../api/tsmadkit.html#tsmadkit.AnomalyDetection"><code class="docutils literal notranslate"><span class="pre">AnomalyDetection</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/tsmadkit.html#tsmadkit.AnomalyResult"><code class="docutils literal notranslate"><span class="pre">AnomalyResult</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../api/tsmadkit.html#module-tsmadkit.config">Core modules</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../api/tsmadkit.html#tsmadkit.config.SignalsConfig"><code class="docutils literal notranslate"><span class="pre">SignalsConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/tsmadkit.html#tsmadkit.config.ModelConfig"><code class="docutils literal notranslate"><span class="pre">ModelConfig</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/tsmadkit.html#tsmadkit.config.ReferenceStateConfig"><code class="docutils literal notranslate"><span class="pre">ReferenceStateConfig</span></code></a></li>
@@ -189,13 +194,19 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../api/tsmadalg.html">tsmadalg</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../api/tsmadalg.html#module-tsmadalg">Package</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../api/tsmadalg.html#module-tsmadalg.tools.registry">Registry and CLI</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../api/tsmadalg.html#tsmadalg.tools.registry.list_algorithms"><code class="docutils literal notranslate"><span class="pre">list_algorithms()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../api/tsmadalg.html#tsmadalg.tools.registry.get_algorithm_class"><code class="docutils literal notranslate"><span class="pre">get_algorithm_class()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/tsmadalg.html#tsmadalg.tools.cli.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/tsmadalg.html#tsmadalg.tools.cli.cmd_list"><code class="docutils literal notranslate"><span class="pre">cmd_list()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/tsmadalg.html#tsmadalg.tools.cli.cmd_create"><code class="docutils literal notranslate"><span class="pre">cmd_create()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../api/tsmadalg.html#tsmadalg.tools.cli.cmd_run"><code class="docutils literal notranslate"><span class="pre">cmd_run()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../api/tsmadalg.html#templates">Templates</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api/tsmadalg.html#module-tsmadalg.tools.templates.templates">Templates</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../api/tsmadalg.html#tsmadalg.tools.templates.templates.generate_algorithm_template"><code class="docutils literal notranslate"><span class="pre">generate_algorithm_template()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../api/tsmadalg.html#module-tsmadalg.algorithms">Algorithm discovery</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../api/tsmadalg.html#algorithm-catalog">Algorithm catalog</a></li>
 </ul>
@@ -233,6 +244,10 @@
 <p>Every detector in <code class="docutils literal notranslate"><span class="pre">tsmadkit</span></code> is created from a JSON configuration file. That
 file is central to the framework: it is validated at construction time and its
 contents are translated into runtime attributes on the detector instance.</p>
+<p>A dictionary with the same contents is also accepted. Relative paths (<code class="docutils literal notranslate"><span class="pre">model</span></code>,
+<code class="docutils literal notranslate"><span class="pre">artifacts</span></code>, and <code class="docutils literal notranslate"><span class="pre">reference_state</span></code>) are resolved from the directory
+containing the configuration file, or from the current working directory when
+the configuration is a dictionary.</p>
 <p>If you are implementing or packaging an algorithm, treat the configuration file
 as part of the public contract of that algorithm.</p>
 <section id="minimal-valid-configuration">
@@ -377,8 +392,8 @@ to an absolute path</p></li>
 <ul class="simple">
 <li><p>If <code class="docutils literal notranslate"><span class="pre">model</span></code> is <code class="docutils literal notranslate"><span class="pre">null</span></code>, the base <code class="docutils literal notranslate"><span class="pre">setup()</span></code> simply skips model loading.</p></li>
 <li><p>If <code class="docutils literal notranslate"><span class="pre">model.source</span></code> is <code class="docutils literal notranslate"><span class="pre">&quot;custom&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">null</span></code> inside a non-null model
-object, the base <code class="docutils literal notranslate"><span class="pre">setup()</span></code> raises <code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code> and the subclass
-must implement the loading logic itself.</p></li>
+object, the base <code class="docutils literal notranslate"><span class="pre">setup()</span></code> skips model loading too, and the subclass loads
+the model in its own <code class="docutils literal notranslate"><span class="pre">setup()</span></code>.</p></li>
 </ul>
 <p>Relative <code class="docutils literal notranslate"><span class="pre">model.path</span></code> values are normalized against the directory containing
 the JSON configuration file. Absolute paths are kept as-is.</p>
@@ -510,9 +525,9 @@ way as <code class="docutils literal notranslate"><span class="pre">model.path</
 <h2>Validation Helpers<a class="headerlink" href="#validation-helpers" title="Link to this heading"></a></h2>
 <p>The framework exposes two validation entry points:</p>
 <ul class="simple">
-<li><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">tsmadkit.AnomalyDetection.validate_config()</span></code> validates a Python
+<li><p><a class="reference internal" href="../api/tsmadkit.html#tsmadkit.AnomalyDetection.validate_config" title="tsmadkit.AnomalyDetection.validate_config"><code class="xref py py-meth docutils literal notranslate"><span class="pre">tsmadkit.AnomalyDetection.validate_config()</span></code></a> validates a Python
 dictionary</p></li>
-<li><p><code class="xref py py-meth docutils literal notranslate"><span class="pre">tsmadkit.AnomalyDetection.validate_config_from_json()</span></code> validates a JSON
+<li><p><a class="reference internal" href="../api/tsmadkit.html#tsmadkit.AnomalyDetection.validate_config_from_json" title="tsmadkit.AnomalyDetection.validate_config_from_json"><code class="xref py py-meth docutils literal notranslate"><span class="pre">tsmadkit.AnomalyDetection.validate_config_from_json()</span></code></a> validates a JSON
 file on disk</p></li>
 </ul>
 <p>That is useful both in tests and in development tools:</p>
@@ -561,6 +576,18 @@ their values. <code class="docutils literal notranslate"><span class="pre">_tsm_
 </div>
 <p>All signals must share the same sample-axis length as <code class="docutils literal notranslate"><span class="pre">time</span></code>. Signal values
 may be multidimensional (for example image/video tensors per sample).</p>
+<p>An HDF5 file, such as a reference state history sample, holds the same
+payload: a <code class="docutils literal notranslate"><span class="pre">time</span></code> dataset and a <code class="docutils literal notranslate"><span class="pre">values</span></code> group with one dataset per signal.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>sample.h5
+├── time          dataset, shape (n_samples,)
+└── values        group
+    ├── sensor_0  dataset, shape (n_samples,)
+    └── sensor_1  dataset, shape (n_samples,)
+</pre></div>
+</div>
+<p>Any tool that writes this layout works, for example <code class="docutils literal notranslate"><span class="pre">h5py</span></code> directly.
+<a class="reference internal" href="../api/tsmadkit.html#tsmadkit.io.write_hdf5_input_data" title="tsmadkit.io.write_hdf5_input_data"><code class="xref py py-func docutils literal notranslate"><span class="pre">write_hdf5_input_data()</span></code></a> writes it from a dictionary or a
+<a class="reference internal" href="../api/tsmadkit.html#tsmadkit.signals.SignalSet" title="tsmadkit.signals.SignalSet"><code class="xref py py-class docutils literal notranslate"><span class="pre">SignalSet</span></code></a>.</p>
 </section>
 <section id="related-pages">
 <h2>Related Pages<a class="headerlink" href="#related-pages" title="Link to this heading"></a></h2>
@@ -606,6 +633,10 @@ contract</p></li>
   <div class="rst-other-versions">
     <dl id="version-list">
       <dt>Versions</dt>
+    </dl>
+    <dl>
+      <dt>Built from</dt>
+      <dd style="padding: 6px">tsmadalg 0.1.0 · tsmadkit 0.1.0</dd>
     </dl>
   </div>
 </div>

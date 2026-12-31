@@ -3,26 +3,22 @@ tsmadkit
 
 ``tsmadkit`` provides the core abstractions used by anomaly detection algorithms.
 
-Package
--------
+Main classes
+------------
+
+Every detector is a subclass of ``AnomalyDetection``, and its ``detect()``
+method returns an ``AnomalyResult``. Both classes are imported directly from
+``tsmadkit``.
 
 .. automodule:: tsmadkit
    :members:
+   :imported-members:
    :undoc-members:
+   :private-members: _tsm_poz_execute
    :show-inheritance:
 
 Core modules
 ------------
-
-.. automodule:: tsmadkit.anomaly_detection
-   :members:
-   :undoc-members:
-   :show-inheritance:
-
-.. automodule:: tsmadkit.anomaly_result
-   :members:
-   :undoc-members:
-   :show-inheritance:
 
 .. automodule:: tsmadkit.config
    :members:
